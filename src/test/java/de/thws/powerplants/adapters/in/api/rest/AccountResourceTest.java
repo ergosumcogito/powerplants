@@ -25,7 +25,7 @@ class AccountResourceTest {
 
         JsonAccount jsonAccount = new JsonAccount();
 
-        jsonAccount.setLoginName("test");
+        jsonAccount.setLoginName("test test");
         jsonAccount.setLoginPassword("test");
         jsonAccount.setPublicName("test");
 
