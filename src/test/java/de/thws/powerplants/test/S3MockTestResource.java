@@ -1,7 +1,6 @@
 package de.thws.powerplants.test;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import com.adobe.testing.s3mock.S3MockApplication;
@@ -31,8 +30,7 @@ public class S3MockTestResource implements QuarkusTestResourceLifecycleManager {
 
     private Map<String, Object> props() {
         Map<String, Object> args = new HashMap<>();
-        args.put(S3MockApplication.PROP_HTTP_PORT, "0");
-        args.put(S3MockApplication.PROP_INITIAL_BUCKETS, List.of("images"));
+        args.put(S3MockApplication.PROP_HTTP_PORT, S3MockApplication.RANDOM_PORT);
         return args;
     }
 }
