@@ -95,7 +95,7 @@ public class JpaPlantCareRuleService implements PlantCareRuleServicePortOut {
 
     @Override
     @Transactional
-    public void disableRuleForAccount(UUID ruleId, UUID accountId) {
+    public void disableRuleForAccount(UUID plantId, UUID ruleId, UUID accountId) {
         JpaPlantCareRule rule = jpaPlantCareRuleRepository
                 .findByIdOptional(ruleId)
                 .orElseThrow(() -> new IllegalStateException("Rule not found"));

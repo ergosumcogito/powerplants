@@ -18,5 +18,5 @@ public interface PlantCareRuleService {
 
     void deleteRuleById(UUID plantId, UUID ruleId);
 
-    void disableRuleForAccount(UUID ruleId, UUID accountId);
+    void disableRuleForAccount(UUID plantId, UUID ruleId, UUID accountId);
 }

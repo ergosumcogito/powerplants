@@ -1,6 +1,7 @@
 package de.thws.powerplants.adapters.in.api.rest.service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -33,6 +34,11 @@ public class RestPlantCareRuleService {
         return rules.stream().map(jsonMapper::toJsonPlantCareRule).toList();
     }
 
+    public Optional<JsonPlantCareRule> getRuleById(UUID plantId, UUID ruleId) {
+        Optional<PlantCareRule> plantCareRule = plantCareRuleServicePortIn.getRuleById(plantId, ruleId);
+        return plantCareRule.map(jsonMapper::toJsonPlantCareRule);
+    }
+
     public JsonPlantCareRule updateRuleById(UUID plantId, UUID ruleId, JsonPlantCareRule jsonRule) {
         PlantCareRule domainRule = jsonMapper.toPlantCareRule(jsonRule);
         PlantCareRule updated = plantCareRuleServicePortIn.updateRuleById(plantId, ruleId, domainRule);
@@ -43,7 +49,7 @@ public class RestPlantCareRuleService {
         plantCareRuleServicePortIn.deleteRuleById(plantId, ruleId);
     }
 
-    public void disableRuleForAccount(UUID ruleId, UUID accountId) {
+    public void disableRuleForAccount(UUID plantId, UUID ruleId, UUID accountId) {
         plantCareRuleServicePortIn.disableRuleForAccount(ruleId, accountId);
     }
 }

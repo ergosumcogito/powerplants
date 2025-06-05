@@ -45,7 +45,7 @@ public class DefaultPlantCareRuleService implements PlantCareRuleServicePortIn {
     }
 
     @Override
-    public void disableRuleForAccount(UUID ruleId, UUID accountId) {
-        plantCareRuleServicePortOut.disableRuleForAccount(ruleId, accountId);
+    public void disableRuleForAccount(UUID plantId, UUID ruleId, UUID accountId) {
+        plantCareRuleServicePortOut.disableRuleForAccount(plantId, ruleId, accountId);
     }
 }
