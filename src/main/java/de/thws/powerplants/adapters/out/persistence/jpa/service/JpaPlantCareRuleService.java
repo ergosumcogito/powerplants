@@ -1,5 +1,13 @@
 package de.thws.powerplants.adapters.out.persistence.jpa.service;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.*;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaAccountRepository;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaPlantCareRuleDisabledRepository;
@@ -8,96 +16,99 @@ import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaPlantRep
 import de.thws.powerplants.core.domain.PlantCareRule;
 import de.thws.powerplants.core.ports.out.PlantCareRuleServicePortOut;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-
 @ApplicationScoped
 public class JpaPlantCareRuleService implements PlantCareRuleServicePortOut {
 
     @Inject
-    JpaPlantCareRuleRepository ruleRepository;
+    private JpaAccountRepository jpaAccountRepository;
 
     @Inject
-    JpaPlantRepository plantRepository;
+    private JpaPlantRepository jpaPlantRepository;
 
     @Inject
-    JpaPlantCareRuleDisabledRepository disabledRepository;
+    private JpaPlantCareRuleRepository jpaPlantCareRuleRepository;
 
     @Inject
-    JpaMapper mapper;
+    private JpaPlantCareRuleDisabledRepository jpaPlantCareRuleDisabledRepository;
+
     @Inject
-    JpaAccountRepository accountRepository;
+    private JpaMapper jpaMapper;
 
     public JpaPlantCareRuleService() {}
 
-    @Override
-    @Transactional
-    public List<PlantCareRule> getRulesByPlantId(UUID plantId) {
-        return ruleRepository.find("plant.id", plantId).list().stream()
-                .map(mapper::toPlantCareRule)
-                .toList();
+    protected JpaPlantCareRule copyRule(JpaPlantCareRule jpaPlantCareRule, PlantCareRule rule) {
+
+        jpaPlantCareRule.setName(rule.getPublicName());
+        jpaPlantCareRule.setEnabled(rule.isEnabled());
+        jpaPlantCareRule.setCron(rule.getCron());
+        jpaPlantCareRule.setInstructions(rule.getInstructions());
+
+        return jpaPlantCareRule;
     }
 
     @Override
     @Transactional
     public PlantCareRule createRule(UUID plantId, PlantCareRule rule) {
-        JpaPlantCareRule jpaRule = mapper.toJpaPlantCareRule(rule);
 
-        JpaPlant plant = plantRepository.findByIdOptional(plantId)
+        JpaPlantCareRule jpaRule = jpaMapper.toJpaPlantCareRule(rule);
+
+        JpaPlant plant = jpaPlantRepository
+                .findByIdOptional(plantId)
                 .orElseThrow(() -> new IllegalStateException("Plant not found"));
 
         jpaRule.setPlant(plant);
-        ruleRepository.persist(jpaRule);
+        jpaPlantCareRuleRepository.persist(jpaRule);
 
-        return mapper.toPlantCareRule(jpaRule);
+        return jpaMapper.toPlantCareRule(jpaRule);
     }
 
     @Override
     @Transactional
-    public Optional<PlantCareRule> getRuleById(UUID ruleId) {
-        return ruleRepository.findByIdOptional(ruleId).map(mapper::toPlantCareRule);
+    public List<PlantCareRule> getRules(UUID plantId) {
+        return jpaPlantCareRuleRepository.find("plant.id", plantId).list().stream()
+                .map(jpaMapper::toPlantCareRule)
+                .toList();
     }
 
     @Override
     @Transactional
-    public PlantCareRule updateRule(UUID ruleId, PlantCareRule rule) {
-        return ruleRepository.findByIdOptional(ruleId)
-                .map(existing -> {
-                    existing.setName(rule.getPublicName());
-                    existing.setEnabled(rule.isEnabled());
-                    existing.setCron(rule.getCron());
-                    existing.setInstructions(rule.getInstructions());
-                    return mapper.toPlantCareRule(existing);
-                })
+    public Optional<PlantCareRule> getRuleById(UUID plantId, UUID ruleId) {
+        return jpaPlantCareRuleRepository.findByIdOptional(ruleId).map(jpaMapper::toPlantCareRule);
+    }
+
+    @Override
+    @Transactional
+    public PlantCareRule updateRuleById(UUID plantId, UUID ruleId, PlantCareRule rule) {
+
+        return jpaPlantCareRuleRepository
+                .findByIdOptional(ruleId)
+                .map((v) -> copyRule(v, rule))
+                .map(jpaMapper::toPlantCareRule)
                 .orElseThrow(() -> new IllegalStateException("Rule not found"));
     }
 
     @Override
     @Transactional
-    public void deleteRuleById(UUID ruleId) {
-        ruleRepository.deleteById(ruleId);
+    public void deleteRuleById(UUID plantId, UUID ruleId) {
+        jpaPlantCareRuleRepository.deleteById(ruleId);
     }
 
     @Override
     @Transactional
     public void disableRuleForAccount(UUID ruleId, UUID accountId) {
-        JpaPlantCareRule rule = ruleRepository.findByIdOptional(ruleId)
+        JpaPlantCareRule rule = jpaPlantCareRuleRepository
+                .findByIdOptional(ruleId)
                 .orElseThrow(() -> new IllegalStateException("Rule not found"));
 
-        JpaAccount account = accountRepository.findByIdOptional(accountId)
+        JpaAccount account = jpaAccountRepository
+                .findByIdOptional(accountId)
                 .orElseThrow(() -> new IllegalStateException("Account not found"));
 
         JpaPlantCareRuleDisabled disabled = new JpaPlantCareRuleDisabled();
-        disabled.setId(new JpaPlantCareRuleDisabledId(ruleId, accountId));
+        disabled.setId(new JpaPlantCareRuleDisabledId(rule.getId(), account.getId()));
         disabled.setPlantCareRule(rule);
         disabled.setAccount(account);
 
-        disabledRepository.persist(disabled);
+        jpaPlantCareRuleDisabledRepository.persist(disabled);
     }
-
 }
