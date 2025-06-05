@@ -50,6 +50,6 @@ public class RestPlantCareRuleService {
     }
 
     public void disableRuleForAccount(UUID plantId, UUID ruleId, UUID accountId) {
-        plantCareRuleServicePortIn.disableRuleForAccount(ruleId, accountId);
+        plantCareRuleServicePortIn.disableRuleForAccount(plantId, ruleId, accountId);
     }
 }
