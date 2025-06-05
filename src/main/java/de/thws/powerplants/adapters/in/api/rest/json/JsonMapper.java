@@ -121,10 +121,11 @@ public class JsonMapper {
         }
         if (json instanceof JsonPruningPlantCareRule pruneJson) {
             PruningPlantCareRule rule = new PruningPlantCareRule();
-            rule.setAmount(pruneJson.getAmount());
-            fillCommonFields(rule, json);
+            rule.setAmount(PruningPlantCareRule.Amount.valueOf(pruneJson.getAmount().name()));
+            fillCommonFields(rule, pruneJson);
             return rule;
         }
+
         if (json instanceof JsonCustomPlantCareRule customJson) {
             CustomPlantCareRule rule = new CustomPlantCareRule();
             rule.setCustomInstructions(customJson.getCustomInstructions());
@@ -150,10 +151,11 @@ public class JsonMapper {
         }
         if (rule instanceof PruningPlantCareRule prune) {
             JsonPruningPlantCareRule json = new JsonPruningPlantCareRule();
-            json.setAmount(prune.getAmount());
-            fillCommonFields(json, rule);
+            json.setAmount(JsonPruningPlantCareRule.Amount.valueOf(prune.getAmount().name()));
+            fillCommonFields(json, prune);
             return json;
         }
+
         if (rule instanceof CustomPlantCareRule custom) {
             JsonCustomPlantCareRule json = new JsonCustomPlantCareRule();
             json.setCustomInstructions(custom.getCustomInstructions());

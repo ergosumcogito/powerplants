@@ -1,8 +1,7 @@
 package de.thws.powerplants.adapters.out.persistence.jpa.service;
 
-import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaPlant;
-import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaPlantCareRule;
-import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaPlantCareRuleDisabled;
+import de.thws.powerplants.adapters.out.persistence.jpa.entities.*;
+import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaAccountRepository;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaPlantCareRuleDisabledRepository;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaPlantCareRuleRepository;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaPlantRepository;
@@ -31,6 +30,8 @@ public class JpaPlantCareRuleService implements PlantCareRuleServicePortOut {
 
     @Inject
     JpaMapper mapper;
+    @Inject
+    JpaAccountRepository accountRepository;
 
     public JpaPlantCareRuleService() {}
 
@@ -78,7 +79,7 @@ public class JpaPlantCareRuleService implements PlantCareRuleServicePortOut {
 
     @Override
     @Transactional
-    public void deleteRule(UUID ruleId) {
+    public void deleteRuleById(UUID ruleId) {
         ruleRepository.deleteById(ruleId);
     }
 
@@ -88,10 +89,15 @@ public class JpaPlantCareRuleService implements PlantCareRuleServicePortOut {
         JpaPlantCareRule rule = ruleRepository.findByIdOptional(ruleId)
                 .orElseThrow(() -> new IllegalStateException("Rule not found"));
 
+        JpaAccount account = accountRepository.findByIdOptional(accountId)
+                .orElseThrow(() -> new IllegalStateException("Account not found"));
+
         JpaPlantCareRuleDisabled disabled = new JpaPlantCareRuleDisabled();
-        disabled.setAccountId(accountId);
+        disabled.setId(new JpaPlantCareRuleDisabledId(ruleId, accountId));
         disabled.setPlantCareRule(rule);
+        disabled.setAccount(account);
 
         disabledRepository.persist(disabled);
     }
+
 }

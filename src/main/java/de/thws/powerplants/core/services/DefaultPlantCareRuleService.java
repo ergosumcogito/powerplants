@@ -40,8 +40,8 @@ public class DefaultPlantCareRuleService implements PlantCareRuleServicePortIn {
     }
 
     @Override
-    public void deleteRule(UUID ruleId) {
-        portOut.deleteRule(ruleId);
+    public void deleteRuleById(UUID ruleId) {
+        portOut.deleteRuleById(ruleId);
     }
 
     @Override

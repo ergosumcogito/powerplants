@@ -1,35 +1,49 @@
 package de.thws.powerplants.adapters.in.api.rest.service;
 
+import java.util.List;
+import java.util.UUID;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+
 import de.thws.powerplants.adapters.in.api.rest.json.JsonMapper;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonPlantCareRule;
 import de.thws.powerplants.core.domain.PlantCareRule;
 import de.thws.powerplants.core.ports.in.PlantCareRuleServicePortIn;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-
-import java.util.List;
-import java.util.UUID;
-
 @ApplicationScoped
 public class RestPlantCareRuleService {
 
     @Inject
-    PlantCareRuleServicePortIn plantCareRuleService;
+    private PlantCareRuleServicePortIn plantCareRuleServicePortIn;
 
     @Inject
-    JsonMapper jsonMapper;
+    private JsonMapper jsonMapper;
 
     public RestPlantCareRuleService() {}
 
+    public JsonPlantCareRule createRule(UUID plantId, JsonPlantCareRule jsonRule) {
+        PlantCareRule domainRule = jsonMapper.toPlantCareRule(jsonRule);
+        PlantCareRule created = plantCareRuleServicePortIn.createRule(plantId, domainRule);
+        return jsonMapper.toJsonPlantCareRule(created);
+    }
+
     public List<JsonPlantCareRule> getRulesByPlantId(UUID plantId) {
-        List<PlantCareRule> rules = plantCareRuleService.getRulesByPlantId(plantId);
+        List<PlantCareRule> rules = plantCareRuleServicePortIn.getRulesByPlantId(plantId);
         return rules.stream().map(jsonMapper::toJsonPlantCareRule).toList();
     }
 
-    public JsonPlantCareRule createRule(UUID plantId, JsonPlantCareRule jsonRule) {
-        PlantCareRule rule = jsonMapper.toPlantCareRule(jsonRule);
-        PlantCareRule saved = plantCareRuleService.createRule(plantId, rule);
-        return jsonMapper.toJsonPlantCareRule(saved);
+    public JsonPlantCareRule updateRuleById(UUID ruleId, JsonPlantCareRule jsonRule) {
+        PlantCareRule domainRule = jsonMapper.toPlantCareRule(jsonRule);
+        PlantCareRule updated = plantCareRuleServicePortIn.updateRule(ruleId, domainRule);
+        return jsonMapper.toJsonPlantCareRule(updated);
+    }
+
+    public void deleteRuleById(UUID ruleId) {
+        plantCareRuleServicePortIn.deleteRuleById(ruleId);
+    }
+
+    public void disableRuleForAccount(UUID ruleId, UUID accountId) {
+        plantCareRuleServicePortIn.disableRuleForAccount(ruleId, accountId);
     }
 }

@@ -8,15 +8,15 @@ import java.util.UUID;
 
 public interface PlantCareRuleService {
 
-    List<PlantCareRule> getRulesByPlantId(UUID plantId);
-
     PlantCareRule createRule(UUID plantId, PlantCareRule rule);
+
+    List<PlantCareRule> getRulesByPlantId(UUID plantId);
 
     Optional<PlantCareRule> getRuleById(UUID ruleId);
 
     PlantCareRule updateRule(UUID ruleId, PlantCareRule rule);
 
-    void deleteRule(UUID ruleId);
+    void deleteRuleById(UUID ruleId);
 
     void disableRuleForAccount(UUID ruleId, UUID accountId);
 }

@@ -2,23 +2,35 @@ package de.thws.powerplants.adapters.out.persistence.jpa.entities;
 
 import jakarta.persistence.*;
 
-import java.util.UUID;
+import java.io.Serializable;
+import java.util.Objects;
 
 @Entity
 @Table(name = "plant_care_rule_disabled")
-@IdClass(JpaPlantCareRuleDisabledId.class)
 public class JpaPlantCareRuleDisabled {
 
-    @Id
-    @ManyToOne
+    @EmbeddedId
+    private JpaPlantCareRuleDisabledId id;
+
+    @ManyToOne(optional = false, cascade = CascadeType.ALL)
+    @MapsId("plantCareRuleId")
     @JoinColumn(name = "plant_care_rule_id", nullable = false)
     private JpaPlantCareRule plantCareRule;
 
-    @Id
-    @Column(name = "account_id", nullable = false)
-    private UUID accountId;
+    @ManyToOne(optional = false, cascade = CascadeType.ALL)
+    @MapsId("accountId")
+    @JoinColumn(name = "account_id", nullable = false)
+    private JpaAccount account;
 
     public JpaPlantCareRuleDisabled() {}
+
+    public JpaPlantCareRuleDisabledId getId() {
+        return id;
+    }
+
+    public void setId(JpaPlantCareRuleDisabledId id) {
+        this.id = id;
+    }
 
     public JpaPlantCareRule getPlantCareRule() {
         return plantCareRule;
@@ -28,11 +40,11 @@ public class JpaPlantCareRuleDisabled {
         this.plantCareRule = plantCareRule;
     }
 
-    public UUID getAccountId() {
-        return accountId;
+    public JpaAccount getAccount() {
+        return account;
     }
 
-    public void setAccountId(UUID accountId) {
-        this.accountId = accountId;
+    public void setAccount(JpaAccount account) {
+        this.account = account;
     }
 }
