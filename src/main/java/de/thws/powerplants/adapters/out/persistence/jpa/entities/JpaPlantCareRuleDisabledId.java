@@ -19,6 +19,17 @@ public class JpaPlantCareRuleDisabledId implements Serializable {
         this.accountId = accountId;
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof JpaPlantCareRuleDisabledId that)) return false;
+        return Objects.equals(plantCareRuleId, that.plantCareRuleId) && Objects.equals(accountId, that.accountId);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(plantCareRuleId, accountId);
+    }
+
     public UUID getPlantCareRuleId() {
         return plantCareRuleId;
     }
@@ -33,17 +44,5 @@ public class JpaPlantCareRuleDisabledId implements Serializable {
 
     public void setAccountId(UUID accountId) {
         this.accountId = accountId;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof JpaPlantCareRuleDisabledId that)) return false;
-        return Objects.equals(plantCareRuleId, that.plantCareRuleId) && Objects.equals(accountId, that.accountId);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(plantCareRuleId, accountId);
     }
 }
