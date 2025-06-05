@@ -1,17 +1,15 @@
 package de.thws.powerplants.adapters.in.api.rest;
 
+import java.util.List;
+import java.util.UUID;
 
-import de.thws.powerplants.adapters.in.api.rest.json.JsonMapper;
-import de.thws.powerplants.adapters.in.api.rest.json.JsonPlantCareRule;
-import de.thws.powerplants.core.domain.PlantCareRule;
-import de.thws.powerplants.core.ports.in.PlantCareRuleServicePortIn;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
-import java.util.List;
-import java.util.UUID;
+import de.thws.powerplants.adapters.in.api.rest.json.JsonPlantCareRule;
+import de.thws.powerplants.adapters.in.api.rest.service.RestPlantCareRuleService;
 
 @Path("/plants/{plantId}/rules")
 @Produces(MediaType.APPLICATION_JSON)
@@ -19,22 +17,23 @@ import java.util.UUID;
 public class PlantCareRuleResource {
 
     @Inject
-    PlantCareRuleServicePortIn ruleService;
+    private RestPlantCareRuleService restPlantCareRuleService;
 
-    @Inject
-    JsonMapper jsonMapper;
+    public PlantCareRuleResource() {}
 
     @POST
-    public Response createRule(@PathParam("plantId") UUID plantId, JsonPlantCareRule jsonRule) {
-        PlantCareRule domainRule = jsonMapper.toPlantCareRule(jsonRule);
-        PlantCareRule created = ruleService.createRule(plantId, domainRule);
-        return Response.status(Response.Status.CREATED).entity(jsonMapper.toJsonPlantCareRule(created)).build();
+    public Response createRule(@PathParam("plantId") UUID plantId, JsonPlantCareRule jsonPlantCareRule) {
+
+        JsonPlantCareRule result = restPlantCareRuleService.createRule(plantId, jsonPlantCareRule);
+
+        return Response.status(Response.Status.CREATED).entity(result).build();
     }
 
     @GET
-    public List<JsonPlantCareRule> getRules(@PathParam("plantId") UUID plantId) {
-        return ruleService.getRulesByPlantId(plantId).stream()
-                .map(jsonMapper::toJsonPlantCareRule)
-                .toList();
+    public Response getRules(@PathParam("plantId") UUID plantId) {
+
+        List<JsonPlantCareRule> rules = restPlantCareRuleService.getRules(plantId);
+
+        return Response.ok(rules).build();
     }
 }
