@@ -2,10 +2,12 @@ package de.thws.powerplants.adapters.out.persistence.jpa.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+import de.thws.powerplants.adapters.out.persistence.jpa.entities.*;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaAccount;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaGroup;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaHome;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaPlant;
+import de.thws.powerplants.core.domain.*;
 import de.thws.powerplants.core.domain.Account;
 import de.thws.powerplants.core.domain.Group;
 import de.thws.powerplants.core.domain.Home;
@@ -112,5 +114,79 @@ public class JpaMapper {
         result.setImageId(plant.getImageId());
 
         return result;
+    }
+
+    public PlantCareRule toPlantCareRule(JpaPlantCareRule jpa) {
+        if (jpa instanceof JpaWaterPlantCareRule waterJPA) {
+            WaterPlantCareRule rule = new WaterPlantCareRule();
+            rule.setAmount(waterJPA.getAmount());
+            fillCommonFields(rule, jpa);
+            return rule;
+        }
+        if (jpa instanceof JpaSunlightPlantCareRule sunJPA) {
+            SunlightPlantCareRule rule = new SunlightPlantCareRule();
+            rule.setDuration(sunJPA.getDuration());
+            fillCommonFields(rule, jpa);
+            return rule;
+        }
+        if (jpa instanceof JpaPruningPlantCareRule pruneJPA) {
+            PruningPlantCareRule rule = new PruningPlantCareRule();
+            rule.setAmount(PruningPlantCareRule.Amount.valueOf(pruneJPA.getAmount()));
+            fillCommonFields(rule, jpa);
+            return rule;
+        }
+        if (jpa instanceof JpaCustomJpaPlantCareRule customJPA) {
+            CustomPlantCareRule rule = new CustomPlantCareRule();
+            rule.setCustomInstructions(customJPA.getCustomInstructions());
+            fillCommonFields(rule, jpa);
+            return rule;
+        }
+
+        throw new IllegalArgumentException("Unsupported rule type: " + jpa.getClass());
+    }
+
+    public JpaPlantCareRule toJpaPlantCareRule(PlantCareRule rule) {
+        if (rule instanceof WaterPlantCareRule water) {
+            JpaWaterPlantCareRule jpa = new JpaWaterPlantCareRule();
+            jpa.setAmount(water.getAmount());
+            fillCommonFields(jpa, rule);
+            return jpa;
+        }
+        if (rule instanceof SunlightPlantCareRule sun) {
+            JpaSunlightPlantCareRule jpa = new JpaSunlightPlantCareRule();
+            jpa.setDuration(sun.getDuration());
+            fillCommonFields(jpa, rule);
+            return jpa;
+        }
+        if (rule instanceof PruningPlantCareRule prune) {
+            JpaPruningPlantCareRule jpa = new JpaPruningPlantCareRule();
+            jpa.setAmount(prune.getAmount().name());
+            fillCommonFields(jpa, rule);
+            return jpa;
+        }
+        if (rule instanceof CustomPlantCareRule custom) {
+            JpaCustomJpaPlantCareRule jpa = new JpaCustomJpaPlantCareRule();
+            jpa.setCustomInstructions(custom.getCustomInstructions());
+            fillCommonFields(jpa, rule);
+            return jpa;
+        }
+
+        throw new IllegalArgumentException("Unsupported rule type: " + rule.getClass());
+    }
+
+    private void fillCommonFields(PlantCareRule domain, JpaPlantCareRule jpa) {
+        domain.setId(jpa.getId());
+        domain.setPublicName(jpa.getName());
+        domain.setEnabled(jpa.isEnabled());
+        domain.setCron(jpa.getCron());
+        domain.setInstructions(jpa.getInstructions());
+    }
+
+    private void fillCommonFields(JpaPlantCareRule jpa, PlantCareRule domain) {
+        jpa.setId(domain.getId());
+        jpa.setName(domain.getPublicName());
+        jpa.setEnabled(domain.isEnabled());
+        jpa.setCron(domain.getCron());
+        jpa.setInstructions(domain.getInstructions());
     }
 }

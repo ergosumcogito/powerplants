@@ -2,10 +2,7 @@ package de.thws.powerplants.adapters.in.api.rest.json;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
-import de.thws.powerplants.core.domain.Account;
-import de.thws.powerplants.core.domain.Group;
-import de.thws.powerplants.core.domain.Home;
-import de.thws.powerplants.core.domain.Plant;
+import de.thws.powerplants.core.domain.*;
 
 @ApplicationScoped
 public class JsonMapper {
@@ -108,5 +105,83 @@ public class JsonMapper {
         result.setImageId(plant.getImageId());
 
         return result;
+    }
+
+    public PlantCareRule toPlantCareRule(JsonPlantCareRule json) {
+        if (json instanceof JsonWaterPlantCareRule waterJson) {
+            WaterPlantCareRule rule = new WaterPlantCareRule();
+            rule.setAmount(waterJson.getAmount());
+            fillCommonFields(rule, json);
+            return rule;
+        }
+        if (json instanceof JsonSunlightPlantCareRule sunJson) {
+            SunlightPlantCareRule rule = new SunlightPlantCareRule();
+            rule.setDuration(sunJson.getDuration());
+            fillCommonFields(rule, json);
+            return rule;
+        }
+        if (json instanceof JsonPruningPlantCareRule pruneJson) {
+            PruningPlantCareRule rule = new PruningPlantCareRule();
+            rule.setAmount(
+                    PruningPlantCareRule.Amount.valueOf(pruneJson.getAmount().name()));
+            fillCommonFields(rule, pruneJson);
+            return rule;
+        }
+
+        if (json instanceof JsonCustomPlantCareRule customJson) {
+            CustomPlantCareRule rule = new CustomPlantCareRule();
+            rule.setCustomInstructions(customJson.getCustomInstructions());
+            fillCommonFields(rule, json);
+            return rule;
+        }
+
+        throw new IllegalArgumentException("Unsupported JSON rule type: " + json.getClass());
+    }
+
+    public JsonPlantCareRule toJsonPlantCareRule(PlantCareRule rule) {
+        if (rule instanceof WaterPlantCareRule water) {
+            JsonWaterPlantCareRule json = new JsonWaterPlantCareRule();
+            json.setAmount(water.getAmount());
+            fillCommonFields(json, rule);
+            return json;
+        }
+        if (rule instanceof SunlightPlantCareRule sun) {
+            JsonSunlightPlantCareRule json = new JsonSunlightPlantCareRule();
+            json.setDuration(sun.getDuration());
+            fillCommonFields(json, rule);
+            return json;
+        }
+        if (rule instanceof PruningPlantCareRule prune) {
+            JsonPruningPlantCareRule json = new JsonPruningPlantCareRule();
+            json.setAmount(
+                    JsonPruningPlantCareRule.Amount.valueOf(prune.getAmount().name()));
+            fillCommonFields(json, prune);
+            return json;
+        }
+
+        if (rule instanceof CustomPlantCareRule custom) {
+            JsonCustomPlantCareRule json = new JsonCustomPlantCareRule();
+            json.setCustomInstructions(custom.getCustomInstructions());
+            fillCommonFields(json, rule);
+            return json;
+        }
+
+        throw new IllegalArgumentException("Unsupported domain rule type: " + rule.getClass());
+    }
+
+    private void fillCommonFields(PlantCareRule domain, JsonPlantCareRule json) {
+        domain.setId(json.getId());
+        domain.setPublicName(json.getPublicName());
+        domain.setEnabled(json.isEnabled());
+        domain.setCron(json.getCron());
+        domain.setInstructions(json.getInstructions());
+    }
+
+    private void fillCommonFields(JsonPlantCareRule json, PlantCareRule domain) {
+        json.setId(domain.getId());
+        json.setPublicName(domain.getPublicName());
+        json.setEnabled(domain.isEnabled());
+        json.setCron(domain.getCron());
+        json.setInstructions(domain.getInstructions());
     }
 }
