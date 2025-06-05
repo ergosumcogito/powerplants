@@ -23,25 +23,35 @@ public class RestPlantCareRuleService {
 
     public RestPlantCareRuleService() {}
 
-    public JsonPlantCareRule createRule(UUID plantId, JsonPlantCareRule jsonRule) {
-        PlantCareRule domainRule = jsonMapper.toPlantCareRule(jsonRule);
-        PlantCareRule created = plantCareRuleServicePortIn.createRule(plantId, domainRule);
-        return jsonMapper.toJsonPlantCareRule(created);
+    public JsonPlantCareRule createRule(UUID plantId, JsonPlantCareRule jsonPlantCareRule) {
+
+        PlantCareRule plantCareRule = jsonMapper.toPlantCareRule(jsonPlantCareRule);
+
+        PlantCareRule result = plantCareRuleServicePortIn.createRule(plantId, plantCareRule);
+
+        return jsonMapper.toJsonPlantCareRule(result);
     }
 
     public List<JsonPlantCareRule> getRules(UUID plantId) {
-        List<PlantCareRule> rules = plantCareRuleServicePortIn.getRules(plantId);
-        return rules.stream().map(jsonMapper::toJsonPlantCareRule).toList();
+
+        List<PlantCareRule> result = plantCareRuleServicePortIn.getRules(plantId);
+
+        return result.stream().map(jsonMapper::toJsonPlantCareRule).toList();
     }
 
     public Optional<JsonPlantCareRule> getRuleById(UUID plantId, UUID ruleId) {
+
         Optional<PlantCareRule> plantCareRule = plantCareRuleServicePortIn.getRuleById(plantId, ruleId);
+
         return plantCareRule.map(jsonMapper::toJsonPlantCareRule);
     }
 
-    public JsonPlantCareRule updateRuleById(UUID plantId, UUID ruleId, JsonPlantCareRule jsonRule) {
-        PlantCareRule domainRule = jsonMapper.toPlantCareRule(jsonRule);
-        PlantCareRule updated = plantCareRuleServicePortIn.updateRuleById(plantId, ruleId, domainRule);
+    public JsonPlantCareRule updateRuleById(UUID plantId, UUID ruleId, JsonPlantCareRule jsonPlantCareRule) {
+
+        PlantCareRule plantCareRule = jsonMapper.toPlantCareRule(jsonPlantCareRule);
+
+        PlantCareRule updated = plantCareRuleServicePortIn.updateRuleById(plantId, ruleId, plantCareRule);
+
         return jsonMapper.toJsonPlantCareRule(updated);
     }
 

@@ -66,7 +66,7 @@ public class PlantCareRuleResource {
 
         restPlantCareRuleService.deleteRuleById(plantId, ruleId);
 
-        return Response.ok().build();
+        return Response.noContent().build();
     }
 
     @POST
