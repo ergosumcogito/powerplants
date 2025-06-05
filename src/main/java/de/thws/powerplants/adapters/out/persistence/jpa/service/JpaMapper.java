@@ -2,17 +2,16 @@ package de.thws.powerplants.adapters.out.persistence.jpa.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+import de.thws.powerplants.adapters.out.persistence.jpa.entities.*;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaAccount;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaGroup;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaHome;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaPlant;
+import de.thws.powerplants.core.domain.*;
 import de.thws.powerplants.core.domain.Account;
 import de.thws.powerplants.core.domain.Group;
 import de.thws.powerplants.core.domain.Home;
 import de.thws.powerplants.core.domain.Plant;
-import de.thws.powerplants.adapters.out.persistence.jpa.entities.*;
-import de.thws.powerplants.core.domain.*;
-
 
 @ApplicationScoped
 public class JpaMapper {
@@ -175,7 +174,6 @@ public class JpaMapper {
         throw new IllegalArgumentException("Unsupported rule type: " + rule.getClass());
     }
 
-
     private void fillCommonFields(PlantCareRule domain, JpaPlantCareRule jpa) {
         domain.setId(jpa.getId());
         domain.setPublicName(jpa.getName());
@@ -191,6 +189,4 @@ public class JpaMapper {
         jpa.setCron(domain.getCron());
         jpa.setInstructions(domain.getInstructions());
     }
-
-
 }

@@ -1,51 +1,51 @@
 package de.thws.powerplants.core.services;
 
-import de.thws.powerplants.core.domain.PlantCareRule;
-import de.thws.powerplants.core.ports.in.PlantCareRuleServicePortIn;
-import de.thws.powerplants.core.ports.out.PlantCareRuleServicePortOut;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import de.thws.powerplants.core.domain.PlantCareRule;
+import de.thws.powerplants.core.ports.in.PlantCareRuleServicePortIn;
+import de.thws.powerplants.core.ports.out.PlantCareRuleServicePortOut;
 
 @ApplicationScoped
 public class DefaultPlantCareRuleService implements PlantCareRuleServicePortIn {
 
     @Inject
-    PlantCareRuleServicePortOut portOut;
+    private PlantCareRuleServicePortOut plantCareRuleServicePortOut;
 
     public DefaultPlantCareRuleService() {}
 
     @Override
-    public List<PlantCareRule> getRulesByPlantId(UUID plantId) {
-        return portOut.getRulesByPlantId(plantId);
-    }
-
-    @Override
     public PlantCareRule createRule(UUID plantId, PlantCareRule rule) {
-        return portOut.createRule(plantId, rule);
+        return plantCareRuleServicePortOut.createRule(plantId, rule);
     }
 
     @Override
-    public Optional<PlantCareRule> getRuleById(UUID ruleId) {
-        return portOut.getRuleById(ruleId);
+    public List<PlantCareRule> getRules(UUID plantId) {
+        return plantCareRuleServicePortOut.getRules(plantId);
     }
 
     @Override
-    public PlantCareRule updateRule(UUID ruleId, PlantCareRule rule) {
-        return portOut.updateRule(ruleId, rule);
+    public Optional<PlantCareRule> getRuleById(UUID plantId, UUID ruleId) {
+        return plantCareRuleServicePortOut.getRuleById(plantId, ruleId);
     }
 
     @Override
-    public void deleteRuleById(UUID ruleId) {
-        portOut.deleteRuleById(ruleId);
+    public PlantCareRule updateRuleById(UUID plantId, UUID ruleId, PlantCareRule rule) {
+        return plantCareRuleServicePortOut.updateRuleById(plantId, ruleId, rule);
+    }
+
+    @Override
+    public void deleteRuleById(UUID plantId, UUID ruleId) {
+        plantCareRuleServicePortOut.deleteRuleById(plantId, ruleId);
     }
 
     @Override
     public void disableRuleForAccount(UUID ruleId, UUID accountId) {
-        portOut.disableRuleForAccount(ruleId, accountId);
+        plantCareRuleServicePortOut.disableRuleForAccount(ruleId, accountId);
     }
 }

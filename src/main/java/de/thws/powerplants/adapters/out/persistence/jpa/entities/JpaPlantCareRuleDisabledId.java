@@ -1,10 +1,10 @@
 package de.thws.powerplants.adapters.out.persistence.jpa.entities;
 
-import jakarta.persistence.Embeddable;
-
 import java.io.Serializable;
 import java.util.Objects;
 import java.util.UUID;
+
+import jakarta.persistence.Embeddable;
 
 @Embeddable
 public class JpaPlantCareRuleDisabledId implements Serializable {
@@ -17,6 +17,17 @@ public class JpaPlantCareRuleDisabledId implements Serializable {
     public JpaPlantCareRuleDisabledId(UUID plantCareRuleId, UUID accountId) {
         this.plantCareRuleId = plantCareRuleId;
         this.accountId = accountId;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof JpaPlantCareRuleDisabledId that)) return false;
+        return Objects.equals(plantCareRuleId, that.plantCareRuleId) && Objects.equals(accountId, that.accountId);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(plantCareRuleId, accountId);
     }
 
     public UUID getPlantCareRuleId() {
@@ -33,18 +44,5 @@ public class JpaPlantCareRuleDisabledId implements Serializable {
 
     public void setAccountId(UUID accountId) {
         this.accountId = accountId;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof JpaPlantCareRuleDisabledId that)) return false;
-        return Objects.equals(plantCareRuleId, that.plantCareRuleId) &&
-                Objects.equals(accountId, that.accountId);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(plantCareRuleId, accountId);
     }
 }

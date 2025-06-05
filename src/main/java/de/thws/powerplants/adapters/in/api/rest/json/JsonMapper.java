@@ -1,7 +1,8 @@
 package de.thws.powerplants.adapters.in.api.rest.json;
 
-import de.thws.powerplants.core.domain.*;
 import jakarta.enterprise.context.ApplicationScoped;
+
+import de.thws.powerplants.core.domain.*;
 
 @ApplicationScoped
 public class JsonMapper {
@@ -121,7 +122,8 @@ public class JsonMapper {
         }
         if (json instanceof JsonPruningPlantCareRule pruneJson) {
             PruningPlantCareRule rule = new PruningPlantCareRule();
-            rule.setAmount(PruningPlantCareRule.Amount.valueOf(pruneJson.getAmount().name()));
+            rule.setAmount(
+                    PruningPlantCareRule.Amount.valueOf(pruneJson.getAmount().name()));
             fillCommonFields(rule, pruneJson);
             return rule;
         }
@@ -151,7 +153,8 @@ public class JsonMapper {
         }
         if (rule instanceof PruningPlantCareRule prune) {
             JsonPruningPlantCareRule json = new JsonPruningPlantCareRule();
-            json.setAmount(JsonPruningPlantCareRule.Amount.valueOf(prune.getAmount().name()));
+            json.setAmount(
+                    JsonPruningPlantCareRule.Amount.valueOf(prune.getAmount().name()));
             fillCommonFields(json, prune);
             return json;
         }
@@ -181,5 +184,4 @@ public class JsonMapper {
         json.setCron(domain.getCron());
         json.setInstructions(domain.getInstructions());
     }
-
 }

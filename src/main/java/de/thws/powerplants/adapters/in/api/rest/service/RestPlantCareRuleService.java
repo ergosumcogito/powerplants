@@ -28,19 +28,19 @@ public class RestPlantCareRuleService {
         return jsonMapper.toJsonPlantCareRule(created);
     }
 
-    public List<JsonPlantCareRule> getRulesByPlantId(UUID plantId) {
-        List<PlantCareRule> rules = plantCareRuleServicePortIn.getRulesByPlantId(plantId);
+    public List<JsonPlantCareRule> getRules(UUID plantId) {
+        List<PlantCareRule> rules = plantCareRuleServicePortIn.getRules(plantId);
         return rules.stream().map(jsonMapper::toJsonPlantCareRule).toList();
     }
 
-    public JsonPlantCareRule updateRuleById(UUID ruleId, JsonPlantCareRule jsonRule) {
+    public JsonPlantCareRule updateRuleById(UUID plantId, UUID ruleId, JsonPlantCareRule jsonRule) {
         PlantCareRule domainRule = jsonMapper.toPlantCareRule(jsonRule);
-        PlantCareRule updated = plantCareRuleServicePortIn.updateRule(ruleId, domainRule);
+        PlantCareRule updated = plantCareRuleServicePortIn.updateRuleById(plantId, ruleId, domainRule);
         return jsonMapper.toJsonPlantCareRule(updated);
     }
 
-    public void deleteRuleById(UUID ruleId) {
-        plantCareRuleServicePortIn.deleteRuleById(ruleId);
+    public void deleteRuleById(UUID plantId, UUID ruleId) {
+        plantCareRuleServicePortIn.deleteRuleById(plantId, ruleId);
     }
 
     public void disableRuleForAccount(UUID ruleId, UUID accountId) {

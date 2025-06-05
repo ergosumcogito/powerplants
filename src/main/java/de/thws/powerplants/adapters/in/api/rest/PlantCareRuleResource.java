@@ -1,14 +1,15 @@
 package de.thws.powerplants.adapters.in.api.rest;
 
-import de.thws.powerplants.adapters.in.api.rest.json.JsonPlantCareRule;
-import de.thws.powerplants.adapters.in.api.rest.service.RestPlantCareRuleService;
+import java.util.List;
+import java.util.UUID;
+
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
-import java.util.List;
-import java.util.UUID;
+import de.thws.powerplants.adapters.in.api.rest.json.JsonPlantCareRule;
+import de.thws.powerplants.adapters.in.api.rest.service.RestPlantCareRuleService;
 
 @Path("/plants/{plantId}/rules")
 @Produces(MediaType.APPLICATION_JSON)
@@ -16,38 +17,23 @@ import java.util.UUID;
 public class PlantCareRuleResource {
 
     @Inject
-    RestPlantCareRuleService restService;
+    private RestPlantCareRuleService restPlantCareRuleService;
+
+    public PlantCareRuleResource() {}
 
     @POST
-    public Response createRule(@PathParam("plantId") UUID plantId, JsonPlantCareRule jsonRule) {
-        JsonPlantCareRule created = restService.createRule(plantId, jsonRule);
-        return Response.status(Response.Status.CREATED).entity(created).build();
+    public Response createRule(@PathParam("plantId") UUID plantId, JsonPlantCareRule jsonPlantCareRule) {
+
+        JsonPlantCareRule result = restPlantCareRuleService.createRule(plantId, jsonPlantCareRule);
+
+        return Response.status(Response.Status.CREATED).entity(result).build();
     }
 
     @GET
-    public List<JsonPlantCareRule> getRules(@PathParam("plantId") UUID plantId) {
-        return restService.getRulesByPlantId(plantId);
-    }
+    public Response getRules(@PathParam("plantId") UUID plantId) {
 
-    @PUT
-    @Path("/{ruleId}")
-    public JsonPlantCareRule updateRule(
-            @PathParam("ruleId") UUID ruleId,
-            JsonPlantCareRule jsonRule) {
-        return restService.updateRuleById(ruleId, jsonRule);
-    }
+        List<JsonPlantCareRule> rules = restPlantCareRuleService.getRules(plantId);
 
-    @DELETE
-    @Path("/{ruleId}")
-    public void deleteRule(@PathParam("ruleId") UUID ruleId) {
-        restService.deleteRuleById(ruleId);
-    }
-
-    @POST
-    @Path("/{ruleId}/disable/{accountId}")
-    public void disableRuleForAccount(
-            @PathParam("ruleId") UUID ruleId,
-            @PathParam("accountId") UUID accountId) {
-        restService.disableRuleForAccount(ruleId, accountId);
+        return Response.ok(rules).build();
     }
 }

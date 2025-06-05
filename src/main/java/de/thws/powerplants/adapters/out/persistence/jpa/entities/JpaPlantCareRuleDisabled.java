@@ -2,9 +2,6 @@ package de.thws.powerplants.adapters.out.persistence.jpa.entities;
 
 import jakarta.persistence.*;
 
-import java.io.Serializable;
-import java.util.Objects;
-
 @Entity
 @Table(name = "plant_care_rule_disabled")
 public class JpaPlantCareRuleDisabled {
@@ -12,13 +9,13 @@ public class JpaPlantCareRuleDisabled {
     @EmbeddedId
     private JpaPlantCareRuleDisabledId id;
 
-    @ManyToOne(optional = false, cascade = CascadeType.ALL)
     @MapsId("plantCareRuleId")
+    @ManyToOne(cascade = CascadeType.ALL, optional = false)
     @JoinColumn(name = "plant_care_rule_id", nullable = false)
     private JpaPlantCareRule plantCareRule;
 
-    @ManyToOne(optional = false, cascade = CascadeType.ALL)
     @MapsId("accountId")
+    @ManyToOne(cascade = CascadeType.ALL, optional = false)
     @JoinColumn(name = "account_id", nullable = false)
     private JpaAccount account;
 
