@@ -28,26 +28,26 @@ import org.junit.jupiter.api.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @QuarkusTest
 @QuarkusTestResource(S3MockTestResource.class)
 @TestHTTPEndpoint(PlantCareRuleResource.class)
-@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class PlantCareRuleResourceTest {
 
     private static final Logger log = LoggerFactory.getLogger(PlantCareRuleResourceTest.class);
 
     @Inject
-    JpaAccountRepository accountRepository;
+    private JpaAccountRepository accountRepository;
 
     @Inject
-    JpaHomeRepository homeRepository;
+    private JpaHomeRepository homeRepository;
 
     @Inject
-    JpaGroupRepository groupRepository;
+    private JpaGroupRepository groupRepository;
 
     @Inject
-    JpaPlantRepository plantRepository;
+    private JpaPlantRepository plantRepository;
 
     private UUID plantId;
     private UUID createdRuleId;
@@ -189,9 +189,7 @@ class PlantCareRuleResourceTest {
 
     @Test
     @Order(7)
-    void getDeletedRule_shouldReturn404() throws InterruptedException {
-        Thread.sleep(500);
-
+    void getDeletedRule_shouldReturn404() {
         given().pathParam("plantId", plantId)
                 .pathParam("ruleId", createdRuleId)
                 .when()
