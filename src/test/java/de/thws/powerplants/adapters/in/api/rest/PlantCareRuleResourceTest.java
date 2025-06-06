@@ -25,6 +25,8 @@ import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @QuarkusTest
 @QuarkusTestResource(S3MockTestResource.class)
@@ -32,6 +34,8 @@ import org.junit.jupiter.api.*;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class PlantCareRuleResourceTest {
+
+    private static final Logger log = LoggerFactory.getLogger(PlantCareRuleResourceTest.class);
 
     @Inject
     JpaAccountRepository accountRepository;
@@ -178,9 +182,9 @@ class PlantCareRuleResourceTest {
                 .extract()
                 .response();
 
-        System.out.println(response.prettyPrint());
-        System.out.println("Created Rule ID: " + createdRuleId);
-        System.out.println("Deleting rule: " + createdRuleId);
+        log.info(response.prettyPrint());
+        log.info("Created Rule ID: {}", createdRuleId);
+        log.info("Deleting rule: {}", createdRuleId);
     }
 
     @Test
