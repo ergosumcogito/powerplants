@@ -34,9 +34,6 @@ public class JpaPlantCareRuleService implements PlantCareRuleServicePortOut {
     @Inject
     private JpaMapper jpaMapper;
 
-    @Inject
-    JpaPlantCareRuleDisabledRepository disabledRepository;
-
     public JpaPlantCareRuleService() {}
 
     protected JpaPlantCareRule copyRule(JpaPlantCareRule jpaPlantCareRule, PlantCareRule rule) {
@@ -81,10 +78,7 @@ public class JpaPlantCareRuleService implements PlantCareRuleServicePortOut {
     @Override
     @Transactional
     public Optional<PlantCareRule> getRuleById(UUID plantId, UUID ruleId) {
-        return jpaPlantCareRuleRepository
-                .find("id = ?1 and plant.id = ?2", ruleId, plantId)
-                .firstResultOptional()
-                .map(jpaMapper::toPlantCareRule);
+        return jpaPlantCareRuleRepository.findByIdOptional(ruleId).map(jpaMapper::toPlantCareRule);
     }
 
     @Override
@@ -98,17 +92,16 @@ public class JpaPlantCareRuleService implements PlantCareRuleServicePortOut {
                 .orElseThrow(() -> new IllegalStateException("Rule not found"));
     }
 
+    @Override
     @Transactional
     public void deleteRuleById(UUID plantId, UUID ruleId) {
-        Optional<JpaPlantCareRule> ruleOpt = jpaPlantCareRuleRepository
-                .find("id = ?1 and plant.id = ?2", ruleId, plantId)
-                .firstResultOptional();
+        Optional<JpaPlantCareRule> ruleOpt = jpaPlantCareRuleRepository.findByIdOptional(ruleId);
 
         if (ruleOpt.isEmpty()) {
             throw new IllegalStateException("Rule not found: " + ruleId);
         }
 
-        jpaPlantCareRuleDisabledRepository.deleteAllByRuleId(ruleId);
+        // jpaPlantCareRuleDisabledRepository.deleteAllByRuleId(ruleId);
 
         jpaPlantCareRuleRepository.delete(ruleOpt.get());
     }
