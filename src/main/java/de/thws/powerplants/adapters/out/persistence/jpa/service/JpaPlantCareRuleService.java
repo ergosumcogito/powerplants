@@ -13,7 +13,7 @@ import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaAccountR
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaPlantCareRuleDisabledRepository;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaPlantCareRuleRepository;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaPlantRepository;
-import de.thws.powerplants.core.domain.PlantCareRule;
+import de.thws.powerplants.core.domain.*;
 import de.thws.powerplants.core.ports.out.PlantCareRuleServicePortOut;
 
 @ApplicationScoped
@@ -37,15 +37,30 @@ public class JpaPlantCareRuleService implements PlantCareRuleServicePortOut {
     public JpaPlantCareRuleService() {}
 
     protected JpaPlantCareRule copyRule(JpaPlantCareRule jpaPlantCareRule, PlantCareRule rule) {
+
         jpaPlantCareRule.setName(rule.getPublicName());
         jpaPlantCareRule.setEnabled(rule.isEnabled());
         jpaPlantCareRule.setCron(rule.getCron());
         jpaPlantCareRule.setInstructions(rule.getInstructions());
 
-        if (jpaPlantCareRule instanceof JpaWaterPlantCareRule
-                && rule instanceof de.thws.powerplants.core.domain.WaterPlantCareRule) {
-            ((JpaWaterPlantCareRule) jpaPlantCareRule)
-                    .setAmount(((de.thws.powerplants.core.domain.WaterPlantCareRule) rule).getAmount());
+        switch (jpaPlantCareRule) {
+            case JpaWaterPlantCareRule jpaWaterPlantCareRule
+            when rule instanceof WaterPlantCareRule waterPlantCareRule ->
+                jpaWaterPlantCareRule.setAmount(waterPlantCareRule.getAmount());
+
+            case JpaSunlightPlantCareRule jpaSunlightPlantCareRule
+            when rule instanceof SunlightPlantCareRule sunlightPlantCareRule ->
+                jpaSunlightPlantCareRule.setDuration(sunlightPlantCareRule.getDuration());
+
+            case JpaPruningPlantCareRule jpaPruningPlantCareRule
+            when rule instanceof PruningPlantCareRule pruningPlantCareRule ->
+                jpaPruningPlantCareRule.setAmount(pruningPlantCareRule.getAmount());
+
+            case JpaCustomJpaPlantCareRule jpaCustomJpaPlantCareRule
+            when rule instanceof CustomPlantCareRule customPlantCareRule ->
+                jpaCustomJpaPlantCareRule.setCustomInstructions(customPlantCareRule.getCustomInstructions());
+
+            default -> {}
         }
 
         return jpaPlantCareRule;

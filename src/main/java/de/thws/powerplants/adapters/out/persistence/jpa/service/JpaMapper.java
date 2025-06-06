@@ -131,7 +131,7 @@ public class JpaMapper {
         }
         if (jpa instanceof JpaPruningPlantCareRule pruneJPA) {
             PruningPlantCareRule rule = new PruningPlantCareRule();
-            rule.setAmount(PruningPlantCareRule.Amount.valueOf(pruneJPA.getAmount()));
+            rule.setAmount(pruneJPA.getAmount());
             fillCommonFields(rule, jpa);
             return rule;
         }
@@ -160,7 +160,7 @@ public class JpaMapper {
         }
         if (rule instanceof PruningPlantCareRule prune) {
             JpaPruningPlantCareRule jpa = new JpaPruningPlantCareRule();
-            jpa.setAmount(prune.getAmount().name());
+            jpa.setAmount(prune.getAmount());
             fillCommonFields(jpa, rule);
             return jpa;
         }

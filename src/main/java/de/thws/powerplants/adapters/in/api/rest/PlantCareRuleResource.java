@@ -71,7 +71,6 @@ public class PlantCareRuleResource {
 
     @POST
     @Path("/{ruleId}/disabled/{accountId}")
-    @Consumes(MediaType.WILDCARD)
     public Response disableRuleForAccount(
             @PathParam("plantId") UUID plantId,
             @PathParam("ruleId") UUID ruleId,

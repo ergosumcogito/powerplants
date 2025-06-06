@@ -162,7 +162,8 @@ class PlantCareRuleResourceTest {
     @Test
     @Order(5)
     void disableRuleForAccount() {
-        given().pathParam("plantId", plantId)
+        given().contentType("application/json")
+                .pathParam("plantId", plantId)
                 .pathParam("ruleId", createdRuleId)
                 .pathParam("accountId", existingAccountId)
                 .when()
