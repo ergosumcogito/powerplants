@@ -1,5 +1,7 @@
 package de.thws.powerplants.adapters.out.persistence.jpa.entities;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.persistence.*;
@@ -29,6 +31,9 @@ public abstract class JpaPlantCareRule {
     @ManyToOne(cascade = CascadeType.ALL, optional = false)
     @JoinColumn(name = "plant_id", nullable = false)
     private JpaPlant plant;
+
+    @OneToMany(mappedBy = "plantCareRule", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<JpaPlantCareRuleDisabled> disabledPlantCareRules = new ArrayList<>();
 
     public JpaPlantCareRule() {}
 
@@ -78,5 +83,13 @@ public abstract class JpaPlantCareRule {
 
     public void setPlant(JpaPlant plant) {
         this.plant = plant;
+    }
+
+    public List<JpaPlantCareRuleDisabled> getDisabledPlantCareRules() {
+        return disabledPlantCareRules;
+    }
+
+    public void setDisabledPlantCareRules(List<JpaPlantCareRuleDisabled> disabledPlantCareRules) {
+        this.disabledPlantCareRules = disabledPlantCareRules;
     }
 }
