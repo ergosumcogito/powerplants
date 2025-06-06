@@ -34,14 +34,22 @@ public class JpaPlantCareRuleService implements PlantCareRuleServicePortOut {
     @Inject
     private JpaMapper jpaMapper;
 
+    @Inject
+    JpaPlantCareRuleDisabledRepository disabledRepository;
+
     public JpaPlantCareRuleService() {}
 
     protected JpaPlantCareRule copyRule(JpaPlantCareRule jpaPlantCareRule, PlantCareRule rule) {
-
         jpaPlantCareRule.setName(rule.getPublicName());
         jpaPlantCareRule.setEnabled(rule.isEnabled());
         jpaPlantCareRule.setCron(rule.getCron());
         jpaPlantCareRule.setInstructions(rule.getInstructions());
+
+        if (jpaPlantCareRule instanceof JpaWaterPlantCareRule
+                && rule instanceof de.thws.powerplants.core.domain.WaterPlantCareRule) {
+            ((JpaWaterPlantCareRule) jpaPlantCareRule)
+                    .setAmount(((de.thws.powerplants.core.domain.WaterPlantCareRule) rule).getAmount());
+        }
 
         return jpaPlantCareRule;
     }
@@ -73,7 +81,10 @@ public class JpaPlantCareRuleService implements PlantCareRuleServicePortOut {
     @Override
     @Transactional
     public Optional<PlantCareRule> getRuleById(UUID plantId, UUID ruleId) {
-        return jpaPlantCareRuleRepository.findByIdOptional(ruleId).map(jpaMapper::toPlantCareRule);
+        return jpaPlantCareRuleRepository
+                .find("id = ?1 and plant.id = ?2", ruleId, plantId)
+                .firstResultOptional()
+                .map(jpaMapper::toPlantCareRule);
     }
 
     @Override
@@ -87,10 +98,19 @@ public class JpaPlantCareRuleService implements PlantCareRuleServicePortOut {
                 .orElseThrow(() -> new IllegalStateException("Rule not found"));
     }
 
-    @Override
     @Transactional
     public void deleteRuleById(UUID plantId, UUID ruleId) {
-        jpaPlantCareRuleRepository.deleteById(ruleId);
+        Optional<JpaPlantCareRule> ruleOpt = jpaPlantCareRuleRepository
+                .find("id = ?1 and plant.id = ?2", ruleId, plantId)
+                .firstResultOptional();
+
+        if (ruleOpt.isEmpty()) {
+            throw new IllegalStateException("Rule not found: " + ruleId);
+        }
+
+        jpaPlantCareRuleDisabledRepository.deleteAllByRuleId(ruleId);
+
+        jpaPlantCareRuleRepository.delete(ruleOpt.get());
     }
 
     @Override

@@ -2,10 +2,19 @@ package de.thws.powerplants.adapters.in.api.rest.json;
 
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;
 
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "type", visible = true)
+@JsonSubTypes({
+    @JsonSubTypes.Type(value = JsonWaterPlantCareRule.class, name = "water"),
+    @JsonSubTypes.Type(value = JsonSunlightPlantCareRule.class, name = "sunlight"),
+    @JsonSubTypes.Type(value = JsonPruningPlantCareRule.class, name = "pruning"),
+    @JsonSubTypes.Type(value = JsonCustomPlantCareRule.class, name = "custom")
+})
 public abstract class JsonPlantCareRule {
 
     private UUID id;

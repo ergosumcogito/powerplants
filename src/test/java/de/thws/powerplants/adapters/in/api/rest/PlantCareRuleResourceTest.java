@@ -1,0 +1,198 @@
+package de.thws.powerplants.adapters.in.api.rest;
+
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+import java.util.UUID;
+
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+
+import de.thws.powerplants.adapters.in.api.rest.json.JsonPlantCareRule;
+import de.thws.powerplants.adapters.in.api.rest.json.JsonWaterPlantCareRule;
+import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaAccount;
+import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaGroup;
+import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaHome;
+import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaPlant;
+import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaAccountRepository;
+import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaGroupRepository;
+import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaHomeRepository;
+import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaPlantRepository;
+import de.thws.powerplants.test.S3MockTestResource;
+import io.quarkus.test.common.QuarkusTestResource;
+import io.quarkus.test.common.http.TestHTTPEndpoint;
+import io.quarkus.test.junit.QuarkusTest;
+import io.restassured.response.Response;
+import org.junit.jupiter.api.*;
+
+@QuarkusTest
+@QuarkusTestResource(S3MockTestResource.class)
+@TestHTTPEndpoint(PlantCareRuleResource.class)
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class PlantCareRuleResourceTest {
+
+    @Inject
+    JpaAccountRepository accountRepository;
+
+    @Inject
+    JpaHomeRepository homeRepository;
+
+    @Inject
+    JpaGroupRepository groupRepository;
+
+    @Inject
+    JpaPlantRepository plantRepository;
+
+    private UUID plantId;
+    private UUID createdRuleId;
+    private UUID existingAccountId;
+
+    @BeforeAll
+    @Transactional
+    void setup() {
+        JpaHome home = new JpaHome();
+        home.setPublicName("Test Home");
+        homeRepository.persist(home);
+
+        JpaGroup group = new JpaGroup();
+        group.setPublicName("Test Group");
+        group.setHome(home);
+        groupRepository.persist(group);
+
+        JpaPlant plant = new JpaPlant();
+        plant.setPublicName("Test Plant");
+        plant.setScientificName("Testus Plantus");
+        plant.setGroup(group);
+        plantRepository.persist(plant);
+
+        plantId = plant.getId();
+
+        JpaAccount account = new JpaAccount();
+        account.setPublicName("Test Account");
+        account.setLoginName("testuser");
+        account.setLoginPassword("test123");
+        accountRepository.persist(account);
+        existingAccountId = account.getId();
+    }
+
+    JsonPlantCareRule createTestRule() {
+        JsonWaterPlantCareRule rule = new JsonWaterPlantCareRule();
+        rule.setPublicName("Test Rule");
+        rule.setEnabled(true);
+        rule.setAmount(200L);
+        rule.setCron("0 0 * * *");
+        rule.setInstructions("Water the plant daily");
+        return rule;
+    }
+
+    @Test
+    @Order(1)
+    void createRule() {
+        JsonPlantCareRule rule = createTestRule();
+
+        createdRuleId = given().contentType("application/json")
+                .body(rule)
+                .pathParam("plantId", plantId)
+                .when()
+                .post()
+                .then()
+                .statusCode(201)
+                .body("public_name", equalTo("Test Rule"))
+                .body("cron", equalTo("0 0 * * *"))
+                .extract()
+                .jsonPath()
+                .getUUID("id");
+
+        assertNotNull(createdRuleId);
+    }
+
+    @Test
+    @Order(2)
+    void getAllRules() {
+        given().pathParam("plantId", plantId)
+                .when()
+                .get()
+                .then()
+                .statusCode(200)
+                .body("$", not(empty()));
+    }
+
+    @Test
+    @Order(3)
+    void getRuleById() {
+        given().pathParam("plantId", plantId)
+                .pathParam("ruleId", createdRuleId)
+                .when()
+                .get("/{ruleId}")
+                .then()
+                .statusCode(200)
+                .body("id", equalTo(createdRuleId.toString()))
+                .body("public_name", equalTo("Test Rule"));
+    }
+
+    @Test
+    @Order(4)
+    void updateRuleById() {
+        JsonWaterPlantCareRule updated = new JsonWaterPlantCareRule();
+        updated.setPublicName("Updated Rule");
+        updated.setEnabled(false);
+        updated.setAmount(150L);
+        updated.setCron("0 12 * * *");
+        updated.setInstructions("Updated instructions");
+
+        given().contentType("application/json")
+                .body(updated)
+                .pathParam("plantId", plantId)
+                .pathParam("ruleId", createdRuleId)
+                .when()
+                .put("/{ruleId}")
+                .then()
+                .statusCode(200)
+                .body("public_name", equalTo("Updated Rule"))
+                .body("enabled", equalTo(false))
+                .body("amount", equalTo(150));
+    }
+
+    @Test
+    @Order(5)
+    void disableRuleForAccount() {
+        given().pathParam("plantId", plantId)
+                .pathParam("ruleId", createdRuleId)
+                .pathParam("accountId", existingAccountId)
+                .when()
+                .post("/{ruleId}/disabled/{accountId}")
+                .then()
+                .statusCode(200);
+    }
+
+    @Test
+    @Order(6)
+    void deleteRule() {
+        Response response = given().pathParam("plantId", plantId)
+                .pathParam("ruleId", createdRuleId)
+                .when()
+                .delete("/{ruleId}")
+                .then()
+                .extract()
+                .response();
+
+        System.out.println(response.prettyPrint());
+        System.out.println("Created Rule ID: " + createdRuleId);
+        System.out.println("Deleting rule: " + createdRuleId);
+    }
+
+    @Test
+    @Order(7)
+    void getDeletedRule_shouldReturn404() throws InterruptedException {
+        Thread.sleep(500);
+
+        given().pathParam("plantId", plantId)
+                .pathParam("ruleId", createdRuleId)
+                .when()
+                .get("/{ruleId}")
+                .then()
+                .statusCode(404);
+    }
+}
