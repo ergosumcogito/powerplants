@@ -17,7 +17,9 @@ public class JpaPlantCareRuleDisabledRepository
         implements PanacheRepositoryBase<JpaPlantCareRuleDisabled, JpaPlantCareRuleDisabledId> {
 
     @PersistenceContext
-    EntityManager entityManager;
+    private EntityManager entityManager;
+
+    public JpaPlantCareRuleDisabledRepository() {}
 
     @Transactional
     public void deleteAllByRuleId(UUID ruleId) {
