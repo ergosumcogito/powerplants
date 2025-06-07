@@ -184,4 +184,23 @@ public class JsonMapper {
         json.setCron(domain.getCron());
         json.setInstructions(domain.getInstructions());
     }
+
+
+    public PlantCareDone toPlantCareDone(JsonPlantCareDone json) {
+        if (json == null) return null;
+        PlantCareDone domain = new PlantCareDone();
+        domain.setId(json.getId());
+        domain.setCompletedAt(json.getCompletedAt());
+        domain.setDetails(json.getDetails());
+        return domain;
+    }
+
+    public JsonPlantCareDone toJsonPlantCareDone(PlantCareDone domain) {
+        if (domain == null) return null;
+        JsonPlantCareDone json = new JsonPlantCareDone();
+        json.setId(domain.getId());
+        json.setCompletedAt(domain.getCompletedAt());
+        json.setDetails(domain.getDetails());
+        return json;
+    }
 }
