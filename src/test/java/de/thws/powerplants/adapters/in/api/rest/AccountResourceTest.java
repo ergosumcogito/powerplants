@@ -1,11 +1,21 @@
 package de.thws.powerplants.adapters.in.api.rest;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.util.UUID;
+
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 
 import de.thws.powerplants.adapters.in.api.rest.json.JsonAccount;
+import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaAccount;
+import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaHome;
+import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaAccountRepository;
+import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaHomeRepository;
 import de.thws.powerplants.test.S3MockTestResource;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
@@ -17,53 +27,113 @@ import org.junit.jupiter.api.*;
 @QuarkusTest
 @QuarkusTestResource(S3MockTestResource.class)
 @TestHTTPEndpoint(AccountResource.class)
-class AccountResourceTest {
+public class AccountResourceTest {
+
+    @Inject
+    JpaAccountRepository accountRepository;
+
+    @Inject
+    JpaHomeRepository homeRepository;
+
+    private UUID existingAccountId;
+    private UUID homeId;
 
     JsonAccount createTestJsonAccount() {
-
         JsonAccount jsonAccount = new JsonAccount();
-
-        jsonAccount.setLoginName("test test");
-        jsonAccount.setLoginPassword("test");
-        jsonAccount.setPublicName("test");
-
+        jsonAccount.setLoginName("test-login-2");
+        jsonAccount.setLoginPassword("test-password-2");
+        jsonAccount.setPublicName("Test Account-2");
         return jsonAccount;
     }
 
     InputStream createTestImageInputStream() {
-        return InputStream.nullInputStream();
+        return new ByteArrayInputStream("fake-image-data".getBytes());
+    }
+
+    @BeforeAll
+    @Transactional
+    void setup() {
+        JpaAccount account = new JpaAccount();
+        account.setPublicName("Test Account");
+        account.setLoginName("test-login-db");
+        account.setLoginPassword("pw");
+        accountRepository.persist(account);
+        existingAccountId = account.getId();
+
+        JpaHome home = new JpaHome();
+        home.setPublicName("Test Home");
+        homeRepository.persist(home);
+        homeId = home.getId();
     }
 
     @Test
     @Order(1)
     void createAccount() {
-        given().multiPart("account", createTestJsonAccount())
-                // .multiPart("image", createTestImageInputStream())
+        given().multiPart("account", createTestJsonAccount(), "application/json")
+                .multiPart("image", "fake.png", createTestImageInputStream())
                 .when()
                 .post()
                 .then()
-                .statusCode(201);
+                .statusCode(201)
+                .body("public_name", equalTo("Test Account-2"));
     }
 
     @Test
     @Order(2)
     void getAccounts() {
-        given().when().get().then().statusCode(200);
+        given().when().get().then().statusCode(200).body("$", not(empty()));
     }
 
     @Test
     @Order(3)
-    void getAccountById() {}
+    void getAccountById() {
+        given().pathParam("id", existingAccountId)
+                .when()
+                .get("/{id}")
+                .then()
+                .statusCode(200)
+                .body("id", equalTo(existingAccountId.toString()))
+                .body("public_name", equalTo("Test Account"));
+    }
 
     @Test
     @Order(4)
-    void updateAccount() {}
+    void updateAccount() {
+        JsonAccount updated = new JsonAccount();
+        updated.setLoginName("updated-login");
+        updated.setLoginPassword("updated-password");
+        updated.setPublicName("Updated Account");
+
+        given().multiPart("account", updated, "application/json")
+                .multiPart("image", "update.jpg", createTestImageInputStream())
+                .pathParam("id", existingAccountId)
+                .when()
+                .put("/{id}")
+                .then()
+                .statusCode(200)
+                .body("public_name", equalTo("Updated Account"));
+    }
 
     @Test
     @Order(5)
-    void deleteAccount() {}
+    void addHomeToAccount() {
+        given().pathParam("accountId", existingAccountId)
+                .pathParam("homeId", homeId)
+                .when()
+                .post("/{accountId}/homes/{homeId}")
+                .then()
+                .statusCode(200);
+    }
 
     @Test
     @Order(6)
-    void addHomeToAccount() {}
+    void deleteAccount() {
+        given().pathParam("id", existingAccountId).when().delete("/{id}").then().statusCode(204);
+    }
+
+    @Test
+    @Order(7)
+    void getDeletedAccountById() {
+        given().pathParam("id", existingAccountId).when().get("/{id}").then().statusCode(404);
+    }
 }
