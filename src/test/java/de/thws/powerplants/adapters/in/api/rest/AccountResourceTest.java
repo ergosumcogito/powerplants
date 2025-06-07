@@ -117,7 +117,8 @@ public class AccountResourceTest {
     @Test
     @Order(5)
     void addHomeToAccount() {
-        given().pathParam("accountId", existingAccountId)
+        given().contentType("application/json")
+                .pathParam("accountId", existingAccountId)
                 .pathParam("homeId", homeId)
                 .when()
                 .post("/{accountId}/homes/{homeId}")
