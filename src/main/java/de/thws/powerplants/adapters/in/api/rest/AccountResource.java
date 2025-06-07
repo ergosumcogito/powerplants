@@ -17,7 +17,6 @@ import org.jboss.resteasy.reactive.RestForm;
 
 @Path("/accounts")
 @Produces(MediaType.APPLICATION_JSON)
-@Consumes(MediaType.APPLICATION_JSON)
 public class AccountResource {
 
     @Inject
