@@ -9,16 +9,9 @@ import java.util.UUID;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
-import de.thws.powerplants.adapters.in.api.rest.json.JsonPlantCareRule;
-import de.thws.powerplants.adapters.in.api.rest.json.JsonWaterPlantCareRule;
-import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaAccount;
-import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaGroup;
-import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaHome;
-import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaPlant;
-import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaAccountRepository;
-import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaGroupRepository;
-import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaHomeRepository;
-import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaPlantRepository;
+import de.thws.powerplants.adapters.in.api.rest.json.*;
+import de.thws.powerplants.adapters.out.persistence.jpa.entities.*;
+import de.thws.powerplants.adapters.out.persistence.jpa.repositories.*;
 import de.thws.powerplants.test.S3MockTestResource;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
@@ -79,6 +72,26 @@ class PlantCareRuleResourceTest {
         account.setLoginPassword("test123");
         accountRepository.persist(account);
         existingAccountId = account.getId();
+    }
+
+    @Transactional
+    UUID createNewPlant() {
+        JpaHome home = new JpaHome();
+        home.setPublicName("Temp Home");
+        homeRepository.persist(home);
+
+        JpaGroup group = new JpaGroup();
+        group.setPublicName("Temp Group");
+        group.setHome(home);
+        groupRepository.persist(group);
+
+        JpaPlant plant = new JpaPlant();
+        plant.setPublicName("Temp Plant");
+        plant.setScientificName("Plantus Temporarius");
+        plant.setGroup(group);
+        plantRepository.persist(plant);
+
+        return plant.getId();
     }
 
     JsonPlantCareRule createTestRule() {
@@ -197,5 +210,71 @@ class PlantCareRuleResourceTest {
                 .get("/{ruleId}")
                 .then()
                 .statusCode(404);
+    }
+
+    @Test
+    @Order(8)
+    void createSunlightRule() {
+        UUID newPlantId = createNewPlant();
+        JsonSunlightPlantCareRule rule = new JsonSunlightPlantCareRule();
+        rule.setPublicName("Sunlight Rule");
+        rule.setEnabled(true);
+        rule.setCron("0 9 * * *");
+        rule.setInstructions("Place plant in sunlight for 3 hours");
+        rule.setDuration(180L);
+
+        given().contentType("application/json")
+                .body(rule)
+                .pathParam("plantId", newPlantId)
+                .when()
+                .post()
+                .then()
+                .statusCode(201)
+                .body("public_name", equalTo("Sunlight Rule"))
+                .body("duration", equalTo(180));
+    }
+
+    @Test
+    @Order(9)
+    void createPruningRule() {
+        UUID newPlantId = createNewPlant();
+        JsonPruningPlantCareRule rule = new JsonPruningPlantCareRule();
+        rule.setPublicName("Pruning Rule");
+        rule.setEnabled(true);
+        rule.setCron("0 7 * * 1");
+        rule.setInstructions("Prune weekly");
+        rule.setAmount(JsonPruningPlantCareRule.Amount.MORE);
+
+        given().contentType("application/json")
+                .body(rule)
+                .pathParam("plantId", newPlantId)
+                .when()
+                .post()
+                .then()
+                .statusCode(201)
+                .body("public_name", equalTo("Pruning Rule"))
+                .body("amount", equalTo("MORE"));
+    }
+
+    @Test
+    @Order(10)
+    void createCustomRule() {
+        UUID newPlantId = createNewPlant();
+        JsonCustomPlantCareRule rule = new JsonCustomPlantCareRule();
+        rule.setPublicName("Custom Rule");
+        rule.setEnabled(true);
+        rule.setCron("0 15 * * *");
+        rule.setInstructions("Follow custom steps");
+        rule.setCustomInstructions("1. Do this. 2. Do that.");
+
+        given().contentType("application/json")
+                .body(rule)
+                .pathParam("plantId", newPlantId)
+                .when()
+                .post()
+                .then()
+                .statusCode(201)
+                .body("public_name", equalTo("Custom Rule"))
+                .body("custom_instructions", equalTo("1. Do this. 2. Do that."));
     }
 }
