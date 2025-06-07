@@ -1,17 +1,17 @@
 package de.thws.powerplants.adapters.out.persistence.jpa.service;
 
-import de.thws.powerplants.adapters.out.persistence.jpa.entities.*;
-import de.thws.powerplants.adapters.out.persistence.jpa.repositories.*;
-import de.thws.powerplants.core.domain.PlantCareDone;
-import de.thws.powerplants.core.ports.out.PlantCareDoneServicePortOut;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import de.thws.powerplants.adapters.out.persistence.jpa.entities.*;
+import de.thws.powerplants.adapters.out.persistence.jpa.repositories.*;
+import de.thws.powerplants.core.domain.PlantCareDone;
+import de.thws.powerplants.core.ports.out.PlantCareDoneServicePortOut;
 
 @ApplicationScoped
 public class JpaPlantCareDoneService implements PlantCareDoneServicePortOut {
@@ -34,13 +34,15 @@ public class JpaPlantCareDoneService implements PlantCareDoneServicePortOut {
     @Override
     @Transactional
     public PlantCareDone createDone(UUID plantId, UUID ruleId, UUID accountId, PlantCareDone done) {
-        JpaPlant plant = plantRepository.findByIdOptional(plantId)
+        JpaPlant plant = plantRepository
+                .findByIdOptional(plantId)
                 .orElseThrow(() -> new IllegalStateException("Plant not found"));
 
-        JpaPlantCareRule rule = ruleRepository.findByIdOptional(ruleId)
-                .orElseThrow(() -> new IllegalStateException("Rule not found"));
+        JpaPlantCareRule rule =
+                ruleRepository.findByIdOptional(ruleId).orElseThrow(() -> new IllegalStateException("Rule not found"));
 
-        JpaAccount account = accountRepository.findByIdOptional(accountId)
+        JpaAccount account = accountRepository
+                .findByIdOptional(accountId)
                 .orElseThrow(() -> new IllegalStateException("Account not found"));
 
         JpaPlantCareDone entity = new JpaPlantCareDone();
@@ -57,8 +59,7 @@ public class JpaPlantCareDoneService implements PlantCareDoneServicePortOut {
     @Override
     @Transactional
     public List<PlantCareDone> getDone(UUID plantId, UUID ruleId) {
-        return doneRepository.find("plant.id = ?1 and rule.id = ?2", plantId, ruleId)
-                .stream()
+        return doneRepository.find("plant.id = ?1 and rule.id = ?2", plantId, ruleId).stream()
                 .map(mapper::toPlantCareDone)
                 .toList();
     }
@@ -72,7 +73,8 @@ public class JpaPlantCareDoneService implements PlantCareDoneServicePortOut {
     @Override
     @Transactional
     public PlantCareDone updateDoneById(UUID id, PlantCareDone done) {
-        return doneRepository.findByIdOptional(id)
+        return doneRepository
+                .findByIdOptional(id)
                 .map(entity -> {
                     entity.setCompletedAt(done.getCompletedAt());
                     entity.setDetails(done.getDetails());

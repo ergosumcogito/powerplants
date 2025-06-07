@@ -185,7 +185,6 @@ public class JsonMapper {
         json.setInstructions(domain.getInstructions());
     }
 
-
     public PlantCareDone toPlantCareDone(JsonPlantCareDone json) {
         if (json == null) return null;
         PlantCareDone domain = new PlantCareDone();
