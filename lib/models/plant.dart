@@ -16,12 +16,12 @@ class Plant {
   });
 
   factory Plant.fromJson(Map<String, dynamic> json) => Plant(
-        id: json['id'] ?? '',
-        name: json['public_name'],
-        scientificName: json['scientific_name'],
-        description: json['description'] ?? '',
-        imageUrl: json['picture_url'] ?? '',
-        groupId: json['group_id'] ?? '',
+        id: json['id'] as String?,
+        name: json['public_name'] as String,
+        scientificName: json['scientific_name'] as String,
+        description: json['description'] as String?,
+        imageUrl: json['image_id'] as String?,
+        groupId: json['group_id'] as String,
       );
 
   Map<String, dynamic> toJson() => {
@@ -29,7 +29,7 @@ class Plant {
         'public_name': name,
         'scientific_name': scientificName,
         'description': description,
-        'picture_url': imageUrl,
+        'image_id': imageUrl,
         'group_id': groupId,
       };
 
