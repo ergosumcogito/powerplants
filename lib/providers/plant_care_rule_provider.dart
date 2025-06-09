@@ -45,20 +45,6 @@ class PlantCareRuleProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> loadAllRules() async {
-    _isLoading = true;
-    notifyListeners();
-
-    try {
-      await _handleAsync(() async {
-        _rules = await _ruleService.getAllRules();
-      });
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
   Future<void> addRule(String plantId, PlantCareRule rule) async {
     _isLoading = true;
     notifyListeners();
@@ -74,7 +60,7 @@ class PlantCareRuleProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> updateRule(PlantCareRule rule) async {
+  Future<void> updateRule(String plantId, PlantCareRule rule) async {
     await _handleAsync(() async {
       final index = _rules.indexWhere((r) => r.id == rule.id);
       if (index == -1) {
@@ -89,19 +75,19 @@ class PlantCareRuleProvider extends ChangeNotifier {
         throw Exception(_error);
       }
 
-      await _ruleService.updateRule(rule);
+      await _ruleService.updateRule(plantId, rule.id!, rule);
       _rules[index] = rule;
       notifyListeners();
     });
   }
 
-  Future<void> loadRuleById(String ruleId) async {
+  Future<void> loadRuleById(String plantId, String ruleId) async {
     _isLoading = true;
     notifyListeners();
 
     try {
       await _handleAsync(() async {
-        _selectedRule = await _ruleService.getRuleById(ruleId);
+        _selectedRule = await _ruleService.getRuleById(plantId, ruleId);
       });
     } finally {
       _isLoading = false;
@@ -109,7 +95,7 @@ class PlantCareRuleProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> deleteRule(String ruleId) async {
+  Future<void> deleteRule(String plantId,String ruleId) async {
     final index = _rules.indexWhere((r) => r.id == ruleId);
     if (index == -1) return;
 
@@ -118,7 +104,7 @@ class PlantCareRuleProvider extends ChangeNotifier {
 
     try {
       await _handleAsync(() async {
-        await _ruleService.deleteRule(ruleId);
+        await _ruleService.deleteRule( plantId,ruleId);
       });
     } catch (_) {
       _rules.insert(index, removedRule); // rollback
@@ -126,4 +112,35 @@ class PlantCareRuleProvider extends ChangeNotifier {
       rethrow;
     }
   }
+
+  Future<void> disableRule(String plantId, String ruleId, String accountId) async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      await _handleAsync(() async {
+        await _ruleService.disableRuleForAccount(plantId, ruleId, accountId);
+      });
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  //
+  // Not implemented on backend
+  //
+  // Future<void> loadAllRules() async {
+  //   _isLoading = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     await _handleAsync(() async {
+  //       _rules = await _ruleService.getAllRules();
+  //     });
+  //   } finally {
+  //     _isLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
 }
