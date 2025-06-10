@@ -9,8 +9,8 @@ class PlantCareRuleService {
   Future<List<PlantCareRule>> getRulesByPlantId(String plantId) async {
     try {
       final response = await _client.get(
-          '/plants/$plantId/rules'
-      ); // TODO check real endpoint
+        '/plants/$plantId/rules',
+      );
 
       if (response.statusCode != 200) {
         throw Exception('Failed to load rules: ${response.statusCode}');
@@ -24,30 +24,12 @@ class PlantCareRuleService {
     }
   }
 
-  Future<List<PlantCareRule>> getAllRules() async {
-    try {
-      final response = await _client.get(
-        '/rules'
-      ); // TODO check real endpoint
-
-      if (response.statusCode != 200){
-        throw Exception ('Failed to load all rules: ${response.statusCode}');
-      }
-      final List<dynamic> data = response.data as List<dynamic>;
-      return data
-          .map((json) => PlantCareRule.fromJson(json as Map<String, dynamic>))
-          .toList();
-    } catch (e) {
-      throw Exception('Error fetching all rules: $e');
-    }
-  }
-
   Future<PlantCareRule> createRule(String plantId, PlantCareRule rule) async {
     try {
       final response = await _client.post(
         '/plants/$plantId/rules',
         data: rule.toJson(),
-      ); // TODO check real endpoint
+      );
 
       if (response.statusCode != 201) {
         throw Exception('Failed to create rule: ${response.statusCode}');
@@ -58,14 +40,19 @@ class PlantCareRuleService {
     }
   }
 
-  Future<void> updateRule(PlantCareRule rule) async {
+  Future<PlantCareRule> updateRule(
+      String plantId, String ruleId, PlantCareRule rule) async {
     try {
       final response = await _client.put(
-        '/rules/${rule.id}',
+        '/plants/$plantId/rules/$ruleId',
         data: rule.toJson(),
-      ); // TODO check real endpoint
+      );
 
-      if (response.statusCode != 204 && response.statusCode != 200) {
+      if (response.statusCode == 200) {
+        return PlantCareRule.fromJson(response.data as Map<String, dynamic>);
+      } else if (response.statusCode == 204) {
+        return rule; // No changes
+      } else {
         throw Exception(
           'Failed to update rule ${rule.id}: ${response.statusCode}',
         );
@@ -75,14 +62,15 @@ class PlantCareRuleService {
     }
   }
 
-  Future<PlantCareRule> getRuleById(String ruleId) async {
+  Future<PlantCareRule> getRuleById(String plantId, String ruleId) async {
     try {
       final response = await _client.get(
-          '/rules/$ruleId'
-      ); // TODO check real endpoint
+        '/plants/$plantId/rules/$ruleId',
+      );
 
-      if (response.statusCode != 200){
-        throw Exception('Failed to load rule with id $ruleId: ${response.statusCode}');
+      if (response.statusCode != 200) {
+        throw Exception(
+            'Failed to load rule with id $ruleId: ${response.statusCode}');
       }
       return PlantCareRule.fromJson(response.data as Map<String, dynamic>);
     } catch (e) {
@@ -90,11 +78,11 @@ class PlantCareRuleService {
     }
   }
 
-  Future<void> deleteRule(String ruleId) async {
+  Future<void> deleteRule(String plantId, String ruleId) async {
     try {
       final response = await _client.delete(
-          '/rules/$ruleId'
-      ); // TODO check real endpoint
+        '/plants/$plantId/rules/$ruleId',
+      );
 
       if (response.statusCode != 204 && response.statusCode != 200) {
         throw Exception(
@@ -105,4 +93,42 @@ class PlantCareRuleService {
       throw Exception('Error deleting rule $ruleId: $e');
     }
   }
+
+  Future<void> disableRuleForAccount(
+      String plantId, String ruleId, String accountId) async {
+    try {
+      final response = await _client.post(
+        '/plants/$plantId/rules/$ruleId/disabled/$accountId',
+      );
+
+      if (response.statusCode != 200) {
+        throw Exception(
+          'Failed to disable rule $ruleId: ${response.statusCode}',
+        );
+      }
+    } catch (e) {
+      throw Exception('Error disabling rule $ruleId: $e');
+    }
+  }
+
+//
+// Not implemented on backend
+//
+// Future<List<PlantCareRule>> getAllRules() async {
+//   try {
+//     final response = await _client.get(
+//         '/rules'
+//     ); // TODO check real endpoint
+//
+//     if (response.statusCode != 200){
+//       throw Exception ('Failed to load all rules: ${response.statusCode}');
+//     }
+//     final List<dynamic> data = response.data as List<dynamic>;
+//     return data
+//         .map((json) => PlantCareRule.fromJson(json as Map<String, dynamic>))
+//         .toList();
+//   } catch (e) {
+//     throw Exception('Error fetching all rules: $e');
+//   }
+// }
 }

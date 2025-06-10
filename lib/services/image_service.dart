@@ -9,6 +9,9 @@ class ImageService {
 
   ImageService(this._client);
 
+  // !!!
+  // Method only for tests and edge-cases.
+  // In production use respective create/update methods in services instead
   Future<bool> uploadImage(String imageId, File imageFile) async {
     final bytes = await imageFile.readAsBytes();
 
