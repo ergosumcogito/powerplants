@@ -12,55 +12,64 @@ import jakarta.ws.rs.core.Response;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonPlantCareDone;
 import de.thws.powerplants.adapters.in.api.rest.service.RestPlantCareDoneService;
 
-@Path("/plants/{plantId}/rules/{ruleId}/done")
+@Path("/rules/{ruleId}/dones")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class PlantCareDoneResource {
 
     @Inject
-    RestPlantCareDoneService restPlantCareDoneService;
+    private RestPlantCareDoneService restPlantCareDoneService;
 
     public PlantCareDoneResource() {}
 
     @POST
     @Path("/{accountId}")
     public Response createDone(
-            @PathParam("plantId") UUID plantId,
             @PathParam("ruleId") UUID ruleId,
             @PathParam("accountId") UUID accountId,
-            JsonPlantCareDone jsonDone) {
+            JsonPlantCareDone jsonPlantCareDone) {
 
-        JsonPlantCareDone created = restPlantCareDoneService.createDone(plantId, ruleId, accountId, jsonDone);
+        JsonPlantCareDone created = restPlantCareDoneService.createDone(ruleId, accountId, jsonPlantCareDone);
+
         return Response.status(Response.Status.CREATED).entity(created).build();
     }
 
     @GET
-    public Response getAllDone(@PathParam("plantId") UUID plantId, @PathParam("ruleId") UUID ruleId) {
-        List<JsonPlantCareDone> done = restPlantCareDoneService.getDone(plantId, ruleId);
-        return Response.ok(done).build();
+    public Response getAllDone(@PathParam("ruleId") UUID ruleId) {
+
+        List<JsonPlantCareDone> dones = restPlantCareDoneService.getDones(ruleId);
+
+        return Response.ok(dones).build();
     }
 
     @GET
-    @Path("/{id}")
-    public Response getDoneById(@PathParam("id") UUID id) {
-        Optional<JsonPlantCareDone> json = restPlantCareDoneService.getDoneById(id);
-        if (json.isEmpty()) {
+    @Path("/{doneId}")
+    public Response getDoneById(@PathParam("ruleId") UUID ruleId, @PathParam("doneId") UUID doneId) {
+
+        Optional<JsonPlantCareDone> jsonPlantCareDone = restPlantCareDoneService.getDoneById(ruleId, doneId);
+        if (jsonPlantCareDone.isEmpty()) {
             throw new NotFoundException();
         }
-        return Response.ok(json.get()).build();
+
+        return Response.ok(jsonPlantCareDone.get()).build();
     }
 
     @PUT
-    @Path("/{id}")
-    public Response updateDoneById(@PathParam("id") UUID id, JsonPlantCareDone jsonDone) {
-        JsonPlantCareDone updated = restPlantCareDoneService.updateDoneById(id, jsonDone);
+    @Path("/{doneId}")
+    public Response updateDoneById(
+            @PathParam("ruleId") UUID ruleId, @PathParam("doneId") UUID doneId, JsonPlantCareDone jsonPlantCareDone) {
+
+        JsonPlantCareDone updated = restPlantCareDoneService.updateDoneById(ruleId, doneId, jsonPlantCareDone);
+
         return Response.ok(updated).build();
     }
 
     @DELETE
-    @Path("/{id}")
-    public Response deleteDoneById(@PathParam("id") UUID id) {
-        restPlantCareDoneService.deleteDoneById(id);
+    @Path("/{doneId}")
+    public Response deleteDoneById(@PathParam("ruleId") UUID ruleId, @PathParam("doneId") UUID doneId) {
+
+        restPlantCareDoneService.deleteDoneById(ruleId, doneId);
+
         return Response.noContent().build();
     }
 }
