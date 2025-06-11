@@ -1,0 +1,84 @@
+\documentclass[12pt]{scrartcl}
+
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[german=quotes]{csquotes}
+
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\rmdefault}
+
+\addtokomafont{sectioning}{\rmfamily}
+\addtokomafont{disposition}{\rmfamily}
+\addtokomafont{sectionentry}{\rmfamily}
+
+\usepackage{geometry}
+\geometry{a4paper, left=2.5cm, right=2.5cm, top=3cm, bottom=3.5cm}
+
+\usepackage{setspace}
+\onehalfspacing{}
+
+\usepackage[automark, headsepline]{scrlayer-scrpage}
+\pagestyle{scrheadings}
+\clearscrheadfoot{}
+\ihead{\headmark}
+\cfoot{\upshape\pagemark}
+
+% ---
+
+\newcommand{\pdftitle}{Dokumentation Programmierprojekt SS24 - powerplants}
+\newcommand{\pdfsubject}{powerplants - verwalte deine Pflanzen mit Power}
+
+% ---
+
+\usepackage[table]{xcolor}
+\definecolor{xlink}{rgb}{0,0,255}
+
+\usepackage{hyperref}
+\hypersetup{
+    bookmarksnumbered,
+    bookmarksopen,
+    linktocpage,
+    colorlinks,
+    linkcolor=xlink,
+    pdftitle=\pdftitle,
+    pdfsubject=\pdfsubject,
+}
+
+% begin document
+
+\begin{document}
+
+\begin{titlepage}
+
+    \begin{center}
+
+        powerplants
+
+    \end{center}
+
+\end{titlepage}
+
+\tableofcontents
+\addcontentsline{toc}{section}{\contentsname}
+
+\newpage
+
+\listoffigures
+\addcontentsline{toc}{section}{\listfigurename}
+
+\newpage
+
+\section{Einleitung}
+
+Die ist unsere wunderschöne Einleitung zu \enquote{powerplants}.
+
+\newpage
+
+Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
+At vero eos et accusam et justo duo dolores et ea rebum.
+Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.
+Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
+At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.
+
+\end{document}
