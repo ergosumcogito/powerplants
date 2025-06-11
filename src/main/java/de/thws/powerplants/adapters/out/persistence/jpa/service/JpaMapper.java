@@ -189,4 +189,15 @@ public class JpaMapper {
         jpa.setCron(domain.getCron());
         jpa.setInstructions(domain.getInstructions());
     }
+
+    public PlantCareDone toPlantCareDone(JpaPlantCareDone jpa) {
+        if (jpa == null) return null;
+
+        PlantCareDone domain = new PlantCareDone();
+        domain.setId(jpa.getId());
+        domain.setCompletedAt(jpa.getCompletedAt());
+        domain.setDetails(jpa.getDetails());
+
+        return domain;
+    }
 }
