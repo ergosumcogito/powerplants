@@ -17,75 +17,76 @@ import de.thws.powerplants.core.ports.out.PlantCareDoneServicePortOut;
 public class JpaPlantCareDoneService implements PlantCareDoneServicePortOut {
 
     @Inject
-    JpaPlantRepository plantRepository;
+    private JpaAccountRepository jpaAccountRepository;
 
     @Inject
-    JpaPlantCareRuleRepository ruleRepository;
+    private JpaPlantCareRuleRepository jpaPlantCareRuleRepository;
 
     @Inject
-    JpaAccountRepository accountRepository;
+    private JpaPlantCareDoneRepository jpaPlantCareDoneRepository;
 
     @Inject
-    JpaPlantCareDoneRepository doneRepository;
+    private JpaMapper jpaMapper;
 
-    @Inject
-    JpaMapper mapper;
+    protected JpaPlantCareDone copyDone(JpaPlantCareDone jpaPlantCareDone, PlantCareDone done) {
+
+        jpaPlantCareDone.setCompletedAt(done.getCompletedAt());
+        jpaPlantCareDone.setDetails(done.getDetails());
+
+        return jpaPlantCareDone;
+    }
 
     @Override
     @Transactional
-    public PlantCareDone createDone(UUID plantId, UUID ruleId, UUID accountId, PlantCareDone done) {
-        JpaPlant plant = plantRepository
-                .findByIdOptional(plantId)
-                .orElseThrow(() -> new IllegalStateException("Plant not found"));
+    public PlantCareDone createDone(UUID ruleId, UUID accountId, PlantCareDone done) {
 
-        JpaPlantCareRule rule =
-                ruleRepository.findByIdOptional(ruleId).orElseThrow(() -> new IllegalStateException("Rule not found"));
+        JpaPlantCareRule rule = jpaPlantCareRuleRepository
+                .findByIdOptional(ruleId)
+                .orElseThrow(() -> new IllegalStateException("Rule not found"));
 
-        JpaAccount account = accountRepository
+        JpaAccount account = jpaAccountRepository
                 .findByIdOptional(accountId)
                 .orElseThrow(() -> new IllegalStateException("Account not found"));
 
         JpaPlantCareDone entity = new JpaPlantCareDone();
         entity.setCompletedAt(done.getCompletedAt());
         entity.setDetails(done.getDetails());
-        entity.setPlant(plant);
+        entity.setPlant(rule.getPlant());
         entity.setRule(rule);
         entity.setCompletedBy(account);
 
-        doneRepository.persist(entity);
-        return mapper.toPlantCareDone(entity);
+        jpaPlantCareDoneRepository.persist(entity);
+
+        return jpaMapper.toPlantCareDone(entity);
     }
 
     @Override
     @Transactional
-    public List<PlantCareDone> getDone(UUID plantId, UUID ruleId) {
-        return doneRepository.find("plant.id = ?1 and rule.id = ?2", plantId, ruleId).stream()
-                .map(mapper::toPlantCareDone)
+    public List<PlantCareDone> getDones(UUID ruleId) {
+        return jpaPlantCareDoneRepository.find("rule.id", ruleId).list().stream()
+                .map(jpaMapper::toPlantCareDone)
                 .toList();
     }
 
     @Override
     @Transactional
-    public Optional<PlantCareDone> getDoneById(UUID id) {
-        return doneRepository.findByIdOptional(id).map(mapper::toPlantCareDone);
+    public Optional<PlantCareDone> getDoneById(UUID ruleId, UUID doneId) {
+        return jpaPlantCareDoneRepository.findByIdOptional(doneId).map(jpaMapper::toPlantCareDone);
     }
 
     @Override
     @Transactional
-    public PlantCareDone updateDoneById(UUID id, PlantCareDone done) {
-        return doneRepository
-                .findByIdOptional(id)
-                .map(entity -> {
-                    entity.setCompletedAt(done.getCompletedAt());
-                    entity.setDetails(done.getDetails());
-                    return mapper.toPlantCareDone(entity);
-                })
-                .orElseThrow(() -> new IllegalStateException("Done not found"));
+    public PlantCareDone updateDoneById(UUID ruleId, UUID doneId, PlantCareDone done) {
+        return jpaPlantCareDoneRepository
+                .findByIdOptional(doneId)
+                .map((v) -> copyDone(v, done))
+                .map(jpaMapper::toPlantCareDone)
+                .orElseThrow(() -> new IllegalStateException("Rule not found"));
     }
 
     @Override
     @Transactional
-    public void deleteDoneById(UUID id) {
-        doneRepository.deleteById(id);
+    public void deleteDoneById(UUID ruleId, UUID doneId) {
+        jpaPlantCareDoneRepository.deleteById(doneId);
     }
 }

@@ -20,27 +20,27 @@ public class DefaultPlantCareDoneService implements PlantCareDoneServicePortIn {
     public DefaultPlantCareDoneService() {}
 
     @Override
-    public PlantCareDone createDone(UUID plantId, UUID ruleId, UUID accountId, PlantCareDone done) {
-        return plantCareDoneServicePortOut.createDone(plantId, ruleId, accountId, done);
+    public PlantCareDone createDone(UUID ruleId, UUID accountId, PlantCareDone done) {
+        return plantCareDoneServicePortOut.createDone(ruleId, accountId, done);
     }
 
     @Override
-    public List<PlantCareDone> getDone(UUID plantId, UUID ruleId) {
-        return plantCareDoneServicePortOut.getDone(plantId, ruleId);
+    public List<PlantCareDone> getDones(UUID ruleId) {
+        return plantCareDoneServicePortOut.getDones(ruleId);
     }
 
     @Override
-    public Optional<PlantCareDone> getDoneById(UUID doneId) {
-        return plantCareDoneServicePortOut.getDoneById(doneId);
+    public Optional<PlantCareDone> getDoneById(UUID ruleId, UUID doneId) {
+        return plantCareDoneServicePortOut.getDoneById(ruleId, doneId);
     }
 
     @Override
-    public PlantCareDone updateDoneById(UUID doneId, PlantCareDone done) {
-        return plantCareDoneServicePortOut.updateDoneById(doneId, done);
+    public PlantCareDone updateDoneById(UUID ruleId, UUID doneId, PlantCareDone done) {
+        return plantCareDoneServicePortOut.updateDoneById(ruleId, doneId, done);
     }
 
     @Override
-    public void deleteDoneById(UUID doneId) {
-        plantCareDoneServicePortOut.deleteDoneById(doneId);
+    public void deleteDoneById(UUID ruleId, UUID doneId) {
+        plantCareDoneServicePortOut.deleteDoneById(ruleId, doneId);
     }
 }

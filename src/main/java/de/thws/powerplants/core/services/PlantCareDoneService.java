@@ -8,13 +8,13 @@ import de.thws.powerplants.core.domain.PlantCareDone;
 
 public interface PlantCareDoneService {
 
-    PlantCareDone createDone(UUID plantId, UUID ruleId, UUID accountId, PlantCareDone done);
+    PlantCareDone createDone(UUID ruleId, UUID accountId, PlantCareDone done);
 
-    List<PlantCareDone> getDone(UUID plantId, UUID ruleId);
+    List<PlantCareDone> getDones(UUID ruleId);
 
-    Optional<PlantCareDone> getDoneById(UUID doneId);
+    Optional<PlantCareDone> getDoneById(UUID ruleId, UUID doneId);
 
-    PlantCareDone updateDoneById(UUID doneId, PlantCareDone done);
+    PlantCareDone updateDoneById(UUID ruleId, UUID doneId, PlantCareDone done);
 
-    void deleteDoneById(UUID doneId);
+    void deleteDoneById(UUID ruleId, UUID doneId);
 }
