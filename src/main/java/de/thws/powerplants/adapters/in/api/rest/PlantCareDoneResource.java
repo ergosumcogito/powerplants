@@ -35,7 +35,7 @@ public class PlantCareDoneResource {
     }
 
     @GET
-    public Response getAllDone(@PathParam("ruleId") UUID ruleId) {
+    public Response getDones(@PathParam("ruleId") UUID ruleId) {
 
         List<JsonPlantCareDone> dones = restPlantCareDoneService.getDones(ruleId);
 
