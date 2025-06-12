@@ -383,5 +383,94 @@ class PlantCareRuleResourceTest {
                 .then().statusCode(404);
     }
 
+    @Test
+    @Order(13)
+    void fullCrudForPruningRule() {
+        UUID newPlantId = createNewPlant();
+        JsonPruningPlantCareRule rule = new JsonPruningPlantCareRule();
+        rule.setPublicName("Prune Rule");
+        rule.setEnabled(true);
+        rule.setCron("0 8 * * 2");
+        rule.setInstructions("Prune every Tuesday");
+        rule.setAmount(JsonPruningPlantCareRule.Amount.MORE);
 
+        UUID id = given().contentType("application/json")
+                .body(rule)
+                .pathParam("plantId", newPlantId)
+                .when().post()
+                .then().statusCode(201)
+                .extract().jsonPath().getUUID("id");
+
+        given().pathParam("plantId", newPlantId)
+                .pathParam("ruleId", id)
+                .when().get("/{ruleId}")
+                .then().statusCode(200);
+
+        rule.setAmount(JsonPruningPlantCareRule.Amount.LESS);
+        rule.setInstructions("Updated prune instructions");
+
+        given().contentType("application/json")
+                .body(rule)
+                .pathParam("plantId", newPlantId)
+                .pathParam("ruleId", id)
+                .when().put("/{ruleId}")
+                .then().statusCode(200)
+                .body("amount", equalTo("LESS"));
+
+        given().pathParam("plantId", newPlantId)
+                .pathParam("ruleId", id)
+                .when().delete("/{ruleId}")
+                .then().statusCode(204);
+
+        given().pathParam("plantId", newPlantId)
+                .pathParam("ruleId", id)
+                .when().get("/{ruleId}")
+                .then().statusCode(404);
+    }
+
+
+    @Test
+    @Order(14)
+    void fullCrudForCustomRule() {
+        UUID newPlantId = createNewPlant();
+        JsonCustomPlantCareRule rule = new JsonCustomPlantCareRule();
+        rule.setPublicName("Custom Care");
+        rule.setEnabled(true);
+        rule.setCron("0 10 * * *");
+        rule.setInstructions("Initial custom");
+        rule.setCustomInstructions("Step A → Step B");
+
+        UUID id = given().contentType("application/json")
+                .body(rule)
+                .pathParam("plantId", newPlantId)
+                .when().post()
+                .then().statusCode(201)
+                .extract().jsonPath().getUUID("id");
+
+        given().pathParam("plantId", newPlantId)
+                .pathParam("ruleId", id)
+                .when().get("/{ruleId}")
+                .then().statusCode(200);
+
+        rule.setCustomInstructions("Updated Step 1 → 2");
+        rule.setInstructions("Custom updated");
+
+        given().contentType("application/json")
+                .body(rule)
+                .pathParam("plantId", newPlantId)
+                .pathParam("ruleId", id)
+                .when().put("/{ruleId}")
+                .then().statusCode(200)
+                .body("custom_instructions", equalTo("Updated Step 1 → 2"));
+
+        given().pathParam("plantId", newPlantId)
+                .pathParam("ruleId", id)
+                .when().delete("/{ruleId}")
+                .then().statusCode(204);
+
+        given().pathParam("plantId", newPlantId)
+                .pathParam("ruleId", id)
+                .when().get("/{ruleId}")
+                .then().statusCode(404);
+    }
 }
