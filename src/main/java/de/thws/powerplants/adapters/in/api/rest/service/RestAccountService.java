@@ -36,22 +36,31 @@ public class RestAccountService {
 
         Account result = accountServicePortIn.createAccount(account);
 
-        return jsonMapper.toJsonAccount(result);
+        JsonAccount jsonResult = jsonMapper.toJsonAccount(result);
+        jsonResult.addLinks();
+        return jsonResult;
+
     }
 
     public List<JsonAccount> getAccounts() {
 
         List<Account> accounts = accountServicePortIn.getAccounts();
 
-        return accounts.stream().map(jsonMapper::toJsonAccount).toList();
+        return accounts.stream()
+                .map(jsonMapper::toJsonAccount)
+                .peek(JsonAccount::addLinks)
+                .toList();
     }
 
     public Optional<JsonAccount> getAccountById(UUID id) {
-
         Optional<Account> account = accountServicePortIn.getAccountById(id);
-
-        return account.map(jsonMapper::toJsonAccount);
+        return account.map(jsonMapper::toJsonAccount)
+                .map(json -> {
+                    json.addLinks();
+                    return json;
+                });
     }
+
 
     public JsonAccount updateAccountById(UUID id, JsonAccount jsonAccount, InputStream image) {
 
@@ -61,7 +70,10 @@ public class RestAccountService {
 
         Account result = accountServicePortIn.updateAccountById(id, account);
 
-        return jsonMapper.toJsonAccount(result);
+        JsonAccount jsonResult = jsonMapper.toJsonAccount(result);
+        jsonResult.addLinks();
+        return jsonResult;
+
     }
 
     public void deleteAccountById(UUID id) {
