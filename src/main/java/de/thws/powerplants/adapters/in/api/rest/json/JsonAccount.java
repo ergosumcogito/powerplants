@@ -83,8 +83,11 @@ public class JsonAccount {
         this._links = Map.of(
                 "self", Map.of("href", "/accounts/" + id),
                 "update", Map.of("href", "/accounts/" + id, "method", "PUT"),
-                "delete", Map.of("href", "/accounts/" + id, "method", "DELETE")
+                "delete", Map.of("href", "/accounts/" + id, "method", "DELETE"),
+                "homes", Map.of("href", "/accounts/" + id + "/homes"),
+                "add_home", Map.of("href", "/accounts/" + id + "/homes/{homeId}", "method", "POST")
         );
+
     }
 
 }
