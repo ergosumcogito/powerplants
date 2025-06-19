@@ -56,20 +56,9 @@ Sie spiegeln alle verfügbaren Aktionen für ein `Plant`-Objekt wider – basier
 | `/plants/{plantId}/care_dones`       | GET     | Historie ausgeführter Pflege | `care_dones`                                           |
 
 
-## PlantCareRule
-Diese Links werden im DTO `JsonPlantCareRule` durch die Methode `addLinks(plantId)` erzeugt.
-Sie spiegeln alle verfügbaren Aktionen für ein `PlantCareRule`-Objekt wider – basierend auf dem `state_diagram.svg`.
 
-| Pfad                                                    | Methode | Beschreibung                                     | Links (rel)                                                       |
-| ------------------------------------------------------- | ------- | ------------------------------------------------ | ----------------------------------------------------------------- |
-| `/plants/{plantId}/rules/{ruleId}`                      | GET     | Einzelne Regel anzeigen                          | `self`, `update`, `delete`, `disable`, `create_done`, `get_dones` |
-| `/plants/{plantId}/rules/{ruleId}`                      | PUT     | Regel aktualisieren                              | —                                                                 |
-| `/plants/{plantId}/rules/{ruleId}`                      | DELETE  | Regel löschen                                    | —                                                                 |
-| `/plants/{plantId}/rules`                               | POST    | Neue Regel anlegen                               | `create`                                                          |
-| `/plants/{plantId}/rules/{ruleId}/disabled/{accountId}` | POST    | Regel für bestimmten Account deaktivieren        | `disable`                                                         |
-| `/rules/{ruleId}/dones/{doneId}`                        | GET     | Einzelnes erledigtes Pflegeritual anzeigen       | —                                                                 |
-| `/rules/{ruleId}/dones`                                 | GET     | Alle erledigten Pflegerituale der Regel anzeigen | `get_dones`                                                       |
-| `/rules/{ruleId}/dones/{accountId}`                     | POST    | Pflegeritual als erledigt markieren              | `create_done`                                                     |
+
+
 
 
 
