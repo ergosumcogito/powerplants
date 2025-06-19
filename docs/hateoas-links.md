@@ -29,7 +29,17 @@ Sie spiegeln alle verfügbaren Aktionen für ein `Home`-Objekt wider – basiere
 | `/homes/join`          | POST    | Home beitreten                 | `join`                                       |
 
 
+## Group
+Diese Links werden im DTO `JsonGroup` durch die Methode `addLinks(UUID homeId)` erzeugt.  
+Sie spiegeln alle verfügbaren Aktionen für ein `Group`-Objekt wider – basierend auf dem `state_diagram.svg`.
 
+| Pfad                                      | Methode | Beschreibung             | Links (rel)                                               |
+| ----------------------------------------- | ------- | ------------------------ | --------------------------------------------------------- |
+| `/homes/{homeId}/groups/{groupId}`        | GET     | Einzelne Gruppe          | `self`, `update`, `delete`, `plants`, `add_plant`, `edit` |
+| `/homes/{homeId}/groups/{groupId}`        | PUT     | Gruppe aktualisieren     | —                                                         |
+| `/homes/{homeId}/groups/{groupId}`        | DELETE  | Gruppe löschen           | —                                                         |
+| `/homes/{homeId}/groups/{groupId}/plants` | GET     | Alle Pflanzen der Gruppe | —                                                         |
+| `/homes/{homeId}/groups/{groupId}/plants` | POST    | Neue Pflanze hinzufügen  | —                                                         |
 
 
 

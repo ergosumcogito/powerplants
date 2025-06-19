@@ -29,39 +29,38 @@ public class RestGroupService {
     public RestGroupService() {}
 
     public JsonGroup createGroup(UUID homeId, JsonGroup jsonGroup, InputStream image) {
-
         Group group = jsonMapper.toGroup(jsonGroup);
-
         imageServicePortIn.updateImageInHolder(group, image);
-
         Group result = groupServicePortIn.createGroup(homeId, group);
-
-        return jsonMapper.toJsonGroup(result);
+        JsonGroup jsonResult = jsonMapper.toJsonGroup(result);
+        jsonResult.addLinks(homeId);
+        return jsonResult;
     }
 
     public List<JsonGroup> getGroups(UUID homeId) {
-
         List<Group> result = groupServicePortIn.getGroups(homeId);
-
-        return result.stream().map(jsonMapper::toJsonGroup).toList();
+        return result.stream()
+                .map(jsonMapper::toJsonGroup)
+                .peek(jsonGroup -> jsonGroup.addLinks(homeId))
+                .toList();
     }
 
     public Optional<JsonGroup> getGroupById(UUID homeId, UUID groupId) {
-
-        Optional<Group> result = groupServicePortIn.getGroupById(homeId, groupId);
-
-        return result.map(jsonMapper::toJsonGroup);
+        return groupServicePortIn.getGroupById(homeId, groupId)
+                .map(jsonMapper::toJsonGroup)
+                .map(jsonGroup -> {
+                    jsonGroup.addLinks(homeId);
+                    return jsonGroup;
+                });
     }
 
     public JsonGroup updateGroupById(UUID homeId, UUID groupId, JsonGroup jsonGroup, InputStream image) {
-
         Group group = jsonMapper.toGroup(jsonGroup);
-
         imageServicePortIn.updateImageInHolder(group, image);
-
         Group result = groupServicePortIn.updateGroupById(homeId, groupId, group);
-
-        return jsonMapper.toJsonGroup(result);
+        JsonGroup jsonResult = jsonMapper.toJsonGroup(result);
+        jsonResult.addLinks(homeId);
+        return jsonResult;
     }
 
     public void deleteGroupById(UUID homeId, UUID groupId) {

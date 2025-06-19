@@ -1,6 +1,7 @@
 package de.thws.powerplants.adapters.in.api.rest.json;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
@@ -15,6 +16,8 @@ public class JsonGroup {
     private String imageId;
 
     private List<JsonPlant> plants;
+    private Map<String, Object> _links;
+
 
     public JsonGroup() {}
 
@@ -56,5 +59,26 @@ public class JsonGroup {
 
     public void setPlants(List<JsonPlant> plants) {
         this.plants = plants;
+    }
+
+    public Map<String, Object> get_links() {
+        return _links;
+    }
+
+    public void set_links(Map<String, Object> _links) {
+        this._links = _links;
+    }
+
+    public void addLinks(UUID homeId) {
+        if (id == null || homeId == null) return;
+
+        this._links = Map.of(
+                "self", Map.of("href", "/homes/" + homeId + "/groups/" + id),
+                "update", Map.of("href", "/homes/" + homeId + "/groups/" + id, "method", "PUT"),
+                "delete", Map.of("href", "/homes/" + homeId + "/groups/" + id, "method", "DELETE"),
+                "plants", Map.of("href", "/homes/" + homeId + "/groups/" + id + "/plants"),
+                "add_plant", Map.of("href", "/homes/" + homeId + "/groups/" + id + "/plants", "method", "POST"),
+                "edit", Map.of("href", "/homes/" + homeId + "/groups/" + id + "/edit")
+        );
     }
 }
