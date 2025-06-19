@@ -1,5 +1,6 @@
 package de.thws.powerplants.adapters.in.api.rest.json;
 
+import java.util.Map;
 import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
@@ -22,6 +23,8 @@ public abstract class JsonPlantCareRule {
     private boolean enabled;
     private String cron;
     private String instructions;
+    private Map<String, Object> _links;
+
 
     protected JsonPlantCareRule() {}
 
@@ -63,5 +66,26 @@ public abstract class JsonPlantCareRule {
 
     public void setInstructions(String instructions) {
         this.instructions = instructions;
+    }
+
+    public Map<String, Object> get_links() {
+        return _links;
+    }
+
+    public void set_links(Map<String, Object> _links) {
+        this._links = _links;
+    }
+
+    public void addLinks(UUID plantId) {
+        if (id == null || plantId == null) return;
+
+        this._links = Map.of(
+                "self", Map.of("href", "/plants/" + plantId + "/rules/" + id),
+                "update", Map.of("href", "/plants/" + plantId + "/rules/" + id, "method", "PUT"),
+                "delete", Map.of("href", "/plants/" + plantId + "/rules/" + id, "method", "DELETE"),
+                "disable", Map.of("href", "/plants/" + plantId + "/rules/" + id + "/disabled/{accountId}", "method", "POST"),
+                "create_done", Map.of("href", "/rules/" + id + "/dones/{accountId}", "method", "POST"),
+                "dones", Map.of("href", "/rules/" + id + "/dones")
+        );
     }
 }

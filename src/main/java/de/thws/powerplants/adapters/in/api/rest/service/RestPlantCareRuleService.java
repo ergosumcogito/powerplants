@@ -24,35 +24,43 @@ public class RestPlantCareRuleService {
     public RestPlantCareRuleService() {}
 
     public JsonPlantCareRule createRule(UUID plantId, JsonPlantCareRule jsonPlantCareRule) {
-
         PlantCareRule plantCareRule = jsonMapper.toPlantCareRule(jsonPlantCareRule);
 
         PlantCareRule result = plantCareRuleServicePortIn.createRule(plantId, plantCareRule);
+        JsonPlantCareRule jsonResult = jsonMapper.toJsonPlantCareRule(result);
+        jsonResult.addLinks(plantId);
 
-        return jsonMapper.toJsonPlantCareRule(result);
+        return jsonResult;
     }
 
     public List<JsonPlantCareRule> getRules(UUID plantId) {
-
         List<PlantCareRule> result = plantCareRuleServicePortIn.getRules(plantId);
 
-        return result.stream().map(jsonMapper::toJsonPlantCareRule).toList();
+        return result.stream()
+                .map(jsonMapper::toJsonPlantCareRule)
+                .peek(r -> r.addLinks(plantId))
+                .toList();
     }
 
     public Optional<JsonPlantCareRule> getRuleById(UUID plantId, UUID ruleId) {
-
         Optional<PlantCareRule> plantCareRule = plantCareRuleServicePortIn.getRuleById(plantId, ruleId);
 
-        return plantCareRule.map(jsonMapper::toJsonPlantCareRule);
+        return plantCareRule
+                .map(jsonMapper::toJsonPlantCareRule)
+                .map(json -> {
+                    json.addLinks(plantId);
+                    return json;
+                });
     }
 
     public JsonPlantCareRule updateRuleById(UUID plantId, UUID ruleId, JsonPlantCareRule jsonPlantCareRule) {
-
         PlantCareRule plantCareRule = jsonMapper.toPlantCareRule(jsonPlantCareRule);
 
         PlantCareRule updated = plantCareRuleServicePortIn.updateRuleById(plantId, ruleId, plantCareRule);
+        JsonPlantCareRule jsonResult = jsonMapper.toJsonPlantCareRule(updated);
+        jsonResult.addLinks(plantId);
 
-        return jsonMapper.toJsonPlantCareRule(updated);
+        return jsonResult;
     }
 
     public void deleteRuleById(UUID plantId, UUID ruleId) {
