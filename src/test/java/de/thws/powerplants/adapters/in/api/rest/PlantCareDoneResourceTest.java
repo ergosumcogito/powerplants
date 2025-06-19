@@ -7,6 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+
 import de.thws.powerplants.adapters.in.api.rest.json.JsonPlantCareDone;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.*;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.*;
@@ -14,8 +17,6 @@ import de.thws.powerplants.test.S3MockTestResource;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.junit.QuarkusTest;
-import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.*;
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -89,8 +90,7 @@ class PlantCareDoneResourceTest {
         done.setCompletedAt(LocalDateTime.now());
         done.setDetails("Watered the plant thoroughly");
 
-        doneId = given()
-                .contentType("application/json")
+        doneId = given().contentType("application/json")
                 .body(done)
                 .pathParam("ruleId", ruleId)
                 .pathParam("accountId", accountId)
@@ -99,7 +99,9 @@ class PlantCareDoneResourceTest {
                 .then()
                 .statusCode(201)
                 .body("details", equalTo("Watered the plant thoroughly"))
-                .extract().jsonPath().getUUID("id");
+                .extract()
+                .jsonPath()
+                .getUUID("id");
 
         assertNotNull(doneId);
     }
@@ -107,11 +109,7 @@ class PlantCareDoneResourceTest {
     @Test
     @Order(2)
     void getAllDones() {
-        given().pathParam("ruleId", ruleId)
-                .when().get()
-                .then()
-                .statusCode(200)
-                .body("$", not(empty()));
+        given().pathParam("ruleId", ruleId).when().get().then().statusCode(200).body("$", not(empty()));
     }
 
     @Test
@@ -119,7 +117,8 @@ class PlantCareDoneResourceTest {
     void getDoneById() {
         given().pathParam("ruleId", ruleId)
                 .pathParam("doneId", doneId)
-                .when().get("/{doneId}")
+                .when()
+                .get("/{doneId}")
                 .then()
                 .statusCode(200)
                 .body("id", equalTo(doneId.toString()))
@@ -133,8 +132,7 @@ class PlantCareDoneResourceTest {
         updated.setCompletedAt(LocalDateTime.now());
         updated.setDetails("Updated water routine");
 
-        given()
-                .contentType("application/json")
+        given().contentType("application/json")
                 .body(updated)
                 .pathParam("ruleId", ruleId)
                 .pathParam("doneId", doneId)
@@ -150,8 +148,10 @@ class PlantCareDoneResourceTest {
     void deleteDone() {
         given().pathParam("ruleId", ruleId)
                 .pathParam("doneId", doneId)
-                .when().delete("/{doneId}")
-                .then().statusCode(204);
+                .when()
+                .delete("/{doneId}")
+                .then()
+                .statusCode(204);
     }
 
     @Test
@@ -159,7 +159,9 @@ class PlantCareDoneResourceTest {
     void getDeletedDone_shouldReturn404() {
         given().pathParam("ruleId", ruleId)
                 .pathParam("doneId", doneId)
-                .when().get("/{doneId}")
-                .then().statusCode(404);
+                .when()
+                .get("/{doneId}")
+                .then()
+                .statusCode(404);
     }
 }

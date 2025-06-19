@@ -46,7 +46,6 @@ class PlantCareRuleResourceTest {
     private UUID createdRuleId;
     private UUID existingAccountId;
 
-
     @BeforeAll
     @Transactional
     void setup() {
@@ -279,12 +278,10 @@ class PlantCareRuleResourceTest {
                 .body("custom_instructions", equalTo("1. Do this. 2. Do that."));
     }
 
-
     @Test
     @Order(11)
     void fullCrudForSunlightRule() {
         UUID sunlightRuleId;
-
 
         UUID newPlantId = createNewPlant();
 
@@ -299,16 +296,22 @@ class PlantCareRuleResourceTest {
         sunlightRuleId = given().contentType("application/json")
                 .body(rule)
                 .pathParam("plantId", newPlantId)
-                .when().post()
-                .then().statusCode(201)
+                .when()
+                .post()
+                .then()
+                .statusCode(201)
                 .body("duration", equalTo(180))
-                .extract().jsonPath().getUUID("id");
+                .extract()
+                .jsonPath()
+                .getUUID("id");
 
         // Read by ID
         given().pathParam("plantId", newPlantId)
                 .pathParam("ruleId", sunlightRuleId)
-                .when().get("/{ruleId}")
-                .then().statusCode(200)
+                .when()
+                .get("/{ruleId}")
+                .then()
+                .statusCode(200)
                 .body("public_name", equalTo("Sunlight Rule"));
 
         // Update
@@ -320,22 +323,28 @@ class PlantCareRuleResourceTest {
                 .body(rule)
                 .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", sunlightRuleId)
-                .when().put("/{ruleId}")
-                .then().statusCode(200)
+                .when()
+                .put("/{ruleId}")
+                .then()
+                .statusCode(200)
                 .body("duration", equalTo(300))
                 .body("instructions", equalTo("Updated Sunlight Instruction"));
 
         // Delete
         given().pathParam("plantId", newPlantId)
                 .pathParam("ruleId", sunlightRuleId)
-                .when().delete("/{ruleId}")
-                .then().statusCode(204);
+                .when()
+                .delete("/{ruleId}")
+                .then()
+                .statusCode(204);
 
         // 404 on deleted
         given().pathParam("plantId", newPlantId)
                 .pathParam("ruleId", sunlightRuleId)
-                .when().get("/{ruleId}")
-                .then().statusCode(404);
+                .when()
+                .get("/{ruleId}")
+                .then()
+                .statusCode(404);
     }
 
     @Test
@@ -352,14 +361,20 @@ class PlantCareRuleResourceTest {
         UUID id = given().contentType("application/json")
                 .body(rule)
                 .pathParam("plantId", newPlantId)
-                .when().post()
-                .then().statusCode(201)
-                .extract().jsonPath().getUUID("id");
+                .when()
+                .post()
+                .then()
+                .statusCode(201)
+                .extract()
+                .jsonPath()
+                .getUUID("id");
 
         given().pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
-                .when().get("/{ruleId}")
-                .then().statusCode(200);
+                .when()
+                .get("/{ruleId}")
+                .then()
+                .statusCode(200);
 
         rule.setAmount(300L);
         rule.setInstructions("Updated water rule");
@@ -368,19 +383,25 @@ class PlantCareRuleResourceTest {
                 .body(rule)
                 .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
-                .when().put("/{ruleId}")
-                .then().statusCode(200)
+                .when()
+                .put("/{ruleId}")
+                .then()
+                .statusCode(200)
                 .body("amount", equalTo(300));
 
         given().pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
-                .when().delete("/{ruleId}")
-                .then().statusCode(204);
+                .when()
+                .delete("/{ruleId}")
+                .then()
+                .statusCode(204);
 
         given().pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
-                .when().get("/{ruleId}")
-                .then().statusCode(404);
+                .when()
+                .get("/{ruleId}")
+                .then()
+                .statusCode(404);
     }
 
     @Test
@@ -397,14 +418,20 @@ class PlantCareRuleResourceTest {
         UUID id = given().contentType("application/json")
                 .body(rule)
                 .pathParam("plantId", newPlantId)
-                .when().post()
-                .then().statusCode(201)
-                .extract().jsonPath().getUUID("id");
+                .when()
+                .post()
+                .then()
+                .statusCode(201)
+                .extract()
+                .jsonPath()
+                .getUUID("id");
 
         given().pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
-                .when().get("/{ruleId}")
-                .then().statusCode(200);
+                .when()
+                .get("/{ruleId}")
+                .then()
+                .statusCode(200);
 
         rule.setAmount(JsonPruningPlantCareRule.Amount.LESS);
         rule.setInstructions("Updated prune instructions");
@@ -413,21 +440,26 @@ class PlantCareRuleResourceTest {
                 .body(rule)
                 .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
-                .when().put("/{ruleId}")
-                .then().statusCode(200)
+                .when()
+                .put("/{ruleId}")
+                .then()
+                .statusCode(200)
                 .body("amount", equalTo("LESS"));
 
         given().pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
-                .when().delete("/{ruleId}")
-                .then().statusCode(204);
+                .when()
+                .delete("/{ruleId}")
+                .then()
+                .statusCode(204);
 
         given().pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
-                .when().get("/{ruleId}")
-                .then().statusCode(404);
+                .when()
+                .get("/{ruleId}")
+                .then()
+                .statusCode(404);
     }
-
 
     @Test
     @Order(14)
@@ -443,14 +475,20 @@ class PlantCareRuleResourceTest {
         UUID id = given().contentType("application/json")
                 .body(rule)
                 .pathParam("plantId", newPlantId)
-                .when().post()
-                .then().statusCode(201)
-                .extract().jsonPath().getUUID("id");
+                .when()
+                .post()
+                .then()
+                .statusCode(201)
+                .extract()
+                .jsonPath()
+                .getUUID("id");
 
         given().pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
-                .when().get("/{ruleId}")
-                .then().statusCode(200);
+                .when()
+                .get("/{ruleId}")
+                .then()
+                .statusCode(200);
 
         rule.setCustomInstructions("Updated Step 1 → 2");
         rule.setInstructions("Custom updated");
@@ -459,18 +497,24 @@ class PlantCareRuleResourceTest {
                 .body(rule)
                 .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
-                .when().put("/{ruleId}")
-                .then().statusCode(200)
+                .when()
+                .put("/{ruleId}")
+                .then()
+                .statusCode(200)
                 .body("custom_instructions", equalTo("Updated Step 1 → 2"));
 
         given().pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
-                .when().delete("/{ruleId}")
-                .then().statusCode(204);
+                .when()
+                .delete("/{ruleId}")
+                .then()
+                .statusCode(204);
 
         given().pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
-                .when().get("/{ruleId}")
-                .then().statusCode(404);
+                .when()
+                .get("/{ruleId}")
+                .then()
+                .statusCode(404);
     }
 }

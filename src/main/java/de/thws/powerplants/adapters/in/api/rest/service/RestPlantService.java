@@ -47,7 +47,8 @@ public class RestPlantService {
     }
 
     public Optional<JsonPlant> getPlantById(UUID groupId, UUID plantId) {
-        return plantServicePortIn.getPlantById(groupId, plantId)
+        return plantServicePortIn
+                .getPlantById(groupId, plantId)
                 .map(jsonMapper::toJsonPlant)
                 .map(p -> {
                     p.addLinks(groupId);

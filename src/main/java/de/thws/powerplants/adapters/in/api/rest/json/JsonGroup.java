@@ -18,7 +18,6 @@ public class JsonGroup {
     private List<JsonPlant> plants;
     private Map<String, Object> _links;
 
-
     public JsonGroup() {}
 
     public UUID getId() {
@@ -78,7 +77,6 @@ public class JsonGroup {
                 "delete", Map.of("href", "/homes/" + homeId + "/groups/" + id, "method", "DELETE"),
                 "plants", Map.of("href", "/homes/" + homeId + "/groups/" + id + "/plants"),
                 "add_plant", Map.of("href", "/homes/" + homeId + "/groups/" + id + "/plants", "method", "POST"),
-                "edit", Map.of("href", "/homes/" + homeId + "/groups/" + id + "/edit")
-        );
+                "edit", Map.of("href", "/homes/" + homeId + "/groups/" + id + "/edit"));
     }
 }

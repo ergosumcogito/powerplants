@@ -46,7 +46,8 @@ public class RestGroupService {
     }
 
     public Optional<JsonGroup> getGroupById(UUID homeId, UUID groupId) {
-        return groupServicePortIn.getGroupById(homeId, groupId)
+        return groupServicePortIn
+                .getGroupById(homeId, groupId)
                 .map(jsonMapper::toJsonGroup)
                 .map(jsonGroup -> {
                     jsonGroup.addLinks(homeId);

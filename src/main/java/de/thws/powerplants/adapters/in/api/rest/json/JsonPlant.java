@@ -21,9 +21,7 @@ public class JsonPlant {
     private List<JsonPlantCareDone> plantCareDones;
     private Map<String, Object> _links;
 
-
     public JsonPlant() {}
-
 
     public UUID getId() {
         return id;
@@ -105,7 +103,6 @@ public class JsonPlant {
                 "update", Map.of("href", "/groups/" + groupId + "/plants/" + id, "method", "PUT"),
                 "delete", Map.of("href", "/groups/" + groupId + "/plants/" + id, "method", "DELETE"),
                 "care_rules", Map.of("href", "/plants/" + id + "/rules"),
-                "care_dones", Map.of("href", "/plants/" + id + "/care_dones")
-        );
+                "care_dones", Map.of("href", "/plants/" + id + "/care_dones"));
     }
 }

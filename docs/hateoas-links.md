@@ -15,7 +15,6 @@ Sie spiegeln alle verfügbaren Aktionen für ein `Account`-Objekt wider – basi
 | `/accounts/{id}/homes/{hid}` | POST    | Home zu Account hinzufügen     | —                                                                                      |
 
 
-
 ## Home
 Diese Links werden im DTO `JsonHome` durch die Methode `addLinks()` erzeugt.  
 Sie spiegeln alle verfügbaren Aktionen für ein `Home`-Objekt wider – basierend auf dem `state_diagram.svg`.

@@ -46,12 +46,10 @@ public class RestHomeService {
 
     public Optional<JsonHome> getHomeById(UUID homeId) {
 
-        return homeServicePortIn.getHomeById(homeId)
-                .map(jsonMapper::toJsonHome)
-                .map(home -> {
-                    home.addLinks();
-                    return home;
-                });
+        return homeServicePortIn.getHomeById(homeId).map(jsonMapper::toJsonHome).map(home -> {
+            home.addLinks();
+            return home;
+        });
     }
 
     public JsonHome updateHomeById(UUID homeId, JsonHome jsonHome) {
@@ -63,7 +61,6 @@ public class RestHomeService {
 
         return result;
     }
-
 
     public void deleteHomeById(UUID homeId) {
         homeServicePortIn.deleteHomeById(homeId);

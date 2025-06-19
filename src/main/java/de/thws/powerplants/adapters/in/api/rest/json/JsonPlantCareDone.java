@@ -58,7 +58,6 @@ public class JsonPlantCareDone {
                 "update", Map.of("href", "/rules/" + ruleId + "/dones/" + id, "method", "PUT"),
                 "delete", Map.of("href", "/rules/" + ruleId + "/dones/" + id, "method", "DELETE"),
                 "rule", Map.of("href", "/plants/{plantId}/rules/" + ruleId),
-                "all_dones", Map.of("href", "/rules/" + ruleId + "/dones")
-        );
+                "all_dones", Map.of("href", "/rules/" + ruleId + "/dones"));
     }
 }

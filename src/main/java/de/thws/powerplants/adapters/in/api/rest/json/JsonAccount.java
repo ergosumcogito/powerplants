@@ -18,8 +18,6 @@ public class JsonAccount {
     private List<JsonHome> homes;
     private Map<String, Object> _links;
 
-
-
     public JsonAccount() {}
 
     public UUID getId() {
@@ -77,6 +75,7 @@ public class JsonAccount {
     public void set_links(Map<String, Object> _links) {
         this._links = _links;
     }
+
     public void addLinks() {
         if (id == null) return;
 
@@ -88,9 +87,6 @@ public class JsonAccount {
                 "add_home", Map.of("href", "/accounts/" + id + "/homes/{homeId}", "method", "POST"),
                 "create_home", Map.of("href", "/accounts/" + id + "/homes/create", "method", "POST"),
                 "join_home", Map.of("href", "/accounts/" + id + "/homes/join", "method", "POST"),
-                "profile", Map.of("href", "/accounts/" + id + "/profile")
-        );
+                "profile", Map.of("href", "/accounts/" + id + "/profile"));
     }
-
-
 }

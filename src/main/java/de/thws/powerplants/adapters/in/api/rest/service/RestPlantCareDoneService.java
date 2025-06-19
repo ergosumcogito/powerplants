@@ -39,7 +39,8 @@ public class RestPlantCareDoneService {
     }
 
     public Optional<JsonPlantCareDone> getDoneById(UUID ruleId, UUID doneId) {
-        return plantCareDoneServicePortIn.getDoneById(ruleId, doneId)
+        return plantCareDoneServicePortIn
+                .getDoneById(ruleId, doneId)
                 .map(jsonMapper::toJsonPlantCareDone)
                 .map(json -> {
                     json.addLinks(ruleId);

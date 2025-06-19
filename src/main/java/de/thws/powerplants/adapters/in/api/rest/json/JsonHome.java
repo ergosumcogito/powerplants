@@ -18,7 +18,6 @@ public class JsonHome {
     private List<JsonGroup> groups;
     private Map<String, Object> _links;
 
-
     public JsonHome() {}
 
     public UUID getId() {
@@ -79,9 +78,6 @@ public class JsonHome {
                 "members", Map.of("href", "/homes/" + id + "/members"),
                 "groups", Map.of("href", "/homes/" + id + "/groups"),
                 "dashboard", Map.of("href", "/homes/" + id + "/dashboard"),
-                "join", Map.of("href", "/homes/join", "method", "POST")
-        );
+                "join", Map.of("href", "/homes/join", "method", "POST"));
     }
-
-
 }

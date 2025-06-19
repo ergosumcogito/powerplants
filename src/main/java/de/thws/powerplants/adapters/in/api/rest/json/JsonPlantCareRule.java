@@ -25,7 +25,6 @@ public abstract class JsonPlantCareRule {
     private String instructions;
     private Map<String, Object> _links;
 
-
     protected JsonPlantCareRule() {}
 
     public UUID getId() {
@@ -83,9 +82,13 @@ public abstract class JsonPlantCareRule {
                 "self", Map.of("href", "/plants/" + plantId + "/rules/" + id),
                 "update", Map.of("href", "/plants/" + plantId + "/rules/" + id, "method", "PUT"),
                 "delete", Map.of("href", "/plants/" + plantId + "/rules/" + id, "method", "DELETE"),
-                "disable", Map.of("href", "/plants/" + plantId + "/rules/" + id + "/disabled/{accountId}", "method", "POST"),
+                "disable",
+                        Map.of(
+                                "href",
+                                "/plants/" + plantId + "/rules/" + id + "/disabled/{accountId}",
+                                "method",
+                                "POST"),
                 "create_done", Map.of("href", "/rules/" + id + "/dones/{accountId}", "method", "POST"),
-                "dones", Map.of("href", "/rules/" + id + "/dones")
-        );
+                "dones", Map.of("href", "/rules/" + id + "/dones"));
     }
 }

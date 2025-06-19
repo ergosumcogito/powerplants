@@ -45,12 +45,10 @@ public class RestPlantCareRuleService {
     public Optional<JsonPlantCareRule> getRuleById(UUID plantId, UUID ruleId) {
         Optional<PlantCareRule> plantCareRule = plantCareRuleServicePortIn.getRuleById(plantId, ruleId);
 
-        return plantCareRule
-                .map(jsonMapper::toJsonPlantCareRule)
-                .map(json -> {
-                    json.addLinks(plantId);
-                    return json;
-                });
+        return plantCareRule.map(jsonMapper::toJsonPlantCareRule).map(json -> {
+            json.addLinks(plantId);
+            return json;
+        });
     }
 
     public JsonPlantCareRule updateRuleById(UUID plantId, UUID ruleId, JsonPlantCareRule jsonPlantCareRule) {
