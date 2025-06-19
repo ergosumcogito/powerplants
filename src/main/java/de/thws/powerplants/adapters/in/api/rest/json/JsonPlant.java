@@ -1,6 +1,7 @@
 package de.thws.powerplants.adapters.in.api.rest.json;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
@@ -18,8 +19,11 @@ public class JsonPlant {
 
     private List<? extends JsonPlantCareRule> plantCareRules;
     private List<JsonPlantCareDone> plantCareDones;
+    private Map<String, Object> _links;
+
 
     public JsonPlant() {}
+
 
     public UUID getId() {
         return id;
@@ -83,5 +87,25 @@ public class JsonPlant {
 
     public void setPlantCareDones(List<JsonPlantCareDone> plantCareDones) {
         this.plantCareDones = plantCareDones;
+    }
+
+    public Map<String, Object> get_links() {
+        return _links;
+    }
+
+    public void set_links(Map<String, Object> _links) {
+        this._links = _links;
+    }
+
+    public void addLinks(UUID groupId) {
+        if (id == null) return;
+
+        this._links = Map.of(
+                "self", Map.of("href", "/groups/" + groupId + "/plants/" + id),
+                "update", Map.of("href", "/groups/" + groupId + "/plants/" + id, "method", "PUT"),
+                "delete", Map.of("href", "/groups/" + groupId + "/plants/" + id, "method", "DELETE"),
+                "care_rules", Map.of("href", "/plants/" + id + "/rules"),
+                "care_dones", Map.of("href", "/plants/" + id + "/care_dones")
+        );
     }
 }

@@ -29,39 +29,40 @@ public class RestPlantService {
     public RestPlantService() {}
 
     public JsonPlant createPlant(UUID groupId, JsonPlant jsonPlant, InputStream image) {
-
         Plant plant = jsonMapper.toPlant(jsonPlant);
-
         imageServicePortIn.updateImageInHolder(plant, image);
-
         Plant result = plantServicePortIn.createPlant(groupId, plant);
 
-        return jsonMapper.toJsonPlant(result);
+        JsonPlant jsonResult = jsonMapper.toJsonPlant(result);
+        jsonResult.addLinks(groupId);
+        return jsonResult;
     }
 
     public List<JsonPlant> getPlants(UUID groupId) {
-
         List<Plant> plants = plantServicePortIn.getPlants(groupId);
-
-        return plants.stream().map(jsonMapper::toJsonPlant).toList();
+        return plants.stream()
+                .map(jsonMapper::toJsonPlant)
+                .peek(p -> p.addLinks(groupId))
+                .toList();
     }
 
     public Optional<JsonPlant> getPlantById(UUID groupId, UUID plantId) {
-
-        Optional<Plant> plant = plantServicePortIn.getPlantById(groupId, plantId);
-
-        return plant.map(jsonMapper::toJsonPlant);
+        return plantServicePortIn.getPlantById(groupId, plantId)
+                .map(jsonMapper::toJsonPlant)
+                .map(p -> {
+                    p.addLinks(groupId);
+                    return p;
+                });
     }
 
     public JsonPlant updatePlantById(UUID groupId, UUID plantId, JsonPlant jsonPlant, InputStream image) {
-
         Plant plant = jsonMapper.toPlant(jsonPlant);
-
         imageServicePortIn.updateImageInHolder(plant, image);
-
         Plant result = plantServicePortIn.updatePlantById(groupId, plantId, plant);
 
-        return jsonMapper.toJsonPlant(result);
+        JsonPlant jsonResult = jsonMapper.toJsonPlant(result);
+        jsonResult.addLinks(groupId);
+        return jsonResult;
     }
 
     public void deletePlantById(UUID groupId, UUID plantId) {

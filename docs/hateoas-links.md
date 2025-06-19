@@ -6,7 +6,7 @@ Diese Datei dokumentiert alle aktuell verwendeten HATEOAS-Links im Projekt.
 
 ## Account
 Diese Links werden im DTO `JsonAccount` automatisch durch die Methode `addLinks()` erzeugt.  
-Sie spiegeln alle verfügbaren Aktionen für ein `Account`-Objekt wider – basierend auf dem Datenmodell (ERM) und vorhandenen REST-Endpunkten.
+Sie spiegeln alle verfügbaren Aktionen für ein `Account`-Objekt wider – basierend auf dem `state_diagram.svg`.
 
 | Pfad                         | Methode | Beschreibung                   | Links (rel)                                                                            |
 | ---------------------------- | ------- | ------------------------------ | -------------------------------------------------------------------------------------- |
@@ -40,6 +40,24 @@ Sie spiegeln alle verfügbaren Aktionen für ein `Group`-Objekt wider – basier
 | `/homes/{homeId}/groups/{groupId}`        | DELETE  | Gruppe löschen           | —                                                         |
 | `/homes/{homeId}/groups/{groupId}/plants` | GET     | Alle Pflanzen der Gruppe | —                                                         |
 | `/homes/{homeId}/groups/{groupId}/plants` | POST    | Neue Pflanze hinzufügen  | —                                                         |
+
+
+## Plant
+Diese Links werden im DTO `JsonPlant` automatisch durch die Methode `addLinks(UUID groupId)` erzeugt.
+Sie spiegeln alle verfügbaren Aktionen für ein `Plant`-Objekt wider – basierend auf dem `state_diagram.svg`.
+
+| Pfad                                 | Methode | Beschreibung                 | Links (rel)                                            |
+| ------------------------------------ | ------- | ---------------------------- | ------------------------------------------------------ |
+| `/groups/{groupId}/plants/{plantId}` | GET     | Einzelne Pflanze             | `self`, `update`, `delete`, `care_rules`, `care_dones` |
+| `/groups/{groupId}/plants/{plantId}` | PUT     | Pflanze aktualisieren        | —                                                      |
+| `/groups/{groupId}/plants/{plantId}` | DELETE  | Pflanze löschen              | —                                                      |
+| `/groups/{groupId}/plants`           | POST    | Pflanze erstellen            | `create` (implizit durch POST)                         |
+| `/plants/{plantId}/rules`            | GET     | Pflege-Regeln der Pflanze    | `care_rules`                                           |
+| `/plants/{plantId}/care_dones`       | GET     | Historie ausgeführter Pflege | `care_dones`                                           |
+
+
+
+
 
 
 
