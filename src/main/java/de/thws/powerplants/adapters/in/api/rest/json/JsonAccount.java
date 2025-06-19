@@ -79,14 +79,23 @@ public class JsonAccount {
     public void addLinks() {
         if (id == null) return;
 
-        this._links = Map.of(
-                "self", Map.of("href", "/accounts/" + id),
-                "update", Map.of("href", "/accounts/" + id, "method", "PUT"),
-                "delete", Map.of("href", "/accounts/" + id, "method", "DELETE"),
-                "homes", Map.of("href", "/accounts/" + id + "/homes"),
-                "add_home", Map.of("href", "/accounts/" + id + "/homes/{homeId}", "method", "POST"),
-                "create_home", Map.of("href", "/accounts/" + id + "/homes/create", "method", "POST"),
-                "join_home", Map.of("href", "/accounts/" + id + "/homes/join", "method", "POST"),
-                "profile", Map.of("href", "/accounts/" + id + "/profile"));
+        Map<String, Object> links = new java.util.HashMap<>();
+
+        links.put("self", Map.of("href", "/accounts/" + id));
+        links.put("update", Map.of("href", "/accounts/" + id, "method", "PUT"));
+        links.put("delete", Map.of("href", "/accounts/" + id, "method", "DELETE"));
+        links.put("homes", Map.of("href", "/accounts/" + id + "/homes"));
+        links.put("add_home", Map.of("href", "/accounts/" + id + "/homes/{homeId}", "method", "POST"));
+        links.put("create_home", Map.of("href", "/accounts/" + id + "/homes/create", "method", "POST"));
+        links.put("join_home", Map.of("href", "/accounts/" + id + "/homes/join", "method", "POST"));
+        links.put("profile", Map.of("href", "/accounts/" + id + "/profile"));
+
+        if (imageId != null) {
+            links.put("avatar", Map.of("href", "/images/" + imageId));
+        }
+
+        this._links = links;
     }
+
+
 }
