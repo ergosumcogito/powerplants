@@ -68,15 +68,24 @@ public class JsonGroup {
         this._links = _links;
     }
 
+
     public void addLinks(UUID homeId) {
         if (id == null || homeId == null) return;
 
-        this._links = Map.of(
-                "self", Map.of("href", "/homes/" + homeId + "/groups/" + id),
-                "update", Map.of("href", "/homes/" + homeId + "/groups/" + id, "method", "PUT"),
-                "delete", Map.of("href", "/homes/" + homeId + "/groups/" + id, "method", "DELETE"),
-                "plants", Map.of("href", "/homes/" + homeId + "/groups/" + id + "/plants"),
-                "add_plant", Map.of("href", "/homes/" + homeId + "/groups/" + id + "/plants", "method", "POST"),
-                "edit", Map.of("href", "/homes/" + homeId + "/groups/" + id + "/edit"));
+        Map<String, Object> links = new java.util.HashMap<>();
+
+        links.put("self", Map.of("href", "/homes/" + homeId + "/groups/" + id));
+        links.put("update", Map.of("href", "/homes/" + homeId + "/groups/" + id, "method", "PUT"));
+        links.put("delete", Map.of("href", "/homes/" + homeId + "/groups/" + id, "method", "DELETE"));
+        links.put("plants", Map.of("href", "/homes/" + homeId + "/groups/" + id + "/plants"));
+        links.put("add_plant", Map.of("href", "/homes/" + homeId + "/groups/" + id + "/plants", "method", "POST"));
+        links.put("edit", Map.of("href", "/homes/" + homeId + "/groups/" + id + "/edit"));
+
+        if (imageId != null) {
+            links.put("image", Map.of("href", "/images/" + imageId));
+        }
+
+        this._links = links;
     }
+
 }

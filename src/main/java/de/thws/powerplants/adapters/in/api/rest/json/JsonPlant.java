@@ -96,13 +96,22 @@ public class JsonPlant {
     }
 
     public void addLinks(UUID groupId) {
-        if (id == null) return;
+        if (id == null || groupId == null) return;
 
-        this._links = Map.of(
-                "self", Map.of("href", "/groups/" + groupId + "/plants/" + id),
-                "update", Map.of("href", "/groups/" + groupId + "/plants/" + id, "method", "PUT"),
-                "delete", Map.of("href", "/groups/" + groupId + "/plants/" + id, "method", "DELETE"),
-                "care_rules", Map.of("href", "/plants/" + id + "/rules"),
-                "care_dones", Map.of("href", "/plants/" + id + "/care_dones"));
+        Map<String, Object> links = new java.util.HashMap<>();
+        links.put("self", Map.of("href", "/groups/" + groupId + "/plants/" + id));
+        links.put("update", Map.of("href", "/groups/" + groupId + "/plants/" + id, "method", "PUT"));
+        links.put("delete", Map.of("href", "/groups/" + groupId + "/plants/" + id, "method", "DELETE"));
+        links.put("care_rules", Map.of("href", "/plants/" + id + "/rules"));
+        links.put("care_dones", Map.of("href", "/plants/" + id + "/care_dones"));
+
+        if (imageId != null) {
+            links.put("image", Map.of("href", "/images/" + imageId));
+        }
+
+        this._links = links;
     }
+
+
+
 }
