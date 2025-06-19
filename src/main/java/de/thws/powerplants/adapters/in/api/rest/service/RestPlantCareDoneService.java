@@ -26,23 +26,34 @@ public class RestPlantCareDoneService {
     public JsonPlantCareDone createDone(UUID ruleId, UUID accountId, JsonPlantCareDone jsonDone) {
         PlantCareDone done = jsonMapper.toPlantCareDone(jsonDone);
         PlantCareDone result = plantCareDoneServicePortIn.createDone(ruleId, accountId, done);
-        return jsonMapper.toJsonPlantCareDone(result);
+        JsonPlantCareDone jsonResult = jsonMapper.toJsonPlantCareDone(result);
+        jsonResult.addLinks(ruleId);
+        return jsonResult;
     }
 
     public List<JsonPlantCareDone> getDones(UUID ruleId) {
         return plantCareDoneServicePortIn.getDones(ruleId).stream()
                 .map(jsonMapper::toJsonPlantCareDone)
+                .peek(done -> done.addLinks(ruleId))
                 .toList();
     }
 
     public Optional<JsonPlantCareDone> getDoneById(UUID ruleId, UUID doneId) {
-        return plantCareDoneServicePortIn.getDoneById(ruleId, doneId).map(jsonMapper::toJsonPlantCareDone);
+        return plantCareDoneServicePortIn
+                .getDoneById(ruleId, doneId)
+                .map(jsonMapper::toJsonPlantCareDone)
+                .map(json -> {
+                    json.addLinks(ruleId);
+                    return json;
+                });
     }
 
     public JsonPlantCareDone updateDoneById(UUID ruleId, UUID doneId, JsonPlantCareDone jsonDone) {
         PlantCareDone domain = jsonMapper.toPlantCareDone(jsonDone);
         PlantCareDone result = plantCareDoneServicePortIn.updateDoneById(ruleId, doneId, domain);
-        return jsonMapper.toJsonPlantCareDone(result);
+        JsonPlantCareDone jsonResult = jsonMapper.toJsonPlantCareDone(result);
+        jsonResult.addLinks(ruleId);
+        return jsonResult;
     }
 
     public void deleteDoneById(UUID ruleId, UUID doneId) {

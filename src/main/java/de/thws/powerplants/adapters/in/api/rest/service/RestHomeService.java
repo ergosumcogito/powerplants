@@ -27,32 +27,39 @@ public class RestHomeService {
 
         Home home = jsonMapper.toHome(jsonHome);
 
-        Home result = homeServicePortIn.createHome(home);
+        Home createdHome = homeServicePortIn.createHome(home);
+        JsonHome result = jsonMapper.toJsonHome(createdHome);
+        result.addLinks();
 
-        return jsonMapper.toJsonHome(result);
+        return result;
     }
 
     public List<JsonHome> getHomes() {
 
         List<Home> homes = homeServicePortIn.getHomes();
 
-        return homes.stream().map(jsonMapper::toJsonHome).toList();
+        return homeServicePortIn.getHomes().stream()
+                .map(jsonMapper::toJsonHome)
+                .peek(JsonHome::addLinks)
+                .toList();
     }
 
     public Optional<JsonHome> getHomeById(UUID homeId) {
 
-        Optional<Home> home = homeServicePortIn.getHomeById(homeId);
-
-        return home.map(jsonMapper::toJsonHome);
+        return homeServicePortIn.getHomeById(homeId).map(jsonMapper::toJsonHome).map(home -> {
+            home.addLinks();
+            return home;
+        });
     }
 
     public JsonHome updateHomeById(UUID homeId, JsonHome jsonHome) {
-
         Home home = jsonMapper.toHome(jsonHome);
 
-        Home result = homeServicePortIn.updateHomeById(homeId, home);
+        Home updatedHome = homeServicePortIn.updateHomeById(homeId, home);
+        JsonHome result = jsonMapper.toJsonHome(updatedHome);
+        result.addLinks();
 
-        return jsonMapper.toJsonHome(result);
+        return result;
     }
 
     public void deleteHomeById(UUID homeId) {
