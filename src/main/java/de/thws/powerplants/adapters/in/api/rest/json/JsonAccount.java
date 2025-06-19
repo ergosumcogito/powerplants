@@ -85,9 +85,12 @@ public class JsonAccount {
                 "update", Map.of("href", "/accounts/" + id, "method", "PUT"),
                 "delete", Map.of("href", "/accounts/" + id, "method", "DELETE"),
                 "homes", Map.of("href", "/accounts/" + id + "/homes"),
-                "add_home", Map.of("href", "/accounts/" + id + "/homes/{homeId}", "method", "POST")
+                "add_home", Map.of("href", "/accounts/" + id + "/homes/{homeId}", "method", "POST"),
+                "create_home", Map.of("href", "/accounts/" + id + "/homes/create", "method", "POST"),
+                "join_home", Map.of("href", "/accounts/" + id + "/homes/join", "method", "POST"),
+                "profile", Map.of("href", "/accounts/" + id + "/profile")
         );
-
     }
+
 
 }
