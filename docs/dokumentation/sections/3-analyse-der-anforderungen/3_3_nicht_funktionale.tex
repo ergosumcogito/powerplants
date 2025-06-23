@@ -1,1 +1,18 @@
 \subsection{Nicht-funktionale Anforderungen}
+
+Unsere nicht-funktionalen Anforderungen beschreiben Kriterien, unter denen unsere Powerplants-App betrieben und weiterentwickelt werden soll. Sie stellen sicher, dass die Anwendung nutzerfreundlich, funktional korrekt, performant, sicher und wartbar ist.
+
+\subsubsection{Benutzbarkeit und Barrierefreiheit}
+Das UI orientiert sich an unserem Figma-Konzept. Hier wird ein Light- und Dark-Mode geplant, sowie durchgängig einheitliche Abstände, Schriftgrößen und Icons verwendet. Klickbare Elemente haben eine Mindestgröße von 40 × 40 px, um auch auf kleinen Displays zuverlässig bedienbar zu sein. Der Registrierungs- und Anmeldeprozess wurde bewusst schlank gehalten, um sofort in die Haushalts- oder Dashboard-Übersicht zu gelangen und erste Pflegeaufgaben planen zu können. Systemschriftgrößen und Kontrastverhältnisse sind größer als 4,5 zu 1, sodass die App auch mit Screen Readern nutzbar bleibt.
+
+\subsubsection{Performanz}
+Die App muss auf gängigen Android- und iOS-Geräten flüssig reagieren. Bildschirmwechsel und Animationen dürfen 300 ms nicht überschreiten, um ein nahtloses Nutzererlebnis zu gewährleisten. Pflanzendaten und Bilder werden im lokalen Cache vorgehalten, sodass beim Öffnen einer Gruppe oder eines Hauses die Ladezeit 300 ms nicht überschreitet. 
+
+\subsubsection{Wartbarkeit und Erweiterbarkeit}
+Die Architektur trennt klar zwischen UI-Komponenten, Business-Logik und Datenzugriff, um neue Features oder Plattformen unkompliziert integrieren zu können. Coding-Guidelines, Linter, Formatter und automatisierte Tests sichern die langfristige Code-Qualität. Styles und Texte werden bei uns zentral konfiguriert, sodass neue Themes oder zusätzliche Sprachen ohne großen Aufwand ergänzt werden können. 
+
+\subsubsection{Skalierbarkeit}
+Das Backend auf Quarkus-Basis ist so ausgelegt, dass Auth- und Task-Services horizontal skaliert werden können. Unabhängig von der Nutzerzahl bleibt die Antwortzeit unter 100 ms. Die PostgreSQL-Datenbank ist für Lastspitzen optimiert und könnte bei Bedarf auf Cloud-Cluster umgestellt werden.
+
+\subsubsection{Portablilität}
+Dank der Verwendung von Flutter ist Powerplants von Haus aus plattformübergreifend portierbar. Unser Code läuft letztendlich nativ auf Android-, sowie iOS-Geräten und kann mit geringem Mehraufwand auch auf Desktop-Betriebssystemen bereitgestellt werden. Durch die Nutzung systemunabhängiger Widgets können plattformspezifische Anpassungen auf ein Minimum beschränkt bleiben. Die App ist kompatibel mit verschiedenen Bildschirmgrößen und Auflösungen und reagiert dank der integrierten Media-Query- und LayoutBuilder-Komponenten flexibel auf Änderungen der Bildschirmgröße. Damit lassen sich neue Zielplattformen und Betriebssystemversionen schnell unterstützen, ohne Kernbestandteile der Anwendungslogik neu schreiben zu müssen.
