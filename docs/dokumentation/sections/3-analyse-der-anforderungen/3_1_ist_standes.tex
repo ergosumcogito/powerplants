@@ -2,56 +2,14 @@
 
 \subsubsection{Ursprung der Projektidee}
 
-Die Idee für unser \enquote{Powerplants}-Projekt entstand aus einer persönlichen Alltagssituation:
-Ein Bekannter eines Teammitglieds hatte ständig Schwierigkeiten, die Zimmerpflanzen regelmäßig zu pflegen.
-Trotz guter Absichten wurden Aufgaben wie Bewässerung oder Transplantation oft vergessen. Dies führte zu der Idee,
-eine digitale Lösung zu entwickeln, die Ihnen bei der Organisation und Durchführung solcher Aufgaben hilft. Einfach,
-intuitiv und für das tägliche Leben geeignet.
+Die Idee zu \enquote{Powerplants} entstand aus einer Alltagserfahrung:
+Ein Bekannter unseres Teammitglieds hatte Schwierigkeiten, die Zimmerpflanzen regelmäßig zu pflegen.
+Dies führte zu dem Wunsch, eine einfache und für den täglichen Gebrauch bequeme Lösung zu entwickeln,
+das würde bei der Lösung von Pflegeaufgaben helfen.
 
 
-\subsubsection{Der aktuelle Umgang mit dem Problem}
 
-Viele Pflanzenhalter nutzen derzeit verschiedene Möglichkeiten, um ihre Pflanzen zu pflegen.
-Zum Beispiel Erinnerungen auf einem Smartphone, Notizen, Papierkalendern oder einfach nur ihr eigenes Gedächtnis.
-Obwohl es bereits Anwendungen auf dem Markt gibt, die sich auf die Pflege von Pflanzen beziehen,
-konzentrieren sich die meisten auf andere Aufgaben als unsere App. Einige konzentrieren sich auf botanische Informationen,
-andere auf Pflanzendatenbanken oder einzelne Arten.
+Viele Pflanzenbesitzer verwenden Notizen, Kalender oder ihr Gedächtnis, um Pflegeaufgaben zu organisieren.
+Digitale Anwendungen existieren tatsächlich, aber sie konzentrieren sich hauptsächlich auf botanische
+Informationen oder einzelne Pflanzen. Lösungen zur häuslichen Pflege gibt es bisher weitgehend nicht.
 
-Eine Anwendung, die sich auf die tägliche Pflege und insbesondere auf die gemeinsame Organisation der
-Pflege innerhalb eines einzelnen Haushalts konzentriert, fehlt nach unseren Beobachtungen in dieser Form noch.
-
-\subsubsection{Entwicklungsstand unserer Lösung}
-
-\enquote{Powerplants} ist derzeit ein funktionierender Prototyp.
-Die App wurde mit Flutter entwickelt, sodass sie sowohl auf Android als auch auf iOS ausgeführt werden kann.
-Das Design respektiert die aktuellen Standards der Benutzeroberfläche und der Benutzererfahrung (UI/UX).
-Zum Verwalten des Anwendungsstatus wird das Modell \texttt{Provider} verwendet, das eine saubere und verständliche Anwendungslogikarchitektur bereitstellt.
-
-Das Backend wurde in Java mit dem Quarkus-Framework entwickelt. Die Kommunikation zwischen Frontend und Backend erfolgt über die REST-API.
-Alle wichtigen Daten wie Pflanzen, Benutzer, Pflegeinformationen und Haushaltsstruktur werden in einer PostgreSQL-Datenbank gespeichert.
-Dies ermöglicht eine zentralisierte, zuverlässige und skalierbare Datenspeicherung.
-
-Folgende zentrale Funktionen sind bereits implementiert:
-
-\begin{itemize}
-    \item Hinzufügen, Bearbeiten und Entfernen von Pflanzen mit grundlegenden Informationen (Name, wissenschaftlicher Name, Beschreibung, Pflegehinweise)
-    \item Unterstützung mehrerer Benutzer in einem Haushalt für die gemeinsame Pflege
-    \item Anzeigen einer aktuellen Pflegeliste mit anstehenden Aufgaben
-\end{itemize}
-
-\subsubsection{Langfristige Perspektive und Erweiterungsideen}
-
-In Zukunft planen wir, die Funktionalität von \enquote{Powerplants} erheblich zu erweitern. Zu den geplanten Funktionen gehören:
-
-\begin{itemize}
-    \item Integration externer APIs für Pflanzenerkennung und Pflegehinweise
-    \item Das System der persönlichen Empfehlungen für die Auswahl von Pflanzen basierend auf den Vorlieben des Benutzers und den Umgebungsbedingungen
-    \item Möglichkeit, zwischen Pflanzenliebhabern zu kommunizieren, um Erfahrungen und Tipps auszutauschen
-    \item Spielelemente: Serienpflege, virtuelle Belohnungen oder Leistungstabellen, um die Motivation zu steigern
-\end{itemize}
-
-Diese Funktionen sollen nicht nur die Möglichkeiten der App erweitern, sondern auch die Pflege von Pflanzen sozialer, unterhaltsamer und inspirierender machen.
-\subsection*{Fazit}
-
-\enquote{Powerplants} löst ein bestimmtes alltägliches Problem und bietet eine durchdachte, benutzerfreundliche Lösung für die Organisation der Pflanzenpflege.
-Das derzeitige Implementierungsniveau schafft eine solide Grundlage, auf der neue innovative und kollaborative Funktionen aufgebaut werden können.
