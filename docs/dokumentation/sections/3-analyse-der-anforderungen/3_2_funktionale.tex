@@ -2,34 +2,53 @@
 
 \subsection{Funktionale Anforderungen}
 
-Funktionale Anforderungen beschreiben die Funktionen oder Verhaltensweisen, die die Software erfüllen muss.
-Diese Anforderungen spiegeln einen Teil der Bedürfnisse der Nutzer-Zielgruppe wieder.
-Da es sich bei diesem Projekt um ein Fachhochschul-Projekt handelt und keine finanzielle Interessen hat,
-wurden die funktionalen Anforderungen ausschließlich von dem \enquote{powerplants}-Entwicklungsteam
-in der Analysephase geplant und dokumentiert.
+Funktionale Anforderungen beschreiben die Funktionen oder Verhaltensweisen, die die Software erfüllen muss.  
+Diese Anforderungen spiegeln einen Teil der Bedürfnisse der Zielgruppe wider.  
+Da es sich bei diesem Projekt um ein Fachhochschulprojekt ohne kommerzielle Interessen handelt,  
+wurden die funktionalen Anforderungen ausschließlich vom \enquote{powerplants}-Entwicklungsteam in der Analysephase geplant und dokumentiert.
 
-Wir haben die Anforderung, dass jeder Nutzer einfach und unkompliziert über eine Android-App seine
-Pflanzen pflegen kann. Es soll dem Nutzer auch möglich sein, anhand seines Benutzerkontos bereits hinterlegten
-Daten wieder abzurufen oder zu ändern, unabhängig von Handy oder Standort.
-Der Nutzer muss nur eine permanente Internetverbindung und ein kompatibles Handy bereitstellen.
+Das Produkt \enquote{powerplants} stellt Endnutzern eine Plattform zur Verfügung,  
+um Pflanzen innerhalb eines Haushalts gemeinsam mit anderen Mitgliedern desselben Haushalts koordiniert zu pflegen.  
+Dabei soll es für jeden Nutzer einfach und unkompliziert sein, diese Aktionen über eine Android-App durchzuführen und die Pflege seiner Pflanzen zu organisieren.  
+Zudem soll es möglich sein, über das Benutzerkonto bereits gespeicherte Daten unabhängig von Gerät oder Standort abzurufen und zu bearbeiten.  
+Voraussetzung ist lediglich eine permanente Internetverbindung sowie ein kompatibles Smartphone. \\
 
-Um die Daten genauer zu strukturieren und zu gliedern, ist \enquote{powerplants} in verschiedene Bereiche eingeteilt.
-Diese Bereiche an sich haben verschiedene funktionale Anforderungen.
-Man beachte, dass alle Bereiche die
-\enquote{CRUD} (\textbf{C}reate, \textbf{R}ead, \textbf{U}pdate, \textbf{D}elete)
-beinhalten, das Speichern eines einzelnen neuen Elements, Laden aller Elemente,
-Akualisierungen eines einzelnen Elements und Löschen einen einzelnen Elements bereitstellen. \\
+Zur besseren Strukturierung der Funktionen und Daten ist \enquote{powerplants} in verschiedene Bereiche unterteilt,  
+die jeweils eigene funktionale Anforderungen besitzen.
 
-\begin{tabularx}{\textwidth}{|>{\hsize=0.3\hsize}X|>{\hsize=0.7\hsize}X|}
-\hline
-\textbf{Bereich} & \textbf{Anforderungen} \\
-\hline
-Benutzerkonto & CRUD, Bild speichern und anzeigen \\
-Haus & CRUD, \\
-Gruppe & CRUD, Bild speichern und anzeigen \\
-Pflanzen & CRUD, Bild speichern und anzeigen \\
-Pflanzen-Pflegeregeln & CRUD, \\
-Pflegeregeln Verlauf & CRUD, \\
-\hline
-\end{tabularx}
-\\
+\subsubsection{Benutzerkonten}
+
+Nutzer müssen sich mit einem Benutzernamen und einem Passwort registrieren und anmelden können.  
+
+Sie können jederzeit ihr Benutzerprofil einsehen sowie ihre Daten abrufen und ändern.  
+Dazu gehört auch die Möglichkeit, optional ein Profilbild hochzuladen.
+
+\subsubsection{Haushalte}
+
+Nutzer mit einem bestehenden Benutzerkonto können einen neuen Haushalt erstellen.  
+Zudem können sie andere Nutzer über deren Benutzerkonten zum selben Haushalt hinzufügen,  
+um gemeinsam Pflanzen zu verwalten.
+
+Der ursprüngliche Ersteller des Haushalts kann die Haushaltsinformationen einsehen und bearbeiten.  
+Dazu gehört auch das Einladen oder Entfernen von Teilnehmern.
+
+\subsubsection{Gruppen}
+
+Alle Mitglieder eines Haushalts können Gruppen (z.B. Zimmer oder Pflanzentypen) anlegen und bearbeiten.  
+Diese Gruppen sind immer einem bestimmten Haushalt zugeordnet und können von allen Haushaltsmitgliedern verwendet werden.
+
+\subsubsection{Pflanzen und Pflanzenregeln}
+
+Alle Teilnehmer eines Haushalts können beliebig viele Pflanzen anlegen und diesen einer bestimmten Gruppe im Haushalt zuordnen.  
+Beim Anlegen können Nutzer der Pflanze Informationen und ein Bild hinzufügen.  
+Außerdem werden sie gebeten, eine oder mehrere sogenannte Regeln für die Pflege der Pflanze zu erstellen.  
+Diese Regeln definieren zum Beispiel, in welchem Intervall eine Pflanze gegossen, ins Sonnenlicht gestellt oder beschnitten werden soll.  
+Zusätzlich können eigene Regeln mit individuellen Anweisungen definiert werden.
+
+\subsubsection{Pflanzenhistorie}
+
+Alle Teilnehmer eines Haushalts werden benachrichtigt, wenn eine Pflanze gemäß den hinterlegten Regeln Pflege benötigt.  
+Sobald die Pflege durchgeführt und entsprechend dokumentiert wurde,  
+wird ein Eintrag in der Pflanzenhistorie erstellt.  
+Dieser Eintrag ermöglicht es allen Haushaltsmitgliedern nachzuvollziehen,  
+wann und von wem eine bestimmte Pflegeaktion durchgeführt wurde.
