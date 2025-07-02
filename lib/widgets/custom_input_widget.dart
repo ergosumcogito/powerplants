@@ -8,6 +8,7 @@ class CustomInputWidget extends StatefulWidget {
   final bool isRequired;
   final TextEditingController controller;
   final bool isTextArea;
+  final bool isPassword;
 
   const CustomInputWidget({
     super.key,
@@ -17,6 +18,7 @@ class CustomInputWidget extends StatefulWidget {
     this.isValid = true,
     this.isRequired = false,
     this.isTextArea = false,
+    this.isPassword = false,
   });
 
   @override
@@ -59,14 +61,20 @@ class _CustomInputWidgetState extends State<CustomInputWidget> {
                     horizontal: 12,
                     vertical: 8,
                   ),
-                  child: TextField(
-                    controller: widget.controller,
-                    style: theme.textTheme.labelSmall,
-                    decoration: InputDecoration(
-                      isCollapsed: true,
-                      border: InputBorder.none,
-                      hintText: widget.hint,
-                      hintStyle: theme.textTheme.labelSmall,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: TextField(
+                      obscureText: widget.isPassword,
+                      enableSuggestions: !widget.isPassword,
+                      autocorrect: widget.isPassword,
+                      controller: widget.controller,
+                      style: theme.textTheme.labelSmall,
+                      decoration: InputDecoration(
+                        isCollapsed: true,
+                        border: InputBorder.none,
+                        hintText: widget.hint,
+                        hintStyle: theme.textTheme.labelSmall,
+                      ),
                     ),
                   ),
                 ),
@@ -83,18 +91,21 @@ class _CustomInputWidgetState extends State<CustomInputWidget> {
                     horizontal: 12,
                     vertical: 8,
                   ),
-                  child: TextField(
-                    controller: widget.controller,
-                    maxLength: 255,
-                    minLines: 1,
-                    maxLines: null,
-                    style: theme.textTheme.labelSmall,
-                    decoration: InputDecoration(
-                      isCollapsed: true,
-                      border: InputBorder.none,
-                      hintText: widget.hint,
-                      hintStyle: TextStyle(
-                        fontSize: 14,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: TextField(
+                      controller: widget.controller,
+                      maxLength: 255,
+                      minLines: 1,
+                      maxLines: null,
+                      style: theme.textTheme.labelSmall,
+                      decoration: InputDecoration(
+                        isCollapsed: true,
+                        border: InputBorder.none,
+                        hintText: widget.hint,
+                        hintStyle: TextStyle(
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                   ),
