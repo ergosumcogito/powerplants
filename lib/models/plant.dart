@@ -4,7 +4,7 @@ class Plant {
   final String scientificName;
   final String? description;
   final String? imageUrl;
-  final String groupId;
+  final String? groupId;
 
   Plant({
     this.id,
@@ -21,7 +21,7 @@ class Plant {
         scientificName: json['scientific_name'] as String,
         description: json['description'] as String?,
         imageUrl: json['image_id'] as String?,
-        groupId: json['group_id'] as String,
+        groupId: json['group_id'] as String?,
       );
 
   Map<String, dynamic> toJson() => {
