@@ -22,6 +22,7 @@ dependencies:
   
   flutter_svg: ^2.0.0
   shared_preferences: ^2.5.3
+  flutter_gen: ^5.10.0
 
 dev_dependencies:
   flutter_test:
@@ -39,6 +40,16 @@ flutter:
   assets:
     - assets/icons/plant.svg
     - assets/images/profile_background.jpg
+    - assets/images/bg_0.jpg
+    - assets/images/bg_1.jpg
+    - assets/images/bg_2.jpg
+    - assets/images/bg_3.jpg
+    - assets/images/bg_4.jpg
+    - assets/images/bg_5.jpg
+    - assets/images/bg_6.jpg
+    - assets/images/bg_7.jpg
+    - assets/images/bg_8.jpg
+    - assets/images/bg_9.jpg
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
