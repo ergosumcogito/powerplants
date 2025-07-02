@@ -1,6 +1,9 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:frontend/models/account.dart';
+import 'package:frontend/services/account_service.dart';
+import 'package:frontend/services/api_client.dart';
 import 'package:frontend/widgets/custom_input_widget.dart';
 import 'package:frontend/l10n/app_localizations.dart';
 
@@ -16,11 +19,17 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
   final _passwordController = TextEditingController();
   final _repeatPasswordController = TextEditingController();
 
+  bool isNameValid = true;
+  bool isPasswordValid = true;
+  bool isRepeatPasswordValid = true;
+
   late final ScrollController _leftCtrl;
   late final ScrollController _rightCtrl;
   late final AnimationController _bgAnimCtrl;
 
   bool _showSignUp = false;
+  late final AccountService _accountService;
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -31,6 +40,8 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
       vsync: this,
       duration: const Duration(seconds: 300),
     )..addListener(_syncScroll);
+
+    _accountService = AccountService(ApiClient('http://10.0.2.2:8080/api'));
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _leftCtrl.hasClients && _rightCtrl.hasClients) {
@@ -55,6 +66,97 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
     _leftCtrl.dispose();
     _rightCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _handleSignIn() async {
+    final loginName = _nameController.text.trim();
+    final password = _passwordController.text;
+
+    setState(() {
+      if (loginName.isEmpty) {
+        isNameValid = false;
+        return;
+      }
+
+      if (password.isEmpty) {
+        isPasswordValid = false;
+        return;
+      }
+
+      _isLoading = true;
+    });
+    try {
+      final accounts = await _accountService.getAllAccounts();
+      final match = accounts.firstWhere(
+        (a) => a.loginName == loginName && a.loginPassword == password,
+      );
+
+      isNameValid = true;
+      isPasswordValid = true;
+      Navigator.of(context).pushReplacementNamed(
+        '/homeoverview',
+        arguments: match,
+      );
+    } catch (e) {
+      setState(() {
+        isNameValid = false;
+        isPasswordValid = false;
+      });
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _handleSignUp() async {
+    final loginName = _nameController.text.trim();
+    final password = _passwordController.text;
+    final repeat = _repeatPasswordController.text.trim();
+
+    setState(() {
+      if (loginName.isEmpty) {
+        isNameValid = false;
+        return;
+      }
+
+      if (password.isEmpty) {
+        isPasswordValid = false;
+        return;
+      }
+
+      if (repeat.isEmpty) {
+        isRepeatPasswordValid = false;
+        return;
+      }
+
+      if (_passwordController.text != password) {
+        isPasswordValid = false;
+        isRepeatPasswordValid = false;
+        return;
+      }
+
+      _isLoading = true;
+    });
+
+    try {
+      final newAccount = Account(
+        publicName: loginName,
+        loginName: loginName,
+        loginPassword: password,
+      );
+
+      final created = await _accountService.createAccount(newAccount, null);
+      Navigator.of(context).pushReplacementNamed(
+        '/homeoverview',
+        arguments: created,
+      );
+    } catch (e) {
+      setState(() {
+        isNameValid = false;
+        isPasswordValid = false;
+      });
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -114,6 +216,7 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
           label: 'Username',
           hint: 'Enter Username...',
           isRequired: true,
+          isValid: isNameValid,
         ),
         CustomInputWidget(
           controller: _passwordController,
@@ -121,17 +224,19 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
           hint: 'Enter Password...',
           isRequired: true,
           isPassword: true,
+          isValid: isPasswordValid,
         ),
         const SizedBox(height: 16),
         Align(
           alignment: Alignment.bottomCenter,
           child: Center(
             child: GestureDetector(
-              onTap: () {
-                setState(() {
-                  Navigator.of(context).pushReplacementNamed('/homeoverview');
-                });
-              },
+              // onTap: () {
+              //   setState(() {
+              //     Navigator.of(context).pushReplacementNamed('/homeoverview');
+              //   });
+              // },
+              onTap: _isLoading ? null : _handleSignIn,
               child: Container(
                 margin: EdgeInsets.only(top: 8, bottom: 8),
                 width: 350,
@@ -141,13 +246,15 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
                   borderRadius: BorderRadius.circular(25),
                 ),
                 child: Center(
-                  child: Text(
-                    AppLocalizations.of(context)!.add_plant_confirm,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onPrimary,
-                      fontSize: 20,
-                    ),
-                  ),
+                  child: _isLoading
+                      ? const CircularProgressIndicator()
+                      : Text(
+                          AppLocalizations.of(context)!.add_plant_confirm,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onPrimary,
+                            fontSize: 20,
+                          ),
+                        ),
                 ),
               ),
             ),
@@ -211,6 +318,7 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
           label: 'Username',
           hint: 'Enter Username...',
           isRequired: true,
+          isValid: isNameValid,
         ),
         CustomInputWidget(
           controller: _passwordController,
@@ -218,6 +326,7 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
           hint: 'Enter Password...',
           isRequired: true,
           isPassword: true,
+          isValid: isPasswordValid,
         ),
         CustomInputWidget(
           controller: _repeatPasswordController,
@@ -225,17 +334,19 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
           hint: 'Repeat Password...',
           isRequired: true,
           isPassword: true,
+          isValid: isRepeatPasswordValid,
         ),
         const SizedBox(height: 16),
         Align(
           alignment: Alignment.bottomCenter,
           child: Center(
             child: GestureDetector(
-              onTap: () {
-                setState(() {
-                  Navigator.of(context).pushReplacementNamed('/homeoverview');
-                });
-              },
+              // onTap: () {
+              //   setState(() {
+              //     Navigator.of(context).pushReplacementNamed('/homeoverview');
+              //   });
+              // },
+              onTap: _isLoading ? null : _handleSignUp,
               child: Container(
                 margin: EdgeInsets.only(top: 8, bottom: 8),
                 width: 350,
@@ -245,13 +356,15 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
                   borderRadius: BorderRadius.circular(25),
                 ),
                 child: Center(
-                  child: Text(
-                    AppLocalizations.of(context)!.add_plant_confirm,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onPrimary,
-                      fontSize: 20,
-                    ),
-                  ),
+                  child: _isLoading
+                      ? const CircularProgressIndicator()
+                      : Text(
+                          AppLocalizations.of(context)!.add_plant_confirm,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onPrimary,
+                            fontSize: 20,
+                          ),
+                        ),
                 ),
               ),
             ),
