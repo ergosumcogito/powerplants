@@ -10,7 +10,7 @@ import 'package:frontend/screens/sign_in.dart';
 import 'package:frontend/screens/sing_up.dart';
 import 'package:frontend/screens/start.dart';
 import 'package:frontend/screens/task_overview.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:frontend/l10n/app_localizations.dart';
 import 'package:frontend/util/themes.dart';
 
 void main() {
@@ -52,7 +52,7 @@ class MyApp extends StatelessWidget {
       },
       // Dark-Variante
       themeMode: ThemeMode.system,
-      home: HomeOverview(),
+      home: SignIn(),
     );
   }
 }

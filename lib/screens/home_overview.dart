@@ -9,7 +9,7 @@ import 'package:frontend/services/home_service.dart';
 import 'package:frontend/services/plant_service.dart';
 import 'package:frontend/widgets/custom_input_widget.dart';
 import 'package:frontend/widgets/custom_scaffold_widget.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:frontend/l10n/app_localizations.dart';
 
 class HomeOverview extends StatefulWidget {
   const HomeOverview({super.key});
@@ -20,8 +20,8 @@ class HomeOverview extends StatefulWidget {
 
 class _HomeOverviewState extends State<HomeOverview> {
   List<Home> homes = [];
-  List<List<HomeGroup>> groups = []; // start empty
-  List<List<Plant>> plants = []; // start empty
+  List<List<HomeGroup>> groups = [];
+  List<List<Plant>> plants = [];
 
   late final HomeService homeService;
   late final HomeGroupService groupsService;

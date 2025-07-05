@@ -4,7 +4,7 @@ import 'package:frontend/services/api_client.dart';
 import 'package:frontend/services/plant_service.dart';
 import 'package:frontend/widgets/custom_scaffold_widget.dart';
 import 'package:frontend/widgets/plant_list_widget.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:frontend/l10n/app_localizations.dart';
 
 class GroupOverview extends StatefulWidget {
   final String groupId;

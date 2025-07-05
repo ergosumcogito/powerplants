@@ -9,7 +9,7 @@ import 'package:frontend/services/home_group_service.dart';
 import 'package:frontend/widgets/custom_input_widget.dart';
 import 'package:frontend/widgets/custom_label_widget.dart';
 import 'package:frontend/widgets/custom_scaffold_widget.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:frontend/l10n/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 
 class Dashboard extends StatefulWidget {

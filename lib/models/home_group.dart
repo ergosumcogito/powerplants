@@ -15,11 +15,11 @@ class HomeGroup {
 
   factory HomeGroup.fromJson(Map<String, dynamic> json) {
     return HomeGroup(
-      id: json['id'] as String,
-      homeId: json['home_id'] as String,
-      publicName: json['public_name'] as String,
-      description: json['description'] as String?,
-      pictureUrl: json['picture_url'] as String?,
+      id: json['id'] ?? '',
+      homeId: json['home_id'] ?? '',
+      publicName: json['public_name'] ?? '',
+      description: json['description'] ?? '',
+      pictureUrl: json['picture_url'] ?? '',
     );
   }
 
@@ -53,14 +53,12 @@ class HomeGroup {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! HomeGroup) return false;
-    return other.id == id &&
-        other.homeId == homeId;
+    return other.id == id && other.homeId == homeId;
   }
 
   @override
   int get hashCode {
-    return id.hashCode ^
-    homeId.hashCode;
+    return id.hashCode ^ homeId.hashCode;
   }
 
   @override
