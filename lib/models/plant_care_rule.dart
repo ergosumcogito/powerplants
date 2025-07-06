@@ -106,7 +106,7 @@ final class CustomRule extends PlantCareRule {
         'enabled': enabled,
         'cron': cron,
         'instructions': instructions,
-        'customInstructions': customInstructions,
+        'custom_instructions': customInstructions
       };
 
   CustomRule copyWith({
