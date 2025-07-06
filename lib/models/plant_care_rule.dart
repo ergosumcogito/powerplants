@@ -14,7 +14,7 @@ sealed class PlantCareRule {
   });
 
   factory PlantCareRule.fromJson(Map<String, dynamic> json) {
-    if(json['type'] == null){
+    if (json['type'] == null) {
       throw ArgumentError('Missing "type filed in JSON"');
     }
 
@@ -75,17 +75,16 @@ sealed class PlantCareRule {
 
   @override
   bool operator ==(Object other) =>
-    identical(this, other) ||
-    other is PlantCareRule &&
-    id == other.id &&
-    publicName == other.publicName;
+      identical(this, other) ||
+      other is PlantCareRule &&
+          id == other.id &&
+          publicName == other.publicName;
 
   @override
-  int get hashCode =>
-  id.hashCode ^ publicName.hashCode;
+  int get hashCode => id.hashCode ^ publicName.hashCode;
+
+  DateTime get timestamp => DateTime.now().subtract(Duration(days: 1));
 }
-
-
 
 final class CustomRule extends PlantCareRule {
   final String customInstructions;
@@ -101,14 +100,14 @@ final class CustomRule extends PlantCareRule {
 
   @override
   Map<String, dynamic> toJson() => {
-    'type': 'custom',
-    'id': id,
-    'public_name': publicName,
-    'enabled': enabled,
-    'cron': cron,
-    'instructions': instructions,
-    'customInstructions': customInstructions,
-  };
+        'type': 'custom',
+        'id': id,
+        'public_name': publicName,
+        'enabled': enabled,
+        'cron': cron,
+        'instructions': instructions,
+        'customInstructions': customInstructions,
+      };
 
   CustomRule copyWith({
     String? id,
@@ -139,8 +138,6 @@ final class CustomRule extends PlantCareRule {
   }
 }
 
-
-
 final class WaterRule extends PlantCareRule {
   final int amount;
 
@@ -155,14 +152,14 @@ final class WaterRule extends PlantCareRule {
 
   @override
   Map<String, dynamic> toJson() => {
-    'type': 'water',
-    'id': id,
-    'public_name': publicName,
-    'enabled': enabled,
-    'cron': cron,
-    'instructions': instructions,
-    'amount': amount,
-  };
+        'type': 'water',
+        'id': id,
+        'public_name': publicName,
+        'enabled': enabled,
+        'cron': cron,
+        'instructions': instructions,
+        'amount': amount,
+      };
 
   WaterRule copyWith({
     String? id,
@@ -193,8 +190,6 @@ final class WaterRule extends PlantCareRule {
   }
 }
 
-
-
 final class SunlightRule extends PlantCareRule {
   final int duration;
 
@@ -208,8 +203,7 @@ final class SunlightRule extends PlantCareRule {
   });
 
   @override
-  Map<String, dynamic> toJson() =>
-      {
+  Map<String, dynamic> toJson() => {
         'type': 'sunlight',
         'id': id,
         'public_name': publicName,
@@ -248,8 +242,6 @@ final class SunlightRule extends PlantCareRule {
   }
 }
 
-
-
 final class PruningRule extends PlantCareRule {
   final String amount;
 
@@ -263,8 +255,7 @@ final class PruningRule extends PlantCareRule {
   });
 
   @override
-  Map<String, dynamic> toJson() =>
-      {
+  Map<String, dynamic> toJson() => {
         'type': 'pruning',
         'id': id,
         'public_name': publicName,
@@ -303,8 +294,6 @@ final class PruningRule extends PlantCareRule {
   }
 }
 
-
-
 final class DoneRule extends PlantCareRule {
   final String completedBy;
   final String details;
@@ -322,8 +311,7 @@ final class DoneRule extends PlantCareRule {
   });
 
   @override
-  Map<String, dynamic> toJson() =>
-      {
+  Map<String, dynamic> toJson() => {
         'type': 'done',
         'id': id,
         'public_name': publicName,
@@ -370,8 +358,6 @@ final class DoneRule extends PlantCareRule {
   }
 }
 
-
-
 final class DisabledRule extends PlantCareRule {
   final String disabledBy;
   final DateTime disabledAt;
@@ -387,8 +373,7 @@ final class DisabledRule extends PlantCareRule {
   });
 
   @override
-  Map<String, dynamic> toJson() =>
-      {
+  Map<String, dynamic> toJson() => {
         'type': 'disabled',
         'id': id,
         'public_name': publicName,
