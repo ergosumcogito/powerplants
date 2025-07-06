@@ -1,9 +1,12 @@
+import 'package:frontend/models/plant.dart';
+
 class HomeGroup {
   final String? id;
   final String homeId;
   final String publicName;
   final String? description;
   final String? pictureUrl;
+  List<Plant>? plants;
 
   HomeGroup({
     this.id,
@@ -11,6 +14,7 @@ class HomeGroup {
     required this.publicName,
     this.description,
     this.pictureUrl,
+    this.plants,
   });
 
   factory HomeGroup.fromJson(Map<String, dynamic> json) {
