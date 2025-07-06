@@ -2,10 +2,15 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:frontend/models/account.dart';
+import 'package:frontend/models/home.dart';
 import 'package:frontend/models/home_group.dart';
-import 'package:frontend/screens/group_overview.dart';
+import 'package:frontend/models/plant.dart';
+import 'package:frontend/models/plant_care_rule.dart';
 import 'package:frontend/services/api_client.dart';
 import 'package:frontend/services/home_group_service.dart';
+import 'package:frontend/services/plant_care_rule_service.dart';
+import 'package:frontend/services/plant_service.dart';
 import 'package:frontend/widgets/custom_input_widget.dart';
 import 'package:frontend/widgets/custom_label_widget.dart';
 import 'package:frontend/widgets/custom_scaffold_widget.dart';
@@ -13,8 +18,9 @@ import 'package:frontend/l10n/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 
 class Dashboard extends StatefulWidget {
-  final String homeId;
-  const Dashboard({super.key, required this.homeId});
+  final Home home;
+  final Account account;
+  const Dashboard({super.key, required this.home, required this.account});
 
   @override
   State<Dashboard> createState() => _DashboardState();
@@ -22,7 +28,11 @@ class Dashboard extends StatefulWidget {
 
 class _DashboardState extends State<Dashboard> {
   List<HomeGroup> groups = [];
+  List<Plant> plantsToday = [];
+
   late final HomeGroupService groupService;
+  late final PlantService plantService;
+  late final PlantCareRuleService plantCareRuleService;
 
   final List<double> availableFactors = [1.0, 1.25, 1.5];
   List<double> tileFactors = [];
@@ -35,6 +45,7 @@ class _DashboardState extends State<Dashboard> {
 
   File? imageFile;
   final imagePicker = ImagePicker();
+  int numberTasks = 5;
 
   Future<void> _pickImage(ImageSource source) async {
     final picked = await imagePicker.pickImage(
@@ -51,6 +62,9 @@ class _DashboardState extends State<Dashboard> {
   void initState() {
     super.initState();
     groupService = HomeGroupService(ApiClient('http://10.0.2.2:8080/api'));
+    plantService = PlantService(ApiClient('http://10.0.2.2:8080/api'));
+    plantCareRuleService =
+        PlantCareRuleService(ApiClient('http://10.0.2.2:8080/api'));
     refreshGroupData();
   }
 
@@ -59,7 +73,7 @@ class _DashboardState extends State<Dashboard> {
     const double spacing = 8.0;
 
     return CustomScaffoldWidget(
-      padding: const EdgeInsets.only(left: 24, right: 24, top: 124),
+      padding: const EdgeInsets.only(left: 0, right: 0, top: 124),
       children: [
         Expanded(
           child: LayoutBuilder(
@@ -78,8 +92,11 @@ class _DashboardState extends State<Dashboard> {
                 final double tileHeight = columnWidth * factor;
 
                 final Widget tile = GestureDetector(
-                  onTap: () => Navigator.of(context)
-                      .pushNamed('/groupoverview', arguments: groups[i].id),
+                  onTap: () => Navigator.of(context).pushNamed('/groupoverview',
+                      arguments: {
+                        'groupId': groups[i].id,
+                        'home': widget.home
+                      }),
                   child: AspectRatio(
                     aspectRatio: 1 / factor,
                     child: Center(
@@ -93,9 +110,8 @@ class _DashboardState extends State<Dashboard> {
                                     fit: BoxFit.cover,
                                   )
                                 : Container(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .surfaceDim,
+                                    color:
+                                        Theme.of(context).colorScheme.surface,
                                     child: Center(
                                       child: Icon(
                                         Icons.image_not_supported_outlined,
@@ -162,67 +178,140 @@ class _DashboardState extends State<Dashboard> {
               return Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 8.0,
-                      horizontal: 12.0,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Groups',
-                          style: Theme.of(context).textTheme.labelLarge,
+                        Row(
+                          children: [
+                            Text(
+                              'Good Morning, ',
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
+                            Text(
+                              '${widget.account.publicName}',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headlineSmall!
+                                  .copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary),
+                            ),
+                            Text(
+                              '!',
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
+                          ],
                         ),
-                        GestureDetector(
-                          onTap: () => {
-                            setState(() {
-                              showAddDialog();
-                            }),
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8.0,
-                            ),
-                            height: 30,
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surfaceDim,
-                              borderRadius: BorderRadius.circular(15),
-                            ),
-                            child: Row(
-                              spacing: 4,
-                              children: [
-                                Icon(
-                                  Icons.add_box_outlined,
-                                  color:
-                                      Theme.of(context).colorScheme.onSurface,
-                                ),
-                                Text(
-                                  'Create a new group',
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ],
-                            ),
-                          ),
+                        Text(
+                          'You have $numberTasks tasks today',
+                          style: Theme.of(context).textTheme.labelMedium,
                         ),
                       ],
                     ),
                   ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8,
+                    ),
+                    child: buildTasks(plantsToday),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24.0,
+                      vertical: 8,
+                    ),
+                    child: buildActivityHistory(),
+                  ),
                   Expanded(
-                    child: SingleChildScrollView(
-                      child: Padding(
-                        padding: const EdgeInsets.only(bottom: 24.0),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24.0,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(24),
+                          color: Theme.of(context).colorScheme.surfaceDim,
+                        ),
+                        child: Column(
                           children: [
-                            Expanded(
-                              child: Column(
-                                children: leftColumnChildren,
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 8.0,
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'Groups',
+                                    style:
+                                        Theme.of(context).textTheme.labelLarge,
+                                  ),
+                                  GestureDetector(
+                                    onTap: () => {
+                                      setState(() {
+                                        showAddDialog();
+                                      }),
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8.0,
+                                      ),
+                                      height: 30,
+                                      decoration: BoxDecoration(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .surface,
+                                        borderRadius: BorderRadius.circular(15),
+                                      ),
+                                      child: Row(
+                                        spacing: 4,
+                                        children: [
+                                          Icon(
+                                            Icons.add_box_outlined,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onSurface,
+                                          ),
+                                          Text(
+                                            'Create a new group',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            SizedBox(width: spacing),
                             Expanded(
-                              child: Column(
-                                children: rightColumnChildren,
+                              child: SingleChildScrollView(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(bottom: 24.0),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          children: leftColumnChildren,
+                                        ),
+                                      ),
+                                      SizedBox(width: spacing),
+                                      Expanded(
+                                        child: Column(
+                                          children: rightColumnChildren,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
                           ],
@@ -306,13 +395,13 @@ class _DashboardState extends State<Dashboard> {
                           setState(() {
                             if (validateGroupInput()) {
                               final group = HomeGroup(
-                                homeId: widget.homeId,
+                                homeId: widget.home.id!,
                                 publicName: groupNameController.text,
                                 description: 'Test',
                               );
                               groupService
                                   .createGroup(
-                                widget.homeId,
+                                widget.home.id!,
                                 group,
                                 imageFile,
                               )
@@ -376,7 +465,7 @@ class _DashboardState extends State<Dashboard> {
   }
 
   void refreshGroupData() {
-    groupService.getGroupsByHomeId(widget.homeId).then((data) {
+    groupService.getGroupsByHomeId(widget.home.id!).then((data) {
       setState(() {
         groups = data;
 
@@ -384,7 +473,145 @@ class _DashboardState extends State<Dashboard> {
           groups.length,
           (i) => availableFactors[Random().nextInt(availableFactors.length)],
         );
+
+        for (int i = 0; i < groups.length; i++) {
+          loadPlantData(groups[i]);
+        }
       });
     });
+  }
+
+  void loadPlantData(HomeGroup group) {
+    plantService.getPlantsByGroupId(group.id!).then((data) {
+      setState(() {
+        group.plants = data;
+
+        for (int i = 0; i < group.plants!.length; i++) {
+          loadTaskData(group.plants![i]);
+        }
+      });
+    });
+  }
+
+  void loadTaskData(Plant plant) {
+    plantCareRuleService.getRulesByPlantId(plant.id!).then((data) {
+      plant.plantCareRules = data;
+
+      for (final rule in plant.plantCareRules!) {
+        getTasksForToday(plant, rule);
+      }
+    });
+  }
+
+  Widget buildTasks(List<Plant> plantsToday) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        spacing: 8,
+        children: [
+          SizedBox(
+            width: 16,
+          ),
+          for (int i = 0; i < numberTasks; i++)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                width: 100,
+                height: 100,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceDim,
+                ),
+                // child: Image.memory(plantsToday[i].imageUrl),
+              ),
+            ),
+          SizedBox(
+            width: 16,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildActivityHistory() {
+    return GestureDetector(
+      onTap: () {},
+      child: Container(
+        margin: EdgeInsets.symmetric(vertical: 2),
+        height: 50,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceDim,
+          borderRadius: BorderRadius.circular(15),
+        ),
+        child: Row(
+          spacing: 8,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 16),
+              child: Icon(
+                Icons.history_rounded,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
+            Text('Activity history'),
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  void getTasksForToday(Plant plant, PlantCareRule rule) {
+    final String rrule = rule.cron.replaceFirst('RRULE:', '');
+    final List<String> parts = rrule.split(';');
+
+    final String bydayPart =
+        parts.firstWhere((p) => p.startsWith('BYDAY='), orElse: () => 'BYDAY=');
+
+    final List<String> dayCodes = bydayPart
+        .substring('BYDAY='.length)
+        .split(',')
+        .where((d) => d.isNotEmpty)
+        .toList();
+    const Map<String, int> dayToIndex = {
+      'MO': 0,
+      'TU': 1,
+      'WE': 2,
+      'TH': 3,
+      'FR': 4,
+      'SA': 5,
+      'SU': 6,
+    };
+    final List<int> indices = dayCodes.map((code) => dayToIndex[code]!).toList()
+      ..sort();
+
+    final String intervalPart = parts.firstWhere(
+        (p) => p.startsWith('INTERVAL='),
+        orElse: () => 'INTERVAL=1');
+    final int interval = int.parse(intervalPart.split('=')[1]);
+
+    final DateTime now = DateTime.now();
+    final int todayIndex = now.weekday - 1;
+
+    if (!indices.contains(todayIndex)) return;
+
+    if (interval > 1) {
+      final DateTime startDate = rule.timestamp;
+      final int daysDiff = now.difference(startDate).inDays;
+      final int weeksSinceStart = daysDiff ~/ 7;
+      if (weeksSinceStart % interval != 0) return;
+    }
+
+    plantsToday.add(plant);
   }
 }
