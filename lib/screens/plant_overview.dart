@@ -45,7 +45,7 @@ class _PlantOverviewState extends State<PlantOverview> {
                   padding: const EdgeInsets.only(top: 64),
                   child: Container(
                     padding: EdgeInsets.symmetric(horizontal: 8),
-                    width: 400,
+                    width: 375,
                     height: 50,
                     decoration: BoxDecoration(
                       color: colorScheme.surfaceBright,
