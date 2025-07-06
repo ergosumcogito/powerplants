@@ -1,3 +1,5 @@
+import 'package:frontend/models/plant_care_rule.dart';
+
 class Plant {
   final String? id;
   final String name;
@@ -5,6 +7,7 @@ class Plant {
   final String? description;
   final String? imageUrl;
   final String? groupId;
+  List<PlantCareRule>? plantCareRules;
 
   Plant({
     this.id,
