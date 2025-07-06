@@ -1,11 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:frontend/models/home.dart';
 import 'package:frontend/models/home_group.dart';
 import 'package:frontend/models/plant.dart';
-import 'package:frontend/screens/group_overview.dart';
+import 'package:frontend/models/plant_care_rule.dart';
 import 'package:frontend/services/api_client.dart';
 import 'package:frontend/services/home_group_service.dart';
+import 'package:frontend/services/plant_care_rule_service.dart';
 import 'package:frontend/services/plant_service.dart';
 import 'package:frontend/widgets/custom_input_widget.dart';
 import 'package:frontend/widgets/custom_label_widget.dart';
@@ -16,7 +18,8 @@ import 'package:intl/intl.dart';
 
 class AddPlant extends StatefulWidget {
   final String groupId;
-  const AddPlant({super.key, required this.groupId});
+  final Home home;
+  const AddPlant({super.key, required this.groupId, required this.home});
 
   @override
   State<AddPlant> createState() => _AddPlantState();
@@ -71,17 +74,19 @@ class _AddPlantState extends State<AddPlant> {
 
   Plant? plant;
   late final PlantService plantService;
+  late final PlantCareRuleService plantCareRuleService;
 
   List<HomeGroup> groups = [];
   late final HomeGroupService groupService;
-  final homeId = '50e14f43-dd4e-412f-864d-78943ea28d91';
 
   @override
   void initState() {
     super.initState();
     plantService = PlantService(ApiClient('http://10.0.2.2:8080/api'));
     groupService = HomeGroupService(ApiClient('http://10.0.2.2:8080/api'));
-    groupService.getGroupsByHomeId(homeId).then((data) {
+    plantCareRuleService =
+        PlantCareRuleService(ApiClient('http://10.0.2.2:8080/api'));
+    groupService.getGroupsByHomeId(widget.home.id!).then((data) {
       setState(() {
         groups = data;
       });
@@ -356,8 +361,36 @@ class _AddPlantState extends State<AddPlant> {
   }
 
   Widget displayCareRulesEditable(final index) {
-    final indices = careRules[index].scheduleWeekDays.toList()..sort();
+    // final indices = careRules[index].scheduleWeekDays.toList()..sort();
+    // final scheduledDays = indices.map((d) => weekDays[d]).join(', ');
+
+    final rule = careRules[index];
+    final rrule = rule.cron.replaceFirst('RRULE:', '');
+    final List<String> parts = rrule.split(';');
+
+    final bydayPart = parts.firstWhere(
+      (p) => p.startsWith('BYDAY='),
+      orElse: () => 'BYDAY=',
+    );
+    final dayCodes =
+        bydayPart.split('=')[1].split(',').where((d) => d.isNotEmpty).toList();
+    const dayToIndex = {
+      'MO': 0,
+      'TU': 1,
+      'WE': 2,
+      'TH': 3,
+      'FR': 4,
+      'SA': 5,
+      'SU': 6,
+    };
+    final indices = dayCodes.map((code) => dayToIndex[code]!).toList()..sort();
     final scheduledDays = indices.map((d) => weekDays[d]).join(', ');
+
+    final intervalPart = parts.firstWhere(
+      (p) => p.startsWith('INTERVAL='),
+      orElse: () => 'INTERVAL=1',
+    );
+    final interval = int.parse(intervalPart.split('=')[1]);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -381,13 +414,12 @@ class _AddPlantState extends State<AddPlant> {
                       Row(
                         children: [
                           Icon(
-                            ruleTypes[getRuleTypeIndexByType(
-                                    careRules[index].type)]
+                            ruleTypes[getRuleTypeIndexByType(careRules[index])]
                                 .icon,
                             color: colorScheme.primary,
                           ),
                           Text(
-                            careRules[index].name,
+                            careRules[index].publicName,
                             style: TextStyle(
                               color: colorScheme.primary,
                               fontFamily: 'Manrope',
@@ -403,7 +435,7 @@ class _AddPlantState extends State<AddPlant> {
                           children: [
                             Expanded(
                               child: Text(
-                                '${careRules[index].instruction}: ${careRules[index].ruleData}',
+                                '${careRules[index].instructions}}',
                                 overflow: TextOverflow.ellipsis,
                                 maxLines: 1,
                               ),
@@ -413,21 +445,21 @@ class _AddPlantState extends State<AddPlant> {
                       ),
                       Expanded(
                         child: Text(
-                          '$scheduledDays - every ${careRules[index].scheduleIntervalWeeks} week${careRules[index].scheduleIntervalWeeks > 1 ? 's' : ''}',
+                          '$scheduledDays – every $interval week${interval > 1 ? 's' : ''}',
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: 14,
                           ),
                         ),
                       ),
-                      Text(
-                        DateFormat.MMMEd()
-                            .add_Hm()
-                            .format(careRules[index].timestamp),
-                        style: TextStyle(
-                          fontSize: 11,
-                        ),
-                      ),
+                      // Text(
+                      //   DateFormat.MMMEd()
+                      //       .add_Hm()
+                      //       .format(careRules[index].timestamp),
+                      //   style: TextStyle(
+                      //     fontSize: 11,
+                      //   ),
+                      // ),
                     ],
                   ),
                 ),
@@ -987,23 +1019,52 @@ class _AddPlantState extends State<AddPlant> {
                         child: GestureDetector(
                           onTap: () => this.setState(() {
                             String? data;
+                            PlantCareRule? plantCareRule;
 
                             switch (ruleTypes[selectedRuleTypeIndex!].type) {
                               case 'Prune':
                                 data = selectedPruneAmount;
+                                plantCareRule = PruningRule(
+                                    publicName: careRuleNameController.text,
+                                    enabled: true,
+                                    cron: getCron(),
+                                    instructions:
+                                        careRuleInstructionController.text,
+                                    amount: data!);
                                 break;
 
                               case 'Light':
                                 data = careRuleDurationController.text;
+                                plantCareRule = SunlightRule(
+                                    publicName: careRuleNameController.text,
+                                    enabled: true,
+                                    cron: getCron(),
+                                    instructions:
+                                        careRuleInstructionController.text,
+                                    duration: int.parse(data!));
                                 break;
 
                               case 'Custom':
                                 data = careRuleDescriptionController.text;
+                                plantCareRule = CustomRule(
+                                    publicName: careRuleNameController.text,
+                                    enabled: true,
+                                    cron: getCron(),
+                                    instructions:
+                                        careRuleInstructionController.text,
+                                    customInstructions: data!);
                                 break;
 
                               case 'Water':
                               default:
                                 data = careRuleWaterAmountController.text;
+                                plantCareRule = WaterRule(
+                                    publicName: careRuleNameController.text,
+                                    enabled: true,
+                                    cron: getCron(),
+                                    instructions:
+                                        careRuleInstructionController.text,
+                                    amount: int.parse(data!));
                                 break;
                             }
 
@@ -1020,17 +1081,19 @@ class _AddPlantState extends State<AddPlant> {
 
                             final daysCopy = Set<int>.from(selectedDays);
 
-                            careRules.add(
-                              (
-                                name: careRuleNameController.text,
-                                instruction: careRuleInstructionController.text,
-                                type: ruleTypes[selectedRuleTypeIndex!].type,
-                                ruleData: data,
-                                timestamp: DateTime.timestamp(),
-                                scheduleWeekDays: daysCopy,
-                                scheduleIntervalWeeks: weekInterval,
-                              ),
-                            );
+                            // careRules.add(
+                            //   (
+                            //     name: careRuleNameController.text,
+                            //     instruction: careRuleInstructionController.text,
+                            //     type: ruleTypes[selectedRuleTypeIndex!].type,
+                            //     ruleData: data,
+                            //     timestamp: DateTime.timestamp(),
+                            //     scheduleWeekDays: daysCopy,
+                            //     scheduleIntervalWeeks: weekInterval,
+                            //   ),
+                            // );
+
+                            careRules.add(plantCareRule);
 
                             careRuleNameController.text = '';
                             careRuleInstructionController.text = '';
@@ -1073,11 +1136,15 @@ class _AddPlantState extends State<AddPlant> {
     );
   }
 
-  int getRuleTypeIndexByType(String type) {
-    for (int i = 0; i < ruleTypes.length; i++) {
-      if (ruleTypes[i].type == type) {
-        return i;
-      }
+  int getRuleTypeIndexByType(PlantCareRule rule) {
+    if (rule is WaterRule) {
+      return ruleTypes.indexWhere((r) => r.type == 'Water');
+    } else if (rule is PruningRule) {
+      return ruleTypes.indexWhere((r) => r.type == 'Prune');
+    } else if (rule is SunlightRule) {
+      return ruleTypes.indexWhere((r) => r.type == 'Light');
+    } else if (rule is CustomRule) {
+      return ruleTypes.indexWhere((r) => r.type == 'Custom');
     }
 
     return 0;
@@ -1290,8 +1357,33 @@ class _AddPlantState extends State<AddPlant> {
   }
 
   Widget displayCareRulesOverview(final index) {
-    final indices = careRules[index].scheduleWeekDays.toList()..sort();
+    final rule = careRules[index];
+    final rrule = rule.cron.replaceFirst('RRULE:', '');
+    final List<String> parts = rrule.split(';');
+
+    final bydayPart = parts.firstWhere(
+      (p) => p.startsWith('BYDAY='),
+      orElse: () => 'BYDAY=',
+    );
+    final dayCodes =
+        bydayPart.split('=')[1].split(',').where((d) => d.isNotEmpty).toList();
+    const dayToIndex = {
+      'MO': 0,
+      'TU': 1,
+      'WE': 2,
+      'TH': 3,
+      'FR': 4,
+      'SA': 5,
+      'SU': 6,
+    };
+    final indices = dayCodes.map((code) => dayToIndex[code]!).toList()..sort();
     final scheduledDays = indices.map((d) => weekDays[d]).join(', ');
+
+    final intervalPart = parts.firstWhere(
+      (p) => p.startsWith('INTERVAL='),
+      orElse: () => 'INTERVAL=1',
+    );
+    final interval = int.parse(intervalPart.split('=')[1]);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -1315,13 +1407,12 @@ class _AddPlantState extends State<AddPlant> {
                       Row(
                         children: [
                           Icon(
-                            ruleTypes[getRuleTypeIndexByType(
-                                    careRules[index].type)]
+                            ruleTypes[getRuleTypeIndexByType(careRules[index])]
                                 .icon,
                             color: colorScheme.primary,
                           ),
                           Text(
-                            careRules[index].name,
+                            careRules[index].publicName,
                             style: TextStyle(
                               color: colorScheme.primary,
                               fontFamily: 'Manrope',
@@ -1332,7 +1423,7 @@ class _AddPlantState extends State<AddPlant> {
                       ),
                       Expanded(
                         child: Text(
-                          '$scheduledDays - every ${careRules[index].scheduleIntervalWeeks} ${careRules[index].scheduleIntervalWeeks > 1 ? '${AppLocalizations.of(context)?.add_plant_care_schedule_weeks}' : '${AppLocalizations.of(context)?.add_plant_care_schedule_week}'}',
+                          '$scheduledDays – every $interval week${interval > 1 ? 's' : ''}',
                           style: TextStyle(
                             fontFamily: 'Manrope',
                             fontSize: 14,
@@ -1421,6 +1512,34 @@ class _AddPlantState extends State<AddPlant> {
       imageUrl: imageFile?.path,
     );
 
-    await plantService.createPlant(plant!, imageFile);
+    await plantService.createPlant(plant!, imageFile).then((data) {
+      for (int i = 0; i < careRules.length; i++) {
+        plantCareRuleService.createRule(data.id!, careRules[i]);
+      }
+    });
+  }
+
+  String getCron() {
+    if (selectedDays.isEmpty) {
+      throw StateError('You must pick at least one weekday');
+    }
+
+    const day = {
+      0: 'MO',
+      1: 'TU',
+      2: 'WE',
+      3: 'TH',
+      4: 'FR',
+      5: 'SA',
+      6: 'SU',
+    };
+
+    final days = selectedDays.map((d) => day[d]!).toList()..sort();
+    final byDay = days.join(',');
+    final intervalPart = weekInterval > 1 ? ';INTERVAL=$weekInterval' : '';
+    final cron = 'RRULE:FREQ=WEEKLY$intervalPart;BYDAY=$byDay';
+    print(cron);
+
+    return cron;
   }
 }
