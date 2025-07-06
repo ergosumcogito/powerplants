@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:frontend/models/account.dart';
 import 'package:frontend/models/home.dart';
 import 'package:frontend/models/home_group.dart';
 import 'package:frontend/models/plant.dart';
@@ -12,7 +13,8 @@ import 'package:frontend/widgets/custom_scaffold_widget.dart';
 import 'package:frontend/l10n/app_localizations.dart';
 
 class HomeOverview extends StatefulWidget {
-  const HomeOverview({super.key});
+  final Account account;
+  const HomeOverview({super.key, required this.account});
 
   @override
   State<HomeOverview> createState() => _HomeOverviewState();
@@ -115,8 +117,10 @@ class _HomeOverviewState extends State<HomeOverview> {
                 for (int i = 0; i < homes.length; i++)
                   GestureDetector(
                     onTap: () {
-                      Navigator.of(context)
-                          .pushNamed('/dashboard', arguments: homes[i].id);
+                      Navigator.of(context).pushNamed('/dashboard', arguments: {
+                        'home': homes[i],
+                        'account': widget.account,
+                      });
                     },
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8.0),

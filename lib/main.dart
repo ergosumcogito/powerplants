@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/models/account.dart';
+import 'package:frontend/models/home.dart';
 import 'package:frontend/screens/add_plant.dart';
 import 'package:frontend/screens/dashboard.dart';
 import 'package:frontend/screens/group_overview.dart';
@@ -32,22 +34,40 @@ class MyApp extends StatelessWidget {
         '/start': (context) => const Start(),
         '/signin': (context) => const SignIn(),
         '/signup': (context) => const SignUp(),
-        '/homeoverview': (context) => const HomeOverview(),
+        '/homeoverview': (context) {
+          final account = ModalRoute.of(context)!.settings.arguments as Account;
+          return HomeOverview(
+            account: account,
+          );
+        },
         '/dashboard': (context) {
-          final homeId = ModalRoute.of(context)!.settings.arguments as String;
-          return Dashboard(homeId: homeId);
+          final args = ModalRoute.of(context)!.settings.arguments
+              as Map<String, dynamic>;
+          final Home home = args['home'];
+          final Account account = args['account'];
+          return Dashboard(
+            home: home,
+            account: account,
+          );
         },
         '/groupoverview': (context) {
-          final groupId = ModalRoute.of(context)!.settings.arguments as String;
-          return GroupOverview(groupId: groupId);
+          final args = ModalRoute.of(context)!.settings.arguments
+              as Map<String, dynamic>;
+          final Home home = args['home'];
+          final String groupId = args['groupId'];
+          return GroupOverview(groupId: groupId, home: home);
         },
         '/plantoverview': (context) => const PlantOverview(),
         '/taskoverview': (context) => const TaskOverview(),
         '/profile': (context) => const Profile(),
         '/homeactivityhistory': (context) => const HomeActivityHistory(),
         '/addplant': (context) {
-          final groupId = ModalRoute.of(context)!.settings.arguments as String;
-          return AddPlant(groupId: groupId);
+          final args = ModalRoute.of(context)!.settings.arguments
+              as Map<String, dynamic>;
+
+          final Home home = args['home'];
+          final String groupId = args['groupId'];
+          return AddPlant(groupId: groupId, home: home);
         },
       },
       // Dark-Variante

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/models/home.dart';
 import 'package:frontend/models/plant.dart';
 import 'package:frontend/services/api_client.dart';
 import 'package:frontend/services/plant_service.dart';
@@ -8,7 +9,8 @@ import 'package:frontend/l10n/app_localizations.dart';
 
 class GroupOverview extends StatefulWidget {
   final String groupId;
-  const GroupOverview({super.key, required this.groupId});
+  final Home home;
+  const GroupOverview({super.key, required this.groupId, required this.home});
 
   @override
   State<GroupOverview> createState() => _GroupOverviewState();
@@ -22,11 +24,7 @@ class _GroupOverviewState extends State<GroupOverview> {
   void initState() {
     super.initState();
     plantService = PlantService(ApiClient('http://10.0.2.2:8080/api'));
-    plantService.getPlantsByGroupId(widget.groupId).then((data) {
-      setState(() {
-        plants = data;
-      });
-    });
+    loadPlantData();
   }
 
   @override
@@ -49,8 +47,17 @@ class _GroupOverviewState extends State<GroupOverview> {
                         GestureDetector(
                           onTap: () => {
                             setState(() {
-                              Navigator.of(context).pushNamed('/addplant',
-                                  arguments: widget.groupId);
+                              Navigator.of(context).pushNamed(
+                                '/addplant',
+                                arguments: {
+                                  'groupId': widget.groupId,
+                                  'home': widget.home,
+                                },
+                              ).then((result) {
+                                setState(() {
+                                  loadPlantData();
+                                });
+                              });
                             }),
                           },
                           child: Container(
@@ -117,5 +124,13 @@ class _GroupOverviewState extends State<GroupOverview> {
         ),
       ],
     );
+  }
+
+  void loadPlantData() {
+    plantService.getPlantsByGroupId(widget.groupId).then((data) {
+      setState(() {
+        plants = data;
+      });
+    });
   }
 }
