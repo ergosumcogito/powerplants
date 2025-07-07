@@ -122,36 +122,69 @@ class _DashboardState extends State<Dashboard> {
                                     ),
                                   ),
                                 ),
-                          Align(
-                            alignment: Alignment.bottomCenter,
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: BackdropFilter(
-                                filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-                                child: Container(
-                                  width: columnWidth,
-                                  height: 100,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .surface
-                                      .withAlpha(
-                                        100,
-                                      ), // semi-transparent on top of the blur
-                                  padding: const EdgeInsets.all(8),
-                                  child: Text(
-                                    groups[i].publicName,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelLarge!
-                                        .copyWith(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .onSurface),
+                          (groups[i].imageId != '')
+                              ? Align(
+                                  alignment: Alignment.bottomCenter,
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: BackdropFilter(
+                                      filter: ImageFilter.blur(
+                                          sigmaX: 5, sigmaY: 5),
+                                      child: Container(
+                                        width: columnWidth,
+                                        height: 100,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .surface
+                                            .withAlpha(
+                                              100,
+                                            ), // semi-transparent on top of the blur
+                                        padding: const EdgeInsets.all(8),
+                                        child: Text(
+                                          groups[i].publicName,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelLarge!
+                                              .copyWith(
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurface,
+                                              ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : Align(
+                                  alignment: Alignment.bottomCenter,
+                                  child: Container(
+                                    width: columnWidth,
+                                    height: 100,
+                                    decoration: BoxDecoration(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .surface
+                                          .withAlpha(
+                                            200,
+                                          ),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: Text(
+                                        groups[i].publicName,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelLarge!
+                                            .copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurface,
+                                            ),
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
-                          ),
                         ],
                       ),
                     ),
