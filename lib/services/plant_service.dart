@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:frontend/services/api_client.dart';
+import 'package:frontend/services/image_service.dart';
 import 'package:http_parser/http_parser.dart';
 import '../models/plant.dart';
 
@@ -18,7 +19,12 @@ class PlantService {
       );
 
       if (response.statusCode == 200) {
-        return Plant.fromJson(response.data);
+        final plant = Plant.fromJson(response.data);
+        if (plant.imageId != null) {
+          plant.image =
+              await ImageService(_client).downloadImage(plant.imageId!);
+        }
+        return plant;
       } else {
         throw Exception(
           'Failed to load plant data, error code: ${response.statusCode}',
@@ -37,9 +43,18 @@ class PlantService {
 
       if (response.statusCode == 200) {
         final List<dynamic> plantsJson = response.data as List<dynamic>;
-        return plantsJson
+
+        final plants = plantsJson
             .map((json) => Plant.fromJson(json as Map<String, dynamic>))
             .toList();
+
+        for (int i = 0; i < plants.length; i++) {
+          if (plants[i].imageId != null) {
+            plants[i].image =
+                await ImageService(_client).downloadImage(plants[i].imageId!);
+          }
+        }
+        return plants;
       } else {
         throw Exception(
           'Failed to load plants for group $groupId, '
@@ -53,7 +68,6 @@ class PlantService {
 
   Future<Plant> createPlant(Plant plant, File? image) async {
     try {
-
       // readAsBytesSync → Uint8List
       final bytes = image != null ? await image.readAsBytes() : null;
 
@@ -63,7 +77,7 @@ class PlantService {
           contentType: MediaType('application', 'json'),
         ),
         if (bytes != null)
-        // use bytes instead of file
+          // use bytes instead of file
           'image': MultipartFile.fromBytes(
             bytes,
             filename: image!.path.split('/').last, // keep original name
@@ -80,22 +94,21 @@ class PlantService {
       if (response.statusCode == 201 || response.statusCode == 200) {
         return Plant.fromJson(response.data as Map<String, dynamic>);
       } else {
-        throw Exception('Failed to create plant, status: ${response.statusCode}');
+        throw Exception(
+            'Failed to create plant, status: ${response.statusCode}');
       }
     } catch (e) {
       throw Exception('Error creating plant: $e');
     }
   }
 
-
   Future<Plant> updatePlant(
-      String groupId,
-      String plantId,
-      Plant plant,
-      File? image,
-      ) async {
+    String groupId,
+    String plantId,
+    Plant plant,
+    File? image,
+  ) async {
     try {
-
       // Read the image into memory as bytes if it exists
       final bytes = image != null ? await image.readAsBytes() : null;
 
@@ -106,7 +119,7 @@ class PlantService {
         ),
         if (bytes != null)
           'image': MultipartFile.fromBytes(
-            bytes,                                 // raw bytes here
+            bytes, // raw bytes here
             filename: image!.path.split('/').last, // keep original file name
             contentType: MediaType('image', 'jpeg'), // or 'image/png'
           ),
@@ -129,7 +142,6 @@ class PlantService {
       throw Exception('Error updating plant: $e');
     }
   }
-
 
   Future<void> deletePlant(String groupId, String plantId) async {
     try {

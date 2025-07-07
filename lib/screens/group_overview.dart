@@ -1,7 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:frontend/models/home.dart';
 import 'package:frontend/models/plant.dart';
 import 'package:frontend/services/api_client.dart';
+import 'package:frontend/services/image_service.dart';
 import 'package:frontend/services/plant_service.dart';
 import 'package:frontend/widgets/custom_scaffold_widget.dart';
 import 'package:frontend/widgets/plant_list_widget.dart';
@@ -19,12 +22,27 @@ class GroupOverview extends StatefulWidget {
 class _GroupOverviewState extends State<GroupOverview> {
   List<Plant> plants = [];
   late final PlantService plantService;
+  late final ImageService imageService;
+  bool _loading = true;
 
   @override
   void initState() {
     super.initState();
     plantService = PlantService(ApiClient('http://10.0.2.2:8080/api'));
-    loadPlantData();
+    imageService = ImageService(ApiClient('http://10.0.2.2:8080/api'));
+    _loadPlantsAndImages();
+  }
+
+  Future<void> _loadPlantsAndImages() async {
+    try {
+      final data = await plantService.getPlantsByGroupId(widget.groupId);
+      setState(() {
+        plants = data;
+        _loading = false;
+      });
+    } catch (e) {
+      setState(() => _loading = false);
+    }
   }
 
   @override

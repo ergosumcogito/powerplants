@@ -37,7 +37,7 @@ class _PlantOverviewState extends State<PlantOverview> {
                         size: 48,
                         color: colorScheme.onSurfaceVariant,
                       )
-                    : Image.file(File(plant.imageId!), fit: BoxFit.cover),
+                    : Image.memory(plant.image!, fit: BoxFit.cover),
               ),
               Align(
                 alignment: Alignment.topCenter,

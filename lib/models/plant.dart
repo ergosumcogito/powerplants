@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:frontend/models/plant_care_rule.dart';
 
 class Plant {
@@ -8,6 +9,7 @@ class Plant {
   final String? imageId;
   final String? groupId;
   List<PlantCareRule>? plantCareRules;
+  Uint8List? image;
 
   Plant({
     this.id,
@@ -32,8 +34,8 @@ class Plant {
         'public_name': name,
         'scientific_name': scientificName,
         'description': description,
-      'image_id': null,
-      'group_id': groupId,
+        'image_id': imageId,
+        'group_id': groupId,
       };
 
   Plant copyWith({
