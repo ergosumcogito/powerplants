@@ -53,50 +53,61 @@ class PlantService {
 
   Future<Plant> createPlant(Plant plant, File? image) async {
     try {
+
+      // readAsBytesSync → Uint8List
+      final bytes = image != null ? await image.readAsBytes() : null;
+
       final formData = FormData.fromMap({
         'plant': MultipartFile.fromString(
           jsonEncode(plant.toJson()),
           contentType: MediaType('application', 'json'),
         ),
-        if (image != null)
-          'image': await MultipartFile.fromFile(
-            image.path,
-            filename: image.path.split('/').last,
-            contentType: MediaType('image', 'jpeg'), // or 'image/png'
+        if (bytes != null)
+        // use bytes instead of file
+          'image': MultipartFile.fromBytes(
+            bytes,
+            filename: image!.path.split('/').last, // keep original name
+            contentType: MediaType('image', 'jpeg'), // or png
           ),
       });
 
       final response = await _client.post(
         '/groups/${plant.groupId}/plants',
         data: formData,
-        options: Options(
-          contentType: 'multipart/form-data',
-        ),
+        options: Options(contentType: 'multipart/form-data'),
       );
 
       if (response.statusCode == 201 || response.statusCode == 200) {
         return Plant.fromJson(response.data as Map<String, dynamic>);
       } else {
-        throw Exception(
-          'Failed to create plant, status code: ${response.statusCode}',
-        );
+        throw Exception('Failed to create plant, status: ${response.statusCode}');
       }
     } catch (e) {
       throw Exception('Error creating plant: $e');
     }
   }
 
-  Future<Plant> updatePlant(String groupId, String plantId, Plant plant, File? image) async {
+
+  Future<Plant> updatePlant(
+      String groupId,
+      String plantId,
+      Plant plant,
+      File? image,
+      ) async {
     try {
+
+      // Read the image into memory as bytes if it exists
+      final bytes = image != null ? await image.readAsBytes() : null;
+
       final formData = FormData.fromMap({
         'plant': MultipartFile.fromString(
           jsonEncode(plant.toJson()),
           contentType: MediaType('application', 'json'),
         ),
-        if (image != null)
-          'image': await MultipartFile.fromFile(
-            image.path,
-            filename: image.path.split('/').last,
+        if (bytes != null)
+          'image': MultipartFile.fromBytes(
+            bytes,                                 // raw bytes here
+            filename: image!.path.split('/').last, // keep original file name
             contentType: MediaType('image', 'jpeg'), // or 'image/png'
           ),
       });
@@ -104,22 +115,21 @@ class PlantService {
       final response = await _client.put(
         '/groups/$groupId/plants/$plantId',
         data: formData,
-        options: Options(
-          contentType: 'multipart/form-data',
-        ),
+        options: Options(contentType: 'multipart/form-data'),
       );
 
       if (response.statusCode == 200) {
         return Plant.fromJson(response.data as Map<String, dynamic>);
       } else {
         throw Exception(
-          'Failed to update plant with id $plantId, status code: ${response.statusCode}',
+          'Failed to update plant with id $plantId, status: ${response.statusCode}',
         );
       }
     } catch (e) {
       throw Exception('Error updating plant: $e');
     }
   }
+
 
   Future<void> deletePlant(String groupId, String plantId) async {
     try {
