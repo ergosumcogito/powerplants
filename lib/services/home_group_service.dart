@@ -32,30 +32,35 @@ class HomeGroupService {
     }
   }
 
-  Future<HomeGroup> createGroup(String homeId, HomeGroup group, File? image) async {
+  Future<HomeGroup> createGroup(
+      String homeId,
+      HomeGroup group,
+      File? image,
+      ) async {
     try {
+      // Read file into memory (bytes) if image is provided
+      final bytes = image != null ? await image.readAsBytes() : null;
+
       final formData = FormData.fromMap({
         'group': MultipartFile.fromString(
           jsonEncode(group.toJson()),
           contentType: MediaType('application', 'json'),
         ),
-        if (image != null)
-          'image': await MultipartFile.fromFile(
-            image.path,
-            filename: image.path.split('/').last,
-            contentType: MediaType('image', 'jpeg'),
+        if (bytes != null)
+          'image': MultipartFile.fromBytes(
+            bytes,                                 // raw bytes
+            filename: image!.path.split('/').last, // preserve original name
+            contentType: MediaType('image', 'jpeg'), // or 'image/png'
           ),
       });
 
       final response = await _client.post(
         '/homes/$homeId/groups',
         data: formData,
-        options: Options(
-          contentType: 'multipart/form-data',
-        ),
+        options: Options(contentType: 'multipart/form-data'),
       );
 
-      if (response.statusCode == 201 || response.statusCode == 200) {
+      if (response.statusCode == 200 || response.statusCode == 201) {
         return HomeGroup.fromJson(response.data as Map<String, dynamic>);
       } else {
         throw Exception(
@@ -67,27 +72,33 @@ class HomeGroupService {
     }
   }
 
-  Future<HomeGroup> updateGroup(String homeId, String groupId, HomeGroup group, File? image) async {
+  Future<HomeGroup> updateGroup(
+      String homeId,
+      String groupId,
+      HomeGroup group,
+      File? image,
+      ) async {
     try {
+      // Read file into memory (bytes) if image is provided
+      final bytes = image != null ? await image.readAsBytes() : null;
+
       final formData = FormData.fromMap({
         'group': MultipartFile.fromString(
           jsonEncode(group.toJson()),
           contentType: MediaType('application', 'json'),
         ),
-        if (image != null)
-          'image': await MultipartFile.fromFile(
-            image.path,
-            filename: image.path.split('/').last,
-            contentType: MediaType('image', 'jpeg'),
+        if (bytes != null)
+          'image': MultipartFile.fromBytes(
+            bytes,                                 // raw bytes
+            filename: image!.path.split('/').last, // preserve original name
+            contentType: MediaType('image', 'jpeg'), // or 'image/png'
           ),
       });
 
       final response = await _client.put(
         '/homes/$homeId/groups/$groupId',
         data: formData,
-        options: Options(
-          contentType: 'multipart/form-data',
-        ),
+        options: Options(contentType: 'multipart/form-data'),
       );
 
       if (response.statusCode == 200) {
