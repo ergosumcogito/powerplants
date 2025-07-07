@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:frontend/services/api_client.dart';
+import 'package:frontend/services/image_service.dart';
 import 'package:http_parser/http_parser.dart';
 import '../models/home_group.dart';
 
@@ -19,9 +20,17 @@ class HomeGroupService {
 
       if (response.statusCode == 200) {
         final List<dynamic> groupsJson = response.data as List<dynamic>;
-        return groupsJson
+        final groups = groupsJson
             .map((json) => HomeGroup.fromJson(json as Map<String, dynamic>))
             .toList();
+
+        for (int i = 0; i < groups.length; i++) {
+          if (groups[i].imageId != null && groups[i].imageId != '') {
+            groups[i].image =
+                await ImageService(_client).downloadImage(groups[i].imageId!);
+          }
+        }
+        return groups;
       } else {
         throw Exception(
           'Failed to load groups for home $homeId, status code: ${response.statusCode}',
@@ -33,10 +42,10 @@ class HomeGroupService {
   }
 
   Future<HomeGroup> createGroup(
-      String homeId,
-      HomeGroup group,
-      File? image,
-      ) async {
+    String homeId,
+    HomeGroup group,
+    File? image,
+  ) async {
     try {
       // Read file into memory (bytes) if image is provided
       final bytes = image != null ? await image.readAsBytes() : null;
@@ -48,7 +57,7 @@ class HomeGroupService {
         ),
         if (bytes != null)
           'image': MultipartFile.fromBytes(
-            bytes,                                 // raw bytes
+            bytes, // raw bytes
             filename: image!.path.split('/').last, // preserve original name
             contentType: MediaType('image', 'jpeg'), // or 'image/png'
           ),
@@ -73,11 +82,11 @@ class HomeGroupService {
   }
 
   Future<HomeGroup> updateGroup(
-      String homeId,
-      String groupId,
-      HomeGroup group,
-      File? image,
-      ) async {
+    String homeId,
+    String groupId,
+    HomeGroup group,
+    File? image,
+  ) async {
     try {
       // Read file into memory (bytes) if image is provided
       final bytes = image != null ? await image.readAsBytes() : null;
@@ -89,7 +98,7 @@ class HomeGroupService {
         ),
         if (bytes != null)
           'image': MultipartFile.fromBytes(
-            bytes,                                 // raw bytes
+            bytes, // raw bytes
             filename: image!.path.split('/').last, // preserve original name
             contentType: MediaType('image', 'jpeg'), // or 'image/png'
           ),
@@ -149,6 +158,4 @@ class HomeGroupService {
   //     throw Exception('Error fetching group: $e');
   //   }
   // }
-
-
 }
