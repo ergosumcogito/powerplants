@@ -23,6 +23,7 @@ public class AccountParamConverterProvider implements ParamConverterProvider {
     @Override
     public <T> ParamConverter<T> getConverter(Class<T> rawType, Type genericType, Annotation[] annotations) {
 
-        throw new IllegalStateException("todo");
+        // todo mit @Auth
+        return null;
     }
 }
