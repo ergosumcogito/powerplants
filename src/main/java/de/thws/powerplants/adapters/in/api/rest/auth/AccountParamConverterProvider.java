@@ -15,8 +15,8 @@ import io.quarkus.security.identity.SecurityIdentity;
 @ApplicationScoped
 public class AccountParamConverterProvider implements ParamConverterProvider {
 
-    @Inject
-    private SecurityIdentity securityIdentity;
+    /*@Inject
+    private SecurityIdentity securityIdentity;*/
 
     public AccountParamConverterProvider() {}
 
