@@ -93,11 +93,10 @@ class _DashboardState extends State<Dashboard> {
                 final double tileHeight = columnWidth * factor;
 
                 final Widget tile = GestureDetector(
-                  onTap: () => Navigator.of(context).pushNamed('/groupoverview',
-                      arguments: {
-                        'groupId': groups[i].id,
-                        'home': widget.home
-                      }),
+                  onTap: () => Navigator.of(context).pushNamed(
+                    '/groupoverview',
+                    arguments: {'groupId': groups[i].id, 'home': widget.home},
+                  ),
                   child: AspectRatio(
                     aspectRatio: 1 / factor,
                     child: ClipRRect(
@@ -571,7 +570,12 @@ class _DashboardState extends State<Dashboard> {
 
   Widget buildActivityHistory() {
     return GestureDetector(
-      onTap: () {},
+      onTap: () {
+        Navigator.of(context).pushNamed(
+          '/homeactivityhistory',
+          arguments: widget.home.id,
+        );
+      },
       child: Container(
         margin: EdgeInsets.symmetric(vertical: 2),
         height: 50,

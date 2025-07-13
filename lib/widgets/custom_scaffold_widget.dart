@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 class CustomScaffoldWidget extends StatefulWidget {
   final List<Widget> children;
   final EdgeInsets padding;
+  final bool useScrolling;
 
   const CustomScaffoldWidget({
     super.key,
-    this.padding = const EdgeInsets.only(top: 64, left: 24, right: 24),
+    this.padding = const EdgeInsets.only(top: 128, left: 24, right: 24),
+    this.useScrolling = false,
     required this.children,
   });
 
@@ -25,9 +27,17 @@ class _CustomScaffoldWidgetState extends State<CustomScaffoldWidget> {
         children: [
           Padding(
             padding: widget.padding,
-            child: Column(
-              children: widget.children,
-            ),
+            child: widget.useScrolling
+                ? Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: widget.children,
+                      ),
+                    ),
+                  )
+                : Column(
+                    children: widget.children,
+                  ),
           ),
           Hero(
             tag: 'toolbar',

@@ -68,7 +68,9 @@ class MyApp extends StatelessWidget {
         '/plantoverview': (context) => const PlantOverview(),
         '/taskoverview': (context) => const TaskOverview(),
         '/profile': (context) => const Profile(),
-        '/homeactivityhistory': (context) => const HomeActivityHistory(),
+        '/homeactivityhistory': (context) => HomeActivityHistory(
+              homeId: ModalRoute.of(context)!.settings.arguments as String,
+            ),
         '/addplant': (context) {
           final args = ModalRoute.of(context)!.settings.arguments
               as Map<String, dynamic>;
