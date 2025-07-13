@@ -5,6 +5,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:frontend/models/account.dart';
 import 'package:frontend/providers/theme_provider.dart';
+import 'package:frontend/widgets/custom_activity_list_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -275,7 +276,8 @@ class _ProfileState extends State<Profile> {
                           child: Column(
                             children: List.generate(
                               lastActivities.length,
-                              (index) => buildLastActivities(index),
+                              (index) => CustomActivityListWidget(
+                                  plantName: lastActivities[index]),
                             ),
                           ),
                         ),
@@ -348,48 +350,6 @@ class _ProfileState extends State<Profile> {
             )
           ],
         ),
-      ),
-    );
-  }
-
-  Widget buildLastActivities(int index) {
-    return Container(
-      height: 75,
-      width: double.infinity,
-      child: Row(
-        children: [
-          Icon(
-            Icons.image,
-            color: colorScheme.onSurface,
-            size: 64,
-          ),
-          Container(
-            padding: EdgeInsets.only(left: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    lastActivities[index],
-                    style: TextStyle(fontSize: 16),
-                  ),
-                ),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.water_drop_outlined,
-                      color: colorScheme.secondary,
-                    ),
-                    Text(
-                      DateTime.timestamp().toString(),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          )
-        ],
       ),
     );
   }
