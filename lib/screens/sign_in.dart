@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:frontend/services/account_service.dart';
 import 'package:frontend/services/api_client.dart';
 import 'package:frontend/widgets/custom_input_widget.dart';
 import 'package:frontend/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SignIn extends StatefulWidget {
   const SignIn({Key? key}) : super(key: key);
@@ -93,6 +95,10 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
 
       isNameValid = true;
       isPasswordValid = true;
+
+      final prefs = await SharedPreferences.getInstance();
+      prefs.setString('account', jsonEncode(match.toJson()));
+
       Navigator.of(context).pushReplacementNamed(
         '/homeoverview',
         arguments: match,
@@ -161,6 +167,10 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
       );
 
       final created = await _accountService.createAccount(newAccount, null);
+
+      final prefs = await SharedPreferences.getInstance();
+      prefs.setString('account', jsonEncode(created.toJson()));
+
       Navigator.of(context).pushReplacementNamed(
         '/homeoverview',
         arguments: created,

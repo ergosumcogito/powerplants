@@ -1,6 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:frontend/models/account.dart';
+import 'package:frontend/providers/theme_provider.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class Profile extends StatefulWidget {
   const Profile({super.key});
@@ -10,13 +16,25 @@ class Profile extends StatefulWidget {
 }
 
 class _ProfileState extends State<Profile> {
-  final settings = [
+  final settings =
+      <({IconData icon, String text, void Function(BuildContext) function})>[
     (
       icon: Icons.notifications_active_rounded,
-      text: 'Configure your notification'
+      text: 'Configure your notification',
+      function: (BuildContext context) {}
     ),
-    (icon: Icons.invert_colors_on_rounded, text: 'Change your theme'),
-    (icon: Icons.language_rounded, text: 'Set your language'),
+    (
+      icon: Icons.invert_colors_on_rounded,
+      text: 'Change your theme',
+      function: (BuildContext context) {
+        context.read<ThemeProvider>().toggleTheme();
+      }
+    ),
+    (
+      icon: Icons.language_rounded,
+      text: 'Set your language',
+      function: (BuildContext context) {},
+    ),
   ];
   var colorScheme;
   final lastActivities = [
@@ -27,10 +45,26 @@ class _ProfileState extends State<Profile> {
   ];
   var theme;
 
+  Account? account;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _getAccount();
+  }
+
   @override
   Widget build(BuildContext context) {
     theme = Theme.of(context);
     colorScheme = ColorScheme.of(context);
+
+    if (account == null) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return Scaffold(
       body: Stack(
         children: [
@@ -59,17 +93,17 @@ class _ProfileState extends State<Profile> {
                 child: Column(
                   children: [
                     Text(
-                      'Michael',
+                      account!.publicName!,
                       style: TextStyle(
-                        color: colorScheme.onPrimary,
+                        color: colorScheme.onSurface,
                         fontSize: 24,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
                     Text(
-                      'michael@winsauer.de',
+                      account!.id!,
                       style: TextStyle(
-                        color: colorScheme.onPrimary,
+                        color: colorScheme.onSurface,
                         fontSize: 14,
                       ),
                     ),
@@ -277,7 +311,11 @@ class _ProfileState extends State<Profile> {
 
   Widget buildSettings(int index) {
     return GestureDetector(
-      onTap: () {},
+      onTap: () {
+        setState(() {
+          settings[index].function(context);
+        });
+      },
       child: Container(
         margin: EdgeInsets.symmetric(vertical: 2),
         height: 50,
@@ -354,5 +392,16 @@ class _ProfileState extends State<Profile> {
         ],
       ),
     );
+  }
+
+  void _getAccount() async {
+    final prefs = await SharedPreferences.getInstance();
+    final jsonString = prefs.getString('account');
+    if (jsonString == null) return;
+
+    final Map<String, dynamic> jsonMap = jsonDecode(jsonString);
+    setState(() {
+      account = Account.fromJson(jsonMap);
+    });
   }
 }

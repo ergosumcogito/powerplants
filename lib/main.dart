@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/providers/theme_provider.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:frontend/models/account.dart';
 import 'package:frontend/models/home.dart';
 import 'package:frontend/screens/add_plant.dart';
@@ -15,8 +18,16 @@ import 'package:frontend/screens/task_overview.dart';
 import 'package:frontend/l10n/app_localizations.dart';
 import 'package:frontend/util/themes.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final themeProvider = ThemeProvider();
+  await themeProvider.loadThemeMode();
+  runApp(
+    ChangeNotifierProvider.value(
+      value: themeProvider,
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -24,31 +35,28 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = context.watch<ThemeProvider>();
     return MaterialApp(
       title: 'Powerplants',
       theme: lightTheme,
       darkTheme: darkTheme,
+      themeMode: themeProvider.themeMode,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: [Locale('en'), Locale('de')],
+      supportedLocales: const [Locale('en'), Locale('de')],
       routes: {
         '/start': (context) => const Start(),
         '/signin': (context) => const SignIn(),
         '/signup': (context) => const SignUp(),
         '/homeoverview': (context) {
           final account = ModalRoute.of(context)!.settings.arguments as Account;
-          return HomeOverview(
-            account: account,
-          );
+          return HomeOverview(account: account);
         },
         '/dashboard': (context) {
           final args = ModalRoute.of(context)!.settings.arguments
               as Map<String, dynamic>;
           final Home home = args['home'];
           final Account account = args['account'];
-          return Dashboard(
-            home: home,
-            account: account,
-          );
+          return Dashboard(home: home, account: account);
         },
         '/groupoverview': (context) {
           final args = ModalRoute.of(context)!.settings.arguments
@@ -64,15 +72,12 @@ class MyApp extends StatelessWidget {
         '/addplant': (context) {
           final args = ModalRoute.of(context)!.settings.arguments
               as Map<String, dynamic>;
-
           final Home home = args['home'];
           final String groupId = args['groupId'];
           return AddPlant(groupId: groupId, home: home);
         },
       },
-      // Dark-Variante
-      themeMode: ThemeMode.system,
-      home: SignIn(),
+      home: const SignIn(),
     );
   }
 }
