@@ -87,7 +87,7 @@ class _HomeOverviewState extends State<HomeOverview> {
             GestureDetector(
               onTap: () {
                 setState(() {
-                  showAddDialog();
+                  showAddDialog(null);
                 });
               },
               child: Container(
@@ -117,10 +117,13 @@ class _HomeOverviewState extends State<HomeOverview> {
                 for (int i = 0; i < homes.length; i++)
                   GestureDetector(
                     onTap: () {
-                      Navigator.of(context).pushNamed('/dashboard', arguments: {
-                        'home': homes[i],
-                        'account': widget.account,
-                      });
+                      Navigator.of(context).pushNamed(
+                        '/dashboard',
+                        arguments: {
+                          'home': homes[i],
+                          'account': widget.account,
+                        },
+                      );
                     },
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -134,19 +137,44 @@ class _HomeOverviewState extends State<HomeOverview> {
                             children: [
                               Expanded(
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 8,
-                                    horizontal: 16,
+                                  padding: const EdgeInsets.only(
+                                    top: 8,
+                                    bottom: 8,
+                                    left: 16,
                                   ),
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        homes[i].publicName,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .headlineSmall,
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            homes[i].publicName,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .headlineSmall,
+                                          ),
+                                          GestureDetector(
+                                            onTap: () {
+                                              showAddDialog(homes[i]);
+                                            },
+                                            child: Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 8.0,
+                                              ),
+                                              child: Icon(
+                                                Icons.edit_note_rounded,
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .primary,
+                                                size: 28,
+                                              ),
+                                            ),
+                                          )
+                                        ],
                                       ),
                                       Text(
                                         homes[i].description ?? '',
@@ -223,7 +251,7 @@ class _HomeOverviewState extends State<HomeOverview> {
     );
   }
 
-  void showAddDialog() {
+  void showAddDialog(Home? home) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -236,6 +264,7 @@ class _HomeOverviewState extends State<HomeOverview> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CustomInputWidget(
+                    value: home != null ? home.publicName : '',
                     label: 'Home name',
                     hint: 'Enter home name...',
                     isRequired: true,
@@ -243,6 +272,7 @@ class _HomeOverviewState extends State<HomeOverview> {
                     controller: homeNameController,
                   ),
                   CustomInputWidget(
+                    value: home != null ? home.description! : '',
                     label: 'Home description',
                     hint: 'Enter description...',
                     isRequired: true,
@@ -256,25 +286,43 @@ class _HomeOverviewState extends State<HomeOverview> {
                         onTap: () {
                           setState(() {
                             if (validateHomeInput()) {
-                              final home = Home(
-                                publicName: homeNameController.text,
-                                description: homeDescriptionController.text,
-                              );
-                              homeService
-                                  .createHome(
-                                home,
-                              )
-                                  .then(
-                                (value) {
-                                  _refreshHomeData();
-                                  Navigator.of(context).pop();
-                                },
-                              );
+                              if (home != null) {
+                                final editHome = Home(
+                                  publicName: homeNameController.text,
+                                  description: homeDescriptionController.text,
+                                );
+                                homeService
+                                    .updateHome(
+                                  home.id!,
+                                  editHome,
+                                )
+                                    .then(
+                                  (value) {
+                                    _refreshHomeData();
+                                    Navigator.of(context).pop();
+                                  },
+                                );
+                              } else {
+                                final newHome = Home(
+                                  publicName: homeNameController.text,
+                                  description: homeDescriptionController.text,
+                                );
+                                homeService
+                                    .createHome(
+                                  newHome,
+                                )
+                                    .then(
+                                  (value) {
+                                    _refreshHomeData();
+                                    Navigator.of(context).pop();
+                                  },
+                                );
+                              }
                             }
                           });
                         },
                         child: Container(
-                          margin: EdgeInsets.only(top: 8, bottom: 36),
+                          margin: EdgeInsets.only(top: 8, bottom: 8),
                           width: 350,
                           height: 50,
                           decoration: BoxDecoration(
@@ -297,6 +345,57 @@ class _HomeOverviewState extends State<HomeOverview> {
                       ),
                     ),
                   ),
+                  home != null
+                      ? Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Center(
+                            child: GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  homeService
+                                      .deleteHome(
+                                    home.id!,
+                                  )
+                                      .then(
+                                    (value) {
+                                      _refreshHomeData();
+                                      Navigator.of(context).pop();
+                                    },
+                                  );
+                                });
+                              },
+                              child: Container(
+                                margin: EdgeInsets.only(top: 8, bottom: 36),
+                                width: 350,
+                                height: 50,
+                                decoration: BoxDecoration(
+                                    color:
+                                        Theme.of(context).colorScheme.surface,
+                                    borderRadius: BorderRadius.circular(25),
+                                    border: Border.all(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface,
+                                      width: 2,
+                                    )),
+                                child: Center(
+                                  child: Text(
+                                    'delete',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelLarge!
+                                        .copyWith(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurface,
+                                        ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
+                      : Container(),
                 ],
               ),
             );
