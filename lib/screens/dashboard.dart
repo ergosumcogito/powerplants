@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:frontend/models/account.dart';
@@ -99,56 +100,92 @@ class _DashboardState extends State<Dashboard> {
                       }),
                   child: AspectRatio(
                     aspectRatio: 1 / factor,
-                    child: Center(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Stack(
-                          children: [
-                            (groups[i].pictureUrl != '')
-                                ? Image.asset(
-                                    groups[i].pictureUrl!,
-                                    fit: BoxFit.cover,
-                                  )
-                                : Container(
-                                    color:
-                                        Theme.of(context).colorScheme.surface,
-                                    child: Center(
-                                      child: Icon(
-                                        Icons.image_not_supported_outlined,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          (groups[i].imageId != '')
+                              ? Image.memory(
+                                  groups[i].image!,
+                                  fit: BoxFit.cover,
+                                )
+                              : Container(
+                                  color: Theme.of(context).colorScheme.surface,
+                                  child: Center(
+                                    child: Icon(
+                                      Icons.image_not_supported_outlined,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
+                                      size: 48,
+                                    ),
+                                  ),
+                                ),
+                          (groups[i].imageId != '')
+                              ? Align(
+                                  alignment: Alignment.bottomCenter,
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: BackdropFilter(
+                                      filter: ImageFilter.blur(
+                                          sigmaX: 5, sigmaY: 5),
+                                      child: Container(
+                                        width: columnWidth,
+                                        height: 100,
                                         color: Theme.of(context)
                                             .colorScheme
-                                            .onSurfaceVariant,
-                                        size: 48,
+                                            .surface
+                                            .withAlpha(
+                                              100,
+                                            ), // semi-transparent on top of the blur
+                                        padding: const EdgeInsets.all(8),
+                                        child: Text(
+                                          groups[i].publicName,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelLarge!
+                                              .copyWith(
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurface,
+                                              ),
+                                        ),
                                       ),
                                     ),
                                   ),
-                            Align(
-                              alignment: Alignment.bottomCenter,
-                              child: Container(
-                                width: columnWidth,
-                                height: 100,
-                                decoration: BoxDecoration(
-                                  color: Colors.black54,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  child: Text(
-                                    groups[i].publicName,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelLarge!
-                                        .copyWith(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onPrimary,
-                                        ),
+                                )
+                              : Align(
+                                  alignment: Alignment.bottomCenter,
+                                  child: Container(
+                                    width: columnWidth,
+                                    height: 100,
+                                    decoration: BoxDecoration(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .surface
+                                          .withAlpha(
+                                            200,
+                                          ),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: Text(
+                                        groups[i].publicName,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelLarge!
+                                            .copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurface,
+                                            ),
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
-                          ],
-                        ),
+                        ],
                       ),
                     ),
                   ),

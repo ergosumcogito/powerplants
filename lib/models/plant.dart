@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:frontend/models/plant_care_rule.dart';
 
 class Plant {
@@ -5,16 +6,17 @@ class Plant {
   final String name;
   final String scientificName;
   final String? description;
-  final String? imageUrl;
+  final String? imageId;
   final String? groupId;
   List<PlantCareRule>? plantCareRules;
+  Uint8List? image;
 
   Plant({
     this.id,
     required this.name,
     required this.scientificName,
     this.description,
-    this.imageUrl,
+    this.imageId,
     required this.groupId,
   });
 
@@ -23,7 +25,7 @@ class Plant {
         name: json['public_name'] as String,
         scientificName: json['scientific_name'] as String,
         description: json['description'] as String?,
-        imageUrl: json['image_id'] as String?,
+        imageId: json['image_id'] as String?,
         groupId: json['group_id'] as String?,
       );
 
@@ -32,7 +34,7 @@ class Plant {
         'public_name': name,
         'scientific_name': scientificName,
         'description': description,
-        'image_id': imageUrl,
+        'image_id': imageId,
         'group_id': groupId,
       };
 
@@ -41,7 +43,7 @@ class Plant {
     String? name,
     String? scientificName,
     String? description,
-    String? imageUrl,
+    String? imageId,
     String? groupId,
   }) {
     return Plant(
@@ -49,7 +51,7 @@ class Plant {
       name: name ?? this.name,
       scientificName: scientificName ?? this.scientificName,
       description: description ?? this.description,
-      imageUrl: imageUrl ?? this.imageUrl,
+      imageId: imageId ?? this.imageId,
       groupId: groupId ?? this.groupId,
     );
   }
@@ -72,7 +74,7 @@ class Plant {
         'name: $name,'
         'scientificName: $scientificName,'
         'description: $description,'
-        'imageUrl: $imageUrl,'
+        'imageId: $imageId,'
         'groupId: $groupId)';
   }
 }

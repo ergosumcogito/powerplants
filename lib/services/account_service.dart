@@ -50,30 +50,34 @@ class AccountService {
     }
   }
 
-  Future<Account> createAccount(Account account, File? image) async {
+  Future<Account> createAccount(
+      Account account,
+      File? image,
+      ) async {
     try {
+      // Read file into memory as bytes if an image is provided
+      final bytes = image != null ? await image.readAsBytes() : null;
+
       final formData = FormData.fromMap({
         'account': MultipartFile.fromString(
           jsonEncode(account.toJson()),
           contentType: MediaType('application', 'json'),
         ),
-        if (image != null)
-          'image': await MultipartFile.fromFile(
-            image.path,
-            filename: image.path.split('/').last,
-            contentType: MediaType('image', 'jpeg'), // или image/png
+        if (bytes != null)
+          'image': MultipartFile.fromBytes(
+            bytes,                                 // raw bytes
+            filename: image!.path.split('/').last, // preserve original name
+            contentType: MediaType('image', 'jpeg'), // or 'image/png'
           ),
       });
 
       final response = await _client.post(
         '/accounts',
         data: formData,
-        options: Options(
-          contentType: 'multipart/form-data',
-        ),
+        options: Options(contentType: 'multipart/form-data'),
       );
 
-      if (response.statusCode == 201 || response.statusCode == 200) {
+      if (response.statusCode == 200 || response.statusCode == 201) {
         return Account.fromJson(response.data as Map<String, dynamic>);
       } else {
         throw Exception(
@@ -85,28 +89,32 @@ class AccountService {
     }
   }
 
-
-  Future<Account> updateAccount(String id, Account account, File? image) async {
+  Future<Account> updateAccount(
+      String id,
+      Account account,
+      File? image,
+      ) async {
     try {
+      // Read file into memory as bytes if an image is provided
+      final bytes = image != null ? await image.readAsBytes() : null;
+
       final formData = FormData.fromMap({
         'account': MultipartFile.fromString(
           jsonEncode(account.toJson()),
           contentType: MediaType('application', 'json'),
         ),
-        if (image != null)
-          'image': await MultipartFile.fromFile(
-            image.path,
-            filename: image.path.split('/').last,
-            contentType: MediaType('image', 'jpeg'), // или image/png
+        if (bytes != null)
+          'image': MultipartFile.fromBytes(
+            bytes,                                 // raw bytes
+            filename: image!.path.split('/').last, // preserve original name
+            contentType: MediaType('image', 'jpeg'), // or 'image/png'
           ),
       });
 
       final response = await _client.put(
         '/accounts/$id',
         data: formData,
-        options: Options(
-          contentType: 'multipart/form-data',
-        ),
+        options: Options(contentType: 'multipart/form-data'),
       );
 
       if (response.statusCode == 200) {

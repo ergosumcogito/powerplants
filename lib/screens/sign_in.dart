@@ -116,6 +116,8 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
       if (loginName.isEmpty) {
         isNameValid = false;
         return;
+      } else {
+        isNameValid = true;
       }
 
       if (password.isEmpty) {
@@ -128,14 +130,28 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
         return;
       }
 
+      if (password != repeat) {
+        isPasswordValid = false;
+        isRepeatPasswordValid = false;
+        return;
+      }
+
       if (_passwordController.text != password) {
         isPasswordValid = false;
         isRepeatPasswordValid = false;
         return;
       }
 
+      isNameValid = true;
+      isPasswordValid = true;
+      isRepeatPasswordValid = true;
+
       _isLoading = true;
     });
+
+    if (!isNameValid || !isPasswordValid || !isRepeatPasswordValid) {
+      return;
+    }
 
     try {
       final newAccount = Account(

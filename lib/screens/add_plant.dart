@@ -1509,7 +1509,6 @@ class _AddPlantState extends State<AddPlant> {
       scientificName: plantScientificNameController.text.trim(),
       groupId: groups[selectedGroupIndex!].id!,
       description: plantDescriptionController.text.trim(),
-      imageUrl: imageFile?.path,
     );
 
     await plantService.createPlant(plant!, imageFile).then((data) {

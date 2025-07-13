@@ -31,13 +31,13 @@ class _PlantOverviewState extends State<PlantOverview> {
                 width: double.infinity,
                 height: 550,
                 color: colorScheme.surfaceDim,
-                child: plant.imageUrl == null || plant.imageUrl == ''
+                child: plant.imageId == null || plant.imageId == ''
                     ? Icon(
                         Icons.image_not_supported_outlined,
                         size: 48,
                         color: colorScheme.onSurfaceVariant,
                       )
-                    : Image.file(File(plant.imageUrl!), fit: BoxFit.cover),
+                    : Image.memory(plant.image!, fit: BoxFit.cover),
               ),
               Align(
                 alignment: Alignment.topCenter,

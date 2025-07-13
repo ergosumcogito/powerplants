@@ -96,11 +96,10 @@ class _PlantListWidgetState extends State<PlantListWidget> {
                         topLeft: Radius.circular(15),
                         bottomLeft: Radius.circular(15),
                       ),
-                      child: (widget.plant.imageUrl != null &&
-                              widget.plant.imageUrl!.isNotEmpty &&
-                              File(widget.plant.imageUrl!).existsSync())
-                          ? Image.file(
-                              File(widget.plant.imageUrl!),
+                      child: (widget.plant.imageId != null &&
+                              widget.plant.imageId!.isNotEmpty)
+                          ? Image.memory(
+                              widget.plant.image!,
                               fit: BoxFit.cover,
                               width: 150,
                               height: 150,
