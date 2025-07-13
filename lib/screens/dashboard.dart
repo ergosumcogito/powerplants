@@ -17,6 +17,7 @@ import 'package:frontend/widgets/custom_label_widget.dart';
 import 'package:frontend/widgets/custom_scaffold_widget.dart';
 import 'package:frontend/l10n/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 
 class Dashboard extends StatefulWidget {
   final Home home;
@@ -97,6 +98,11 @@ class _DashboardState extends State<Dashboard> {
                     '/groupoverview',
                     arguments: {'groupId': groups[i].id, 'home': widget.home},
                   ),
+                  onLongPress: () {
+                    setState(() {
+                      showAddDialog(groups[i]);
+                    });
+                  },
                   child: AspectRatio(
                     aspectRatio: 1 / factor,
                     child: ClipRRect(
@@ -290,7 +296,7 @@ class _DashboardState extends State<Dashboard> {
                                   GestureDetector(
                                     onTap: () => {
                                       setState(() {
-                                        showAddDialog();
+                                        showAddDialog(null);
                                       }),
                                     },
                                     child: Container(
@@ -364,19 +370,20 @@ class _DashboardState extends State<Dashboard> {
     );
   }
 
-  void showAddDialog() {
+  void showAddDialog(HomeGroup? group) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Theme.of(context).colorScheme.surface,
       builder: (context) {
         return StatefulBuilder(
-          builder: (context, setState) {
+          builder: (context, sheetSetState) {
             return Padding(
               padding: const EdgeInsets.all(24.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CustomInputWidget(
+                    value: group != null ? group.publicName : '',
                     label: 'Group name',
                     hint: 'Enter group name...',
                     isRequired: true,
@@ -384,6 +391,7 @@ class _DashboardState extends State<Dashboard> {
                     controller: groupNameController,
                   ),
                   CustomInputWidget(
+                    value: group != null ? group.description! : '',
                     label: 'Group description',
                     hint: 'Enter description...',
                     isRequired: true,
@@ -396,12 +404,17 @@ class _DashboardState extends State<Dashboard> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4.0),
                     child: GestureDetector(
-                      onTap: () {
-                        setState(
-                          () {
-                            _pickImage(ImageSource.gallery);
-                          },
+                      onTap: () async {
+                        final picked = await imagePicker.pickImage(
+                          source: ImageSource.gallery,
+                          maxWidth: 800,
+                          imageQuality: 80,
                         );
+                        if (picked != null) {
+                          sheetSetState(() {
+                            imageFile = File(picked.path);
+                          });
+                        }
                       },
                       child: Container(
                         width: 64,
@@ -410,13 +423,11 @@ class _DashboardState extends State<Dashboard> {
                           borderRadius: BorderRadius.circular(12),
                           color: Theme.of(context).colorScheme.surfaceDim,
                         ),
-                        child: imageFile == null
-                            ? Icon(
-                                Icons.add_a_photo_rounded,
-                                color: Theme.of(context).colorScheme.onSurface,
-                                size: 32,
-                              )
-                            : Image.file(imageFile!, fit: BoxFit.cover),
+                        child: (imageFile != null)
+                            ? Image.file(imageFile!, fit: BoxFit.cover)
+                            : (group != null && group.image != null)
+                                ? Image.memory(group.image!, fit: BoxFit.cover)
+                                : Icon(Icons.add_a_photo_rounded, size: 32),
                       ),
                     ),
                   ),
@@ -427,10 +438,46 @@ class _DashboardState extends State<Dashboard> {
                     alignment: Alignment.bottomCenter,
                     child: Center(
                       child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            if (validateGroupInput()) {
-                              final group = HomeGroup(
+                        onTap: () async {
+                          var isValid = true;
+                          sheetSetState(() {
+                            isValid = validateGroupInput();
+                          });
+
+                          if (isValid) {
+                            if (group != null) {
+                              final newGroup = HomeGroup(
+                                homeId: widget.home.id!,
+                                publicName: groupNameController.text,
+                                description: 'Test',
+                              );
+                              if (imageFile == null && group.image != null) {
+                                final dir = await getTemporaryDirectory();
+                                final file =
+                                    File('${dir.path}/${group.imageId}');
+
+                                imageFile = await file.writeAsBytes(
+                                  group.image!,
+                                  flush: true,
+                                );
+                              }
+
+                              groupService
+                                  .updateGroup(
+                                widget.home.id!,
+                                group.id!,
+                                newGroup,
+                                imageFile,
+                              )
+                                  .then(
+                                (value) {
+                                  imageFile = null;
+                                  refreshGroupData();
+                                  Navigator.of(context).pop();
+                                },
+                              );
+                            } else {
+                              final newGroup = HomeGroup(
                                 homeId: widget.home.id!,
                                 publicName: groupNameController.text,
                                 description: 'Test',
@@ -438,7 +485,7 @@ class _DashboardState extends State<Dashboard> {
                               groupService
                                   .createGroup(
                                 widget.home.id!,
-                                group,
+                                newGroup,
                                 imageFile,
                               )
                                   .then(
@@ -449,10 +496,11 @@ class _DashboardState extends State<Dashboard> {
                                 },
                               );
                             }
-                          });
+                          }
+                          ;
                         },
                         child: Container(
-                          margin: EdgeInsets.only(top: 8, bottom: 36),
+                          margin: EdgeInsets.only(top: 8, bottom: 8),
                           width: 350,
                           height: 50,
                           decoration: BoxDecoration(
@@ -475,6 +523,58 @@ class _DashboardState extends State<Dashboard> {
                       ),
                     ),
                   ),
+                  group != null
+                      ? Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Center(
+                            child: GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  groupService
+                                      .deleteGroup(
+                                    widget.home.id!,
+                                    group.id!,
+                                  )
+                                      .then(
+                                    (value) {
+                                      refreshGroupData();
+                                      Navigator.of(context).pop();
+                                    },
+                                  );
+                                });
+                              },
+                              child: Container(
+                                margin: EdgeInsets.only(top: 8, bottom: 36),
+                                width: 350,
+                                height: 50,
+                                decoration: BoxDecoration(
+                                    color:
+                                        Theme.of(context).colorScheme.surface,
+                                    borderRadius: BorderRadius.circular(25),
+                                    border: Border.all(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface,
+                                      width: 2,
+                                    )),
+                                child: Center(
+                                  child: Text(
+                                    'delete',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelLarge!
+                                        .copyWith(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurface,
+                                        ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
+                      : Container(),
                 ],
               ),
             );
