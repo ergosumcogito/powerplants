@@ -33,7 +33,9 @@ class _CustomInputWidgetState extends State<CustomInputWidget> {
     final colorScheme = ColorScheme.of(context);
     final theme = Theme.of(context);
     final requiredIndicator = widget.isRequired ? '*' : '';
-    widget.controller.text = widget.value;
+    if (widget.value != '' && widget.value.isNotEmpty) {
+      widget.controller.text = widget.value;
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
