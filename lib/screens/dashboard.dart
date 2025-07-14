@@ -649,15 +649,18 @@ class _DashboardState extends State<Dashboard> {
             width: 16,
           ),
           for (int i = 0; i < numberTasks; i++)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                width: 100,
-                height: 100,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceDim,
+            GestureDetector(
+              onTap: () => Navigator.of(context).pushNamed('/taskoverview'),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  width: 100,
+                  height: 100,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surfaceDim,
+                  ),
+                  // child: Image.memory(plantsToday[i].imageUrl),
                 ),
-                // child: Image.memory(plantsToday[i].imageUrl),
               ),
             ),
           SizedBox(

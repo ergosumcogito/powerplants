@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:frontend/models/plant.dart';
 
 class PlantListWidget extends StatefulWidget {
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
   final Plant plant;
 
   const PlantListWidget({
     super.key,
     required this.plant,
-    required this.onDelete,
+    this.onDelete,
   });
 
   @override
@@ -38,12 +38,14 @@ class _PlantListWidgetState extends State<PlantListWidget> {
     return Padding(
       padding: EdgeInsets.only(bottom: 8),
       child: GestureDetector(
-        onHorizontalDragEnd: (details) {
-          if (details.primaryVelocity != null &&
-              details.primaryVelocity! < -500) {
-            slideLeftAndBack();
-          }
-        },
+        onHorizontalDragEnd: widget.onDelete != null
+            ? (details) {
+                if (details.primaryVelocity != null &&
+                    details.primaryVelocity! < -500) {
+                  slideLeftAndBack();
+                }
+              }
+            : null,
         child: GestureDetector(
           onTap: () {
             Navigator.of(context)
