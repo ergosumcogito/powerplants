@@ -1,5 +1,18 @@
 \documentclass[12pt]{scrartcl}
 
+\usepackage{listings}
+\lstset{
+    basicstyle=\ttfamily\small,
+    captionpos=b,
+    breaklines=true,
+    frame=single,
+    xleftmargin=0pt,
+    aboveskip=1em,
+    belowskip=1em,
+    showstringspaces=false
+}
+
+
 \usepackage[utf8]{inputenc}
 \usepackage[ngerman]{babel}
 \usepackage[T1]{fontenc}
@@ -50,6 +63,7 @@
 % ---
 
 \usepackage{tabularx}
+\usepackage{listings}
 
 % begin document
 
@@ -124,5 +138,9 @@
 \newpage
 
 \input{sections/3-analyse-der-anforderungen/3_analyse}
+
+\newpage
+
+\input{sections/4-beschreibung-der-loesung/4-loesung}
 
 \end{document}

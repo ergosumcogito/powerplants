@@ -1,0 +1,40 @@
+\subsection{Qualitätssicherung des Gesamtsystems}
+
+Zur Sicherstellung der Funktionsfähigkeit und Stabilität der entwickelten Anwendung wurden mehrere Maßnahmen zur Qualitätssicherung durchgeführt. Der Fokus lag dabei auf automatisierten Integrationstests, der Testbarkeit einzelner REST-Endpunkte sowie der Überprüfung des Gesamtsystems in einer containerisierten Umgebung.
+
+\subsubsection{Integrationstests mit PostgreSQL und REST-Assured}
+
+Für das Backend wurden Integrationstests mit \texttt{@QuarkusTest} und einer realen PostgreSQL-Datenbank implementiert. Die Tests überprüfen die vollständige Verarbeitung der HTTP-Anfragen und das Zusammenspiel mit der Persistenzschicht über JPA-Repositorys. Dabei kommen keine In-Memory-Datenbanken zum Einsatz, sondern eine isolierte PostgreSQL-Instanz, wie sie auch im späteren Betrieb verwendet wird.
+
+Ein typischer Test prüft z.B. das Erstellen eines Accounts über den REST-Endpunkt. Zusätzlich wird ein Testbild mitgesendet, um auch die Bildverarbeitung im System zu testen.
+
+\begin{lstlisting}[language=java, caption={Integrationstest für Account-Erstellung}, label={lst:createaccount}]
+@Test
+@Order(1)
+void createAccount() {
+    given()
+        .multiPart("account", createTestJsonAccount(), "application/json")
+        .multiPart("image", "fake.png", createTestImageInputStream())
+    .when()
+        .post()
+    .then()
+        .statusCode(201)
+        .body("public_name", equalTo("Test Account-2"));
+}
+\end{lstlisting}
+
+Weitere Tests überprüfen unter anderem die Aktualisierung und das Löschen eines Accounts sowie die korrekte Behandlung gelöschter Einträge. Ein vollständiger CRUD-Zyklus wird dabei realistisch durchgespielt.
+
+\subsubsection{Systemverifikation mit Docker und Entwicklungsumgebung}
+
+Neben den automatisierten Tests wurde das Gesamtsystem regelmäßig in einer realitätsnahen Umgebung gestartet, um die Konfiguration und das Zusammenspiel aller Komponenten zu überprüfen. Dazu wurden zunächst alle benötigten Infrastruktur-Services – insbesondere die PostgreSQL-Datenbank – über \texttt{docker compose} gestartet. Die eigentliche Anwendung wurde anschließend im Entwicklungsmodus über \texttt{quarkus:dev} ausgeführt.
+
+\begin{lstlisting}[language=bash, caption={Start der Infrastruktur und der Anwendung}, label={lst:startsystem}]
+#!/usr/bin/env bash
+docker compose --file "persistence/compose.yml" up
+./mvnw quarkus:dev
+\end{lstlisting}
+
+Dieses zweistufige Setup stellte sicher, dass die Anwendung korrekt mit externen Systemen verbunden werden kann und die Konfiguration der Datenquelle, Ports und Umgebungsvariablen funktionierte.
+
+Zusätzlich wurde geprüft, ob alle Endpunkte nach dem Start wie erwartet reagieren und das System auch außerhalb einer integrierten Entwicklungsumgebung stabil läuft. Diese Form der Verifikation diente als Grundlage für die interne Abnahme vor Abschluss des Projekts.
