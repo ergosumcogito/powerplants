@@ -123,6 +123,10 @@ class _HomeOverviewState extends State<HomeOverview> {
                           'home': homes[i],
                           'account': widget.account,
                         },
+                      ).then(
+                        (value) {
+                          _refreshHomeData();
+                        },
                       );
                     },
                     child: Padding(
