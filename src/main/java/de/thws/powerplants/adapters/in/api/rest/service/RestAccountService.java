@@ -85,6 +85,9 @@ public class RestAccountService {
 
     public String login(String name, String password) {
 
+        // TODO normalerweise ist das hash based, oder via external auth provider, hier aus simplicity gruenden einfach
+        // so
+
         Supplier<NotAuthorizedException> sup = () -> new NotAuthorizedException("invalid username or password");
 
         Account account = accountServicePortIn.getAccountByLoginName(name).orElseThrow(sup);
