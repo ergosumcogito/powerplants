@@ -14,4 +14,8 @@ public class JpaAccountRepository implements PanacheRepositoryBase<JpaAccount, U
     public Optional<JpaAccount> findByPublicName(String publicName) {
         return find("publicName", publicName).firstResultOptional();
     }
+
+    public Optional<JpaAccount> findByLoginName(String loginName) {
+        return find("loginName", loginName).firstResultOptional();
+    }
 }

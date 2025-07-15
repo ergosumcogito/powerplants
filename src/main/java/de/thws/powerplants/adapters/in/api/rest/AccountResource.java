@@ -11,6 +11,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import de.thws.powerplants.adapters.in.api.rest.json.JsonAccount;
+import de.thws.powerplants.adapters.in.api.rest.json.JsonLoginRequest;
 import de.thws.powerplants.adapters.in.api.rest.service.RestAccountService;
 import org.jboss.resteasy.reactive.PartType;
 import org.jboss.resteasy.reactive.RestForm;
@@ -42,6 +43,15 @@ public class AccountResource {
         List<JsonAccount> jsonAccounts = accountService.getAccounts();
 
         return Response.ok(jsonAccounts).build();
+    }
+
+    @POST
+    @Path("/login")
+    public Response login(JsonLoginRequest loginRequest) {
+
+        String token = accountService.login(loginRequest.getLoginName(), loginRequest.getLoginPassword());
+
+        return Response.ok(token).build();
     }
 
     @GET

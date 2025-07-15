@@ -35,6 +35,11 @@ public class DefaultAccountService implements AccountServicePortIn {
     }
 
     @Override
+    public Optional<Account> getAccountByLoginName(String loginName) {
+        return accountServicePortOut.getAccountByLoginName(loginName);
+    }
+
+    @Override
     public Account updateAccountById(UUID accountId, Account account) {
         return accountServicePortOut.updateAccountById(accountId, account);
     }

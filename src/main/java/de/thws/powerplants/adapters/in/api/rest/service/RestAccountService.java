@@ -4,9 +4,11 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.NotAuthorizedException;
 
 import de.thws.powerplants.adapters.in.api.rest.json.JsonAccount;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonMapper;
@@ -79,5 +81,17 @@ public class RestAccountService {
 
     public void addHomeToAccount(UUID accountId, UUID homeId) {
         accountServicePortIn.addHomeToAccount(accountId, homeId);
+    }
+
+    public String login(String name, String password) {
+
+        Supplier<NotAuthorizedException> sup = () -> new NotAuthorizedException("invalid username or password");
+
+        Account account = accountServicePortIn.getAccountByLoginName(name).orElseThrow(sup);
+        if (!password.equals(account.getLoginPassword())) {
+            throw sup.get();
+        }
+
+        return "todo token";
     }
 }

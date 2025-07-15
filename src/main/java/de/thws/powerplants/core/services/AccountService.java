@@ -14,6 +14,8 @@ public interface AccountService {
 
     Optional<Account> getAccountById(UUID accountId);
 
+    Optional<Account> getAccountByLoginName(String loginName);
+
     Account updateAccountById(UUID accountId, Account account);
 
     void deleteAccountById(UUID accountId);
