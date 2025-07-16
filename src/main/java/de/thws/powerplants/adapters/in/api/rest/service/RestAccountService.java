@@ -6,11 +6,11 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.NotAuthorizedException;
 
+import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonAccount;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonMapper;
 import de.thws.powerplants.core.domain.Account;
@@ -94,5 +94,4 @@ public class RestAccountService {
 
         return JwtUtils.generateToken(account.getId());
     }
-
 }

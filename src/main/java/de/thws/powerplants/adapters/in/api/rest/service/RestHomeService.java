@@ -4,13 +4,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import de.thws.powerplants.core.ports.in.AccountServicePortIn;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
 import de.thws.powerplants.adapters.in.api.rest.json.JsonHome;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonMapper;
 import de.thws.powerplants.core.domain.Home;
+import de.thws.powerplants.core.ports.in.AccountServicePortIn;
 import de.thws.powerplants.core.ports.in.HomeServicePortIn;
 
 @ApplicationScoped
@@ -21,9 +21,9 @@ public class RestHomeService {
 
     @Inject
     private JsonMapper jsonMapper;
+
     @Inject
     private AccountServicePortIn accountServicePortIn;
-
 
     public RestHomeService() {}
 
@@ -38,7 +38,6 @@ public class RestHomeService {
         return result;
     }
 
-
     public List<JsonHome> getHomes() {
 
         List<Home> homes = homeServicePortIn.getHomes();
@@ -48,13 +47,13 @@ public class RestHomeService {
                 .peek(JsonHome::addLinks)
                 .toList();
     }
+
     public List<JsonHome> getHomesForAccount(UUID accountId) {
         return homeServicePortIn.getHomesForAccount(accountId).stream()
                 .map(jsonMapper::toJsonHome)
                 .peek(JsonHome::addLinks)
                 .toList();
     }
-
 
     public Optional<JsonHome> getHomeById(UUID homeId) {
 

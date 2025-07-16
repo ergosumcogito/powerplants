@@ -60,13 +60,10 @@ public class JpaHomeService implements HomeServicePortOut {
 
     @Override
     public List<Home> getHomesForAccount(UUID accountId) {
-        return jpaHomeRepository
-                .find("SELECT h FROM JpaHome h JOIN h.accounts a WHERE a.id = ?1", accountId)
-                .stream()
+        return jpaHomeRepository.find("SELECT h FROM JpaHome h JOIN h.accounts a WHERE a.id = ?1", accountId).stream()
                 .map(jpaMapper::toHome)
                 .toList();
     }
-
 
     @Override
     @Transactional
