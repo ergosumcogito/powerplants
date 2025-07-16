@@ -24,12 +24,11 @@ public class HomeResource {
     public HomeResource() {}
 
     @POST
-    public Response createHome(JsonHome jsonHome) {
-
-        JsonHome result = homeService.createHome(jsonHome);
-
+    public Response createHome(@Auth UUID accountId, JsonHome jsonHome) {
+        JsonHome result = homeService.createHome(accountId, jsonHome);
         return Response.status(Response.Status.CREATED).entity(result).build();
     }
+
 
     @GET
     public Response getHomes(@Auth UUID accountId) {
