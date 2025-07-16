@@ -68,6 +68,12 @@ public class JpaAccountService implements AccountServicePortOut {
     }
 
     @Override
+    public Optional<Account> getAccountByLoginName(String loginName) {
+
+        return jpaAccountRepository.findByLoginName(loginName).map(jpaMapper::toAccount);
+    }
+
+    @Override
     @Transactional
     public Account updateAccountById(UUID accountId, Account account) {
 

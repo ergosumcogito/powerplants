@@ -1,5 +1,18 @@
 \documentclass[12pt]{scrartcl}
 
+\usepackage{listings}
+\lstset{
+    basicstyle=\ttfamily\small,
+    captionpos=b,
+    breaklines=true,
+    frame=single,
+    xleftmargin=0pt,
+    aboveskip=1em,
+    belowskip=1em,
+    showstringspaces=false
+}
+
+
 \usepackage[utf8]{inputenc}
 \usepackage[ngerman]{babel}
 \usepackage[T1]{fontenc}
@@ -50,6 +63,12 @@
 % ---
 
 \usepackage{tabularx}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{enumitem}
+\setlist[itemize]{left=1.5em}
+
+
 
 % begin document
 
@@ -115,16 +134,23 @@
 
 \newpage
 
-\section{Einleitung}
-
-Dies ist unsere wunderschöne Einleitung zu \enquote{powerplants}.
+\input{sections/1-einleitung/1-einleitung}
 
 \newpage
 
-\section{Technische Grundlagen}
+\input{sections/2-technische-grundlagen/2-technische-grundlagen}
 
 \newpage
 
 \input{sections/3-analyse-der-anforderungen/3_analyse}
+
+\newpage
+
+\input{sections/4-beschreibung-der-loesung/4-loesung}
+
+\newpage
+
+\input{sections/6-retrospektive/6-retrospektive}
+
 
 \end{document}

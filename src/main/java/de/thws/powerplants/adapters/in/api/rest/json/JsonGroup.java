@@ -4,9 +4,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
 public class JsonGroup {
 
@@ -68,7 +70,6 @@ public class JsonGroup {
         this._links = _links;
     }
 
-
     public void addLinks(UUID homeId) {
         if (id == null || homeId == null) return;
 
@@ -87,5 +88,4 @@ public class JsonGroup {
 
         this._links = links;
     }
-
 }
