@@ -43,6 +43,13 @@ public class RestHomeService {
                 .peek(JsonHome::addLinks)
                 .toList();
     }
+    public List<JsonHome> getHomesForAccount(UUID accountId) {
+        return homeServicePortIn.getHomesForAccount(accountId).stream()
+                .map(jsonMapper::toJsonHome)
+                .peek(JsonHome::addLinks)
+                .toList();
+    }
+
 
     public Optional<JsonHome> getHomeById(UUID homeId) {
 

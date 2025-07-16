@@ -17,4 +17,6 @@ public interface HomeService {
     Home updateHomeById(UUID homeId, Home home);
 
     void deleteHomeById(UUID homeId);
+    List<Home> getHomesForAccount(UUID accountId);
+
 }

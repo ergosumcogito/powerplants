@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import de.thws.powerplants.adapters.in.api.rest.auth.Auth;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -31,10 +32,8 @@ public class HomeResource {
     }
 
     @GET
-    public Response getHomes() {
-
-        List<JsonHome> jsonHomes = homeService.getHomes();
-
+    public Response getHomes(@Auth UUID accountId) {
+        List<JsonHome> jsonHomes = homeService.getHomesForAccount(accountId);
         return Response.ok(jsonHomes).build();
     }
 
