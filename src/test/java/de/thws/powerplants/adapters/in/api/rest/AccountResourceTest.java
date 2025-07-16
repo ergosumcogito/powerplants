@@ -8,11 +8,11 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.UUID;
 
-import de.thws.powerplants.adapters.in.api.rest.json.JsonLoginRequest;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 import de.thws.powerplants.adapters.in.api.rest.json.JsonAccount;
+import de.thws.powerplants.adapters.in.api.rest.json.JsonLoginRequest;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaAccount;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaHome;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaAccountRepository;
@@ -134,8 +134,7 @@ public class AccountResourceTest {
         loginRequest.setLoginName("updated-login");
         loginRequest.setLoginPassword("updated-password");
 
-        given()
-                .contentType("application/json")
+        given().contentType("application/json")
                 .body(loginRequest)
                 .when()
                 .post("/login")
@@ -143,6 +142,7 @@ public class AccountResourceTest {
                 .statusCode(200)
                 .body(not(emptyString()));
     }
+
     @Test
     @Order(7)
     void loginWithInvalidCredentials() {
@@ -150,8 +150,7 @@ public class AccountResourceTest {
         loginRequest.setLoginName("updated-login");
         loginRequest.setLoginPassword("wrong-password");
 
-        given()
-                .contentType("application/json")
+        given().contentType("application/json")
                 .body(loginRequest)
                 .when()
                 .post("/login")
@@ -170,5 +169,4 @@ public class AccountResourceTest {
     void getDeletedAccountById() {
         given().pathParam("id", existingAccountId).when().get("/{id}").then().statusCode(404);
     }
-
 }
