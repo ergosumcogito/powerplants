@@ -13,9 +13,7 @@ class AccountService {
 
   Future<List<Account>> getAllAccounts() async {
     try {
-      final response = await _client.get(
-          '/accounts'
-      );
+      final response = await _client.get('/accounts');
 
       if (response.statusCode == 200) {
         final List<dynamic> accountsJson = response.data as List<dynamic>;
@@ -34,9 +32,7 @@ class AccountService {
 
   Future<Account> getAccountById(String id) async {
     try {
-      final response = await _client.get(
-          '/accounts/$id'
-      );
+      final response = await _client.get('/accounts/$id');
 
       if (response.statusCode == 200) {
         return Account.fromJson(response.data as Map<String, dynamic>);
@@ -51,9 +47,9 @@ class AccountService {
   }
 
   Future<Account> createAccount(
-      Account account,
-      File? image,
-      ) async {
+    Account account,
+    File? image,
+  ) async {
     try {
       // Read file into memory as bytes if an image is provided
       final bytes = image != null ? await image.readAsBytes() : null;
@@ -65,7 +61,7 @@ class AccountService {
         ),
         if (bytes != null)
           'image': MultipartFile.fromBytes(
-            bytes,                                 // raw bytes
+            bytes, // raw bytes
             filename: image!.path.split('/').last, // preserve original name
             contentType: MediaType('image', 'jpeg'), // or 'image/png'
           ),
@@ -90,10 +86,10 @@ class AccountService {
   }
 
   Future<Account> updateAccount(
-      String id,
-      Account account,
-      File? image,
-      ) async {
+    String id,
+    Account account,
+    File? image,
+  ) async {
     try {
       // Read file into memory as bytes if an image is provided
       final bytes = image != null ? await image.readAsBytes() : null;
@@ -105,7 +101,7 @@ class AccountService {
         ),
         if (bytes != null)
           'image': MultipartFile.fromBytes(
-            bytes,                                 // raw bytes
+            bytes, // raw bytes
             filename: image!.path.split('/').last, // preserve original name
             contentType: MediaType('image', 'jpeg'), // or 'image/png'
           ),
@@ -128,7 +124,6 @@ class AccountService {
       throw Exception('Error updating account: $e');
     }
   }
-
 
   Future<void> deleteAccount(String id) async {
     try {
@@ -166,6 +161,33 @@ class AccountService {
     }
   }
 
+  Future<dynamic> login(String loginName, String loginPassword) async {
+    try {
+      final payload = {
+        'login_name': loginName,
+        'login_password': loginPassword,
+      };
+
+      final response = await _client.post(
+        '/accounts/login',
+        data: jsonEncode(payload),
+        options: Options(
+          contentType: 'application/json',
+          responseType: ResponseType.plain,
+        ),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return response.data.toString();
+      } else {
+        throw Exception(
+          'Failed to log in: ${response.statusCode}',
+        );
+      }
+    } catch (e) {
+      throw Exception('Error adding home to account: $e');
+    }
+  }
 
   //
   //  Not implemented on backend
