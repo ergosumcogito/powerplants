@@ -93,11 +93,14 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
         (a) => a.loginName == loginName && a.loginPassword == password,
       );
 
+      final token = await _accountService.login(loginName, password);
+
       isNameValid = true;
       isPasswordValid = true;
 
       final prefs = await SharedPreferences.getInstance();
       prefs.setString('account', jsonEncode(match.toJson()));
+      prefs.setString('jwt_token', token);
 
       Navigator.of(context).pushReplacementNamed(
         '/homeoverview',
