@@ -8,6 +8,7 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.UUID;
 
+import de.thws.powerplants.adapters.in.api.rest.json.JsonLoginRequest;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
@@ -128,13 +129,46 @@ public class AccountResourceTest {
 
     @Test
     @Order(6)
+    void loginWithValidCredentials() {
+        JsonLoginRequest loginRequest = new JsonLoginRequest();
+        loginRequest.setLoginName("updated-login"); // ← после update
+        loginRequest.setLoginPassword("updated-password");
+
+        given()
+                .contentType("application/json")
+                .body(loginRequest)
+                .when()
+                .post("/login")
+                .then()
+                .statusCode(200)
+                .body(not(emptyString()));
+    }
+    @Test
+    @Order(7)
+    void loginWithInvalidCredentials() {
+        JsonLoginRequest loginRequest = new JsonLoginRequest();
+        loginRequest.setLoginName("updated-login");
+        loginRequest.setLoginPassword("wrong-password");
+
+        given()
+                .contentType("application/json")
+                .body(loginRequest)
+                .when()
+                .post("/login")
+                .then()
+                .statusCode(401);
+    }
+
+    @Test
+    @Order(8)
     void deleteAccount() {
         given().pathParam("id", existingAccountId).when().delete("/{id}").then().statusCode(204);
     }
 
     @Test
-    @Order(7)
+    @Order(9)
     void getDeletedAccountById() {
         given().pathParam("id", existingAccountId).when().get("/{id}").then().statusCode(404);
     }
+
 }
