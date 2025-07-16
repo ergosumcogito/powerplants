@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import de.thws.powerplants.adapters.in.api.rest.auth.Auth;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -12,6 +11,7 @@ import jakarta.ws.rs.core.Response;
 
 import de.thws.powerplants.adapters.in.api.rest.json.JsonHome;
 import de.thws.powerplants.adapters.in.api.rest.service.RestHomeService;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 
 @Path("/homes")
 @Produces(MediaType.APPLICATION_JSON)
@@ -21,17 +21,25 @@ public class HomeResource {
     @Inject
     private RestHomeService homeService;
 
+    @Inject
+    private JsonWebToken jwt;
+
     public HomeResource() {}
 
     @POST
-    public Response createHome(@Auth UUID accountId, JsonHome jsonHome) {
+    public Response createHome(JsonHome jsonHome) {
+
+        UUID accountId = jwt.getClaim("accountId");
+
         JsonHome result = homeService.createHome(accountId, jsonHome);
         return Response.status(Response.Status.CREATED).entity(result).build();
     }
 
-
     @GET
-    public Response getHomes(@Auth UUID accountId) {
+    public Response getHomes() {
+
+        UUID accountId = jwt.getClaim("accountId");
+
         List<JsonHome> jsonHomes = homeService.getHomesForAccount(accountId);
         return Response.ok(jsonHomes).build();
     }
