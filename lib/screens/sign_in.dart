@@ -273,7 +273,9 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
                 ),
                 child: Center(
                   child: _isLoading
-                      ? const CircularProgressIndicator()
+                      ? CircularProgressIndicator(
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        )
                       : Text(
                           AppLocalizations.of(context)!.add_plant_confirm,
                           style: TextStyle(
@@ -383,7 +385,9 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
                 ),
                 child: Center(
                   child: _isLoading
-                      ? const CircularProgressIndicator()
+                      ? CircularProgressIndicator(
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        )
                       : Text(
                           AppLocalizations.of(context)!.add_plant_confirm,
                           style: TextStyle(
