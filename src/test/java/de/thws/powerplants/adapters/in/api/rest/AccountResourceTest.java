@@ -131,7 +131,7 @@ public class AccountResourceTest {
     @Order(6)
     void loginWithValidCredentials() {
         JsonLoginRequest loginRequest = new JsonLoginRequest();
-        loginRequest.setLoginName("updated-login"); // ← после update
+        loginRequest.setLoginName("updated-login");
         loginRequest.setLoginPassword("updated-password");
 
         given()
