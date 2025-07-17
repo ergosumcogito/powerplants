@@ -11,6 +11,7 @@ import java.util.UUID;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonAccount;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonLoginRequest;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaAccount;
@@ -35,6 +36,8 @@ public class AccountResourceTest {
 
     @Inject
     JpaHomeRepository homeRepository;
+
+    private String jwtToken;
 
     private UUID existingAccountId;
     private UUID homeId;
@@ -65,6 +68,8 @@ public class AccountResourceTest {
         home.setPublicName("Test Home");
         homeRepository.persist(home);
         homeId = home.getId();
+
+        jwtToken = JwtUtils.generateToken(existingAccountId);
     }
 
     @Test

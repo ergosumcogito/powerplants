@@ -9,6 +9,7 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonHome;
 import de.thws.powerplants.adapters.in.api.rest.service.RestHomeService;
 import org.eclipse.microprofile.jwt.JsonWebToken;
@@ -29,7 +30,7 @@ public class HomeResource {
     @POST
     public Response createHome(JsonHome jsonHome) {
 
-        UUID accountId = jwt.getClaim("accountId");
+        UUID accountId = jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM);
 
         JsonHome result = homeService.createHome(accountId, jsonHome);
         return Response.status(Response.Status.CREATED).entity(result).build();
@@ -38,7 +39,7 @@ public class HomeResource {
     @GET
     public Response getHomes() {
 
-        UUID accountId = jwt.getClaim("accountId");
+        UUID accountId = jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM);
 
         List<JsonHome> jsonHomes = homeService.getHomesForAccount(accountId);
         return Response.ok(jsonHomes).build();
