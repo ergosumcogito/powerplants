@@ -13,6 +13,7 @@ import jakarta.ws.rs.core.Response;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonAccount;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonLoginRequest;
 import de.thws.powerplants.adapters.in.api.rest.service.RestAccountService;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.jboss.resteasy.reactive.PartType;
 import org.jboss.resteasy.reactive.RestForm;
 
@@ -23,6 +24,9 @@ public class AccountResource {
 
     @Inject
     private RestAccountService accountService;
+
+    @Inject
+    private JsonWebToken jwt;
 
     public AccountResource() {}
 
