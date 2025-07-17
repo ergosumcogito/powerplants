@@ -32,10 +32,10 @@ import org.junit.jupiter.api.*;
 public class AccountResourceTest {
 
     @Inject
-    JpaAccountRepository accountRepository;
+    private JpaAccountRepository accountRepository;
 
     @Inject
-    JpaHomeRepository homeRepository;
+    private JpaHomeRepository homeRepository;
 
     private String jwtToken;
 
@@ -87,13 +87,15 @@ public class AccountResourceTest {
     @Test
     @Order(2)
     void getAccounts() {
-        given().when().get().then().statusCode(200).body("$", not(empty()));
+        given().auth().oauth2(jwtToken).when().get().then().statusCode(200).body("$", not(empty()));
     }
 
     @Test
     @Order(3)
     void getAccountById() {
-        given().pathParam("id", existingAccountId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("id", existingAccountId)
                 .when()
                 .get("/{id}")
                 .then()
@@ -110,7 +112,9 @@ public class AccountResourceTest {
         updated.setLoginPassword("updated-password");
         updated.setPublicName("Updated Account");
 
-        given().multiPart("account", updated, "application/json")
+        given().auth()
+                .oauth2(jwtToken)
+                .multiPart("account", updated, "application/json")
                 .multiPart("image", "update.jpg", createTestImageInputStream())
                 .pathParam("id", existingAccountId)
                 .when()
@@ -123,7 +127,9 @@ public class AccountResourceTest {
     @Test
     @Order(5)
     void addHomeToAccount() {
-        given().contentType("application/json")
+        given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .pathParam("accountId", existingAccountId)
                 .pathParam("homeId", homeId)
                 .when()
@@ -166,12 +172,24 @@ public class AccountResourceTest {
     @Test
     @Order(8)
     void deleteAccount() {
-        given().pathParam("id", existingAccountId).when().delete("/{id}").then().statusCode(204);
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("id", existingAccountId)
+                .when()
+                .delete("/{id}")
+                .then()
+                .statusCode(204);
     }
 
     @Test
     @Order(9)
     void getDeletedAccountById() {
-        given().pathParam("id", existingAccountId).when().get("/{id}").then().statusCode(404);
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("id", existingAccountId)
+                .when()
+                .get("/{id}")
+                .then()
+                .statusCode(404);
     }
 }
