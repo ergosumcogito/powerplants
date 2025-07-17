@@ -54,6 +54,16 @@ Z.B. wird NICHT "publicName" geschrieben sondern "public_name".
 
 ## Richtlinien
 
+### Auth
+
+Bitte erst RSA Keys generieren.
+
+Das Backend braucht diese um seine JWTs zu signieren und zu überprüfen.
+
+Dazu das Script "generate_rsa_keys.sh" im Ordner "keys" verwenden.
+
+Dafür muss Bash und openssl installiert sein.
+
 ### Resourcen (API Endpoints)
 
 In Resourcen werden NUR JsonModels empfangen und zurückgegeben.
