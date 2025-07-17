@@ -38,7 +38,7 @@ public class RestHomeService {
         return result;
     }
 
-    public List<JsonHome> getHomes() {
+    public List<JsonHome> getHomes(UUID accountId) {
 
         List<Home> homes = homeServicePortIn.getHomes();
 
@@ -55,7 +55,7 @@ public class RestHomeService {
                 .toList();
     }
 
-    public Optional<JsonHome> getHomeById(UUID homeId) {
+    public Optional<JsonHome> getHomeById(UUID accountId, UUID homeId) {
 
         return homeServicePortIn.getHomeById(homeId).map(jsonMapper::toJsonHome).map(home -> {
             home.addLinks();

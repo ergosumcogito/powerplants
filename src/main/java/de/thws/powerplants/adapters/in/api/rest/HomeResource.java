@@ -49,7 +49,9 @@ public class HomeResource {
     @Path("/{id}")
     public Response getHomeById(@PathParam("id") UUID id) {
 
-        Optional<JsonHome> jsonHome = homeService.getHomeById(id);
+        UUID accountId = jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM);
+
+        Optional<JsonHome> jsonHome = homeService.getHomeById(accountId, id);
         if (jsonHome.isEmpty()) {
             throw new NotFoundException();
         }
