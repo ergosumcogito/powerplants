@@ -1,6 +1,8 @@
 package de.thws.powerplants.adapters.in.api.rest.auth;
 
 import java.time.Duration;
+import java.util.Arrays;
+import java.util.Base64;
 import java.util.Set;
 import java.util.UUID;
 
@@ -13,6 +15,7 @@ public class JwtUtils {
                 .claim("accountId", accountId.toString())
                 .groups(Set.of("user"))
                 .expiresIn(Duration.ofHours(3))
-                .sign();
+                .signWithSecret("super-super-super-secure-secret-key-32!");
+
     }
 }
