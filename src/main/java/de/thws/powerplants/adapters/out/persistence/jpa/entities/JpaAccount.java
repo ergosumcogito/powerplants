@@ -27,7 +27,7 @@ public class JpaAccount {
     @Column(name = "image_id")
     private String imageId;
 
-    @ManyToMany
+    @ManyToMany(cascade = CascadeType.ALL)
     @JoinTable(
             name = "account_home",
             joinColumns = @JoinColumn(name = "home_id"),
