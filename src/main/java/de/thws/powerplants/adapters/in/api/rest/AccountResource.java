@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import jakarta.annotation.security.PermitAll;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -18,6 +20,7 @@ import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.jboss.resteasy.reactive.PartType;
 import org.jboss.resteasy.reactive.RestForm;
 
+@RolesAllowed(JwtUtils.USER_ROLE)
 @Path("/accounts")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
@@ -31,6 +34,7 @@ public class AccountResource {
 
     public AccountResource() {}
 
+    @PermitAll
     @POST
     @Path("/login")
     public Response login(JsonLoginRequest loginRequest) {
@@ -40,6 +44,7 @@ public class AccountResource {
         return Response.ok(token).build();
     }
 
+    @PermitAll
     @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     public Response createAccount(
@@ -56,7 +61,7 @@ public class AccountResource {
 
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
-        List<JsonAccount> jsonAccounts = accountService.getAccounts();
+        List<JsonAccount> jsonAccounts = accountService.getAccounts(jwtAccountId);
 
         return Response.ok(jsonAccounts).build();
     }
@@ -67,7 +72,7 @@ public class AccountResource {
 
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
-        Optional<JsonAccount> jsonAccount = accountService.getAccountById(id);
+        Optional<JsonAccount> jsonAccount = accountService.getAccountById(jwtAccountId, id);
         if (jsonAccount.isEmpty()) {
             throw new NotFoundException();
         }
@@ -85,7 +90,7 @@ public class AccountResource {
 
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
-        JsonAccount result = accountService.updateAccountById(id, jsonAccount, image);
+        JsonAccount result = accountService.updateAccountById(jwtAccountId, id, jsonAccount, image);
 
         return Response.ok(result).build();
     }
@@ -96,7 +101,7 @@ public class AccountResource {
 
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
-        accountService.deleteAccountById(id);
+        accountService.deleteAccountById(jwtAccountId, id);
         return Response.noContent().build();
     }
 
@@ -106,7 +111,7 @@ public class AccountResource {
 
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
-        accountService.addHomeToAccount(accountId, homeId);
+        accountService.addHomeToAccount(jwtAccountId, accountId, homeId);
         return Response.ok().build();
     }
 }

@@ -3,6 +3,7 @@ package de.thws.powerplants.adapters.in.api.rest;
 import java.io.InputStream;
 import java.util.UUID;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -12,6 +13,7 @@ import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.service.RestImageService;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 
+@RolesAllowed(JwtUtils.USER_ROLE)
 @Path("/images/{imageId}")
 @Produces(MediaType.APPLICATION_OCTET_STREAM)
 @Consumes(MediaType.APPLICATION_OCTET_STREAM)
@@ -30,7 +32,7 @@ public class ImageResource {
 
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
-        imageService.createImage(imageId, inputStream);
+        imageService.createImage(jwtAccountId, imageId, inputStream);
 
         return Response.ok().build();
     }
@@ -40,7 +42,7 @@ public class ImageResource {
 
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
-        InputStream inputStream = imageService.getImageById(imageId);
+        InputStream inputStream = imageService.getImageById(jwtAccountId, imageId);
 
         return Response.ok(inputStream).build();
     }

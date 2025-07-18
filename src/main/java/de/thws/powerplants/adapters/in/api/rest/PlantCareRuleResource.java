@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -14,6 +15,7 @@ import de.thws.powerplants.adapters.in.api.rest.json.JsonPlantCareRule;
 import de.thws.powerplants.adapters.in.api.rest.service.RestPlantCareRuleService;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 
+@RolesAllowed(JwtUtils.USER_ROLE)
 @Path("/plants/{plantId}/rules")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
@@ -32,7 +34,7 @@ public class PlantCareRuleResource {
 
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
-        JsonPlantCareRule created = restPlantCareRuleService.createRule(plantId, jsonPlantCareRule);
+        JsonPlantCareRule created = restPlantCareRuleService.createRule(jwtAccountId, plantId, jsonPlantCareRule);
 
         return Response.status(Response.Status.CREATED).entity(created).build();
     }
@@ -42,7 +44,7 @@ public class PlantCareRuleResource {
 
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
-        List<JsonPlantCareRule> rules = restPlantCareRuleService.getRules(plantId);
+        List<JsonPlantCareRule> rules = restPlantCareRuleService.getRules(jwtAccountId, plantId);
 
         return Response.ok(rules).build();
     }
@@ -53,7 +55,8 @@ public class PlantCareRuleResource {
 
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
-        Optional<JsonPlantCareRule> jsonPlantCareRule = restPlantCareRuleService.getRuleById(plantId, ruleId);
+        Optional<JsonPlantCareRule> jsonPlantCareRule =
+                restPlantCareRuleService.getRuleById(jwtAccountId, plantId, ruleId);
         if (jsonPlantCareRule.isEmpty()) {
             throw new NotFoundException();
         }
@@ -68,7 +71,8 @@ public class PlantCareRuleResource {
 
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
-        JsonPlantCareRule result = restPlantCareRuleService.updateRuleById(plantId, ruleId, jsonPlantCareRule);
+        JsonPlantCareRule result =
+                restPlantCareRuleService.updateRuleById(jwtAccountId, plantId, ruleId, jsonPlantCareRule);
 
         return Response.ok(result).build();
     }
@@ -79,7 +83,7 @@ public class PlantCareRuleResource {
 
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
-        restPlantCareRuleService.deleteRuleById(plantId, ruleId);
+        restPlantCareRuleService.deleteRuleById(jwtAccountId, plantId, ruleId);
 
         return Response.noContent().build();
     }
@@ -93,7 +97,7 @@ public class PlantCareRuleResource {
 
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
-        restPlantCareRuleService.disableRuleForAccount(plantId, ruleId, accountId);
+        restPlantCareRuleService.disableRuleForAccount(jwtAccountId, plantId, ruleId, accountId);
 
         return Response.ok().build();
     }

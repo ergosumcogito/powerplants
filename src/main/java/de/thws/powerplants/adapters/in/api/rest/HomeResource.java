@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -14,6 +15,7 @@ import de.thws.powerplants.adapters.in.api.rest.json.JsonHome;
 import de.thws.powerplants.adapters.in.api.rest.service.RestHomeService;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 
+@RolesAllowed(JwtUtils.USER_ROLE)
 @Path("/homes")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
@@ -33,6 +35,7 @@ public class HomeResource {
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
         JsonHome result = homeService.createHome(jwtAccountId, jsonHome);
+
         return Response.status(Response.Status.CREATED).entity(result).build();
     }
 
@@ -42,6 +45,7 @@ public class HomeResource {
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
         List<JsonHome> jsonHomes = homeService.getHomesForAccount(jwtAccountId);
+
         return Response.ok(jsonHomes).build();
     }
 
@@ -65,7 +69,7 @@ public class HomeResource {
 
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
-        JsonHome result = homeService.updateHomeById(id, jsonHome);
+        JsonHome result = homeService.updateHomeById(jwtAccountId, id, jsonHome);
         return Response.ok(result).build();
     }
 
@@ -75,7 +79,8 @@ public class HomeResource {
 
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
-        homeService.deleteHomeById(id);
+        homeService.deleteHomeById(jwtAccountId, id);
+
         return Response.noContent().build();
     }
 }

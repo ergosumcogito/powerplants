@@ -27,10 +27,10 @@ public class RestHomeService {
 
     public RestHomeService() {}
 
-    public JsonHome createHome(UUID accountId, JsonHome jsonHome) {
+    public JsonHome createHome(UUID jwtAccountId, JsonHome jsonHome) {
         Home home = jsonMapper.toHome(jsonHome);
         Home createdHome = homeServicePortIn.createHome(home);
-        accountServicePortIn.addHomeToAccount(accountId, createdHome.getId());
+        accountServicePortIn.addHomeToAccount(jwtAccountId, createdHome.getId());
 
         JsonHome result = jsonMapper.toJsonHome(createdHome);
         result.addLinks();
@@ -38,24 +38,24 @@ public class RestHomeService {
         return result;
     }
 
-    public List<JsonHome> getHomes(UUID accountId) {
+    public List<JsonHome> getHomes(UUID jwtAccountId) {
 
         List<Home> homes = homeServicePortIn.getHomes();
 
-        return homeServicePortIn.getHomes().stream()
+        return homes.stream()
                 .map(jsonMapper::toJsonHome)
                 .peek(JsonHome::addLinks)
                 .toList();
     }
 
-    public List<JsonHome> getHomesForAccount(UUID accountId) {
-        return homeServicePortIn.getHomesForAccount(accountId).stream()
+    public List<JsonHome> getHomesForAccount(UUID jwtAccountId) {
+        return homeServicePortIn.getHomesForAccount(jwtAccountId).stream()
                 .map(jsonMapper::toJsonHome)
                 .peek(JsonHome::addLinks)
                 .toList();
     }
 
-    public Optional<JsonHome> getHomeById(UUID accountId, UUID homeId) {
+    public Optional<JsonHome> getHomeById(UUID jwtAccountId, UUID homeId) {
 
         return homeServicePortIn.getHomeById(homeId).map(jsonMapper::toJsonHome).map(home -> {
             home.addLinks();
@@ -63,7 +63,7 @@ public class RestHomeService {
         });
     }
 
-    public JsonHome updateHomeById(UUID homeId, JsonHome jsonHome) {
+    public JsonHome updateHomeById(UUID jwtAccountId, UUID homeId, JsonHome jsonHome) {
         Home home = jsonMapper.toHome(jsonHome);
 
         Home updatedHome = homeServicePortIn.updateHomeById(homeId, home);
@@ -73,7 +73,7 @@ public class RestHomeService {
         return result;
     }
 
-    public void deleteHomeById(UUID homeId) {
+    public void deleteHomeById(UUID jwtAccountId, UUID homeId) {
         homeServicePortIn.deleteHomeById(homeId);
     }
 }
