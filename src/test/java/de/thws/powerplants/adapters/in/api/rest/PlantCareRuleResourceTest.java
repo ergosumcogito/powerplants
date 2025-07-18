@@ -51,9 +51,23 @@ public class PlantCareRuleResourceTest {
 
     @BeforeAll
     @Transactional
-    void setup() {
+    void createAccountAndJwt() {
 
-        jwtToken = JwtUtils.generateToken(UUID.randomUUID());
+        UUID tempId = UUID.randomUUID();
+
+        JpaAccount jpaAccount = new JpaAccount();
+        jpaAccount.setLoginName("test-login-name " + tempId);
+        jpaAccount.setLoginPassword("test-login-password " + tempId);
+        jpaAccount.setPublicName("test-public-name " + tempId);
+
+        accountRepository.persist(jpaAccount);
+
+        jwtToken = JwtUtils.generateToken(jpaAccount.getId());
+    }
+
+    @BeforeAll
+    @Transactional
+    void setup() {
 
         JpaHome home = new JpaHome();
         home.setPublicName("Test Home");

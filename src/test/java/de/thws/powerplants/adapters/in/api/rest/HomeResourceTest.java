@@ -6,8 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.UUID;
 
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+
 import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonHome;
+import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaAccount;
+import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaAccountRepository;
 import de.thws.powerplants.test.S3MockTestResource;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
@@ -21,6 +26,9 @@ import org.junit.jupiter.api.*;
 @TestHTTPEndpoint(HomeResource.class)
 public class HomeResourceTest {
 
+    @Inject
+    private JpaAccountRepository accountRepository;
+
     JsonHome createTestJsonHome() {
         JsonHome home = new JsonHome();
         home.setPublicName("Test Home");
@@ -33,8 +41,19 @@ public class HomeResourceTest {
     private String jwtToken;
 
     @BeforeAll
-    void beforeAll() {
-        jwtToken = JwtUtils.generateToken(UUID.randomUUID());
+    @Transactional
+    void createAccountAndJwt() {
+
+        UUID tempId = UUID.randomUUID();
+
+        JpaAccount jpaAccount = new JpaAccount();
+        jpaAccount.setLoginName("test-login-name " + tempId);
+        jpaAccount.setLoginPassword("test-login-password " + tempId);
+        jpaAccount.setPublicName("test-public-name " + tempId);
+
+        accountRepository.persist(jpaAccount);
+
+        jwtToken = JwtUtils.generateToken(jpaAccount.getId());
     }
 
     @Test

@@ -12,8 +12,10 @@ import jakarta.transaction.Transactional;
 
 import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonPlant;
+import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaAccount;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaGroup;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaHome;
+import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaAccountRepository;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaGroupRepository;
 import de.thws.powerplants.core.ports.in.ImageServicePortIn;
 import de.thws.powerplants.test.S3MockTestResource;
@@ -30,6 +32,9 @@ import org.junit.jupiter.api.*;
 public class PlantResourceTest {
 
     @Inject
+    private JpaAccountRepository accountRepository;
+
+    @Inject
     private JpaGroupRepository jpaGroupRepository;
 
     @Inject
@@ -42,9 +47,23 @@ public class PlantResourceTest {
 
     @BeforeAll
     @Transactional
-    void setupGroup() {
+    void createAccountAndJwt() {
 
-        jwtToken = JwtUtils.generateToken(UUID.randomUUID());
+        UUID tempId = UUID.randomUUID();
+
+        JpaAccount jpaAccount = new JpaAccount();
+        jpaAccount.setLoginName("test-login-name " + tempId);
+        jpaAccount.setLoginPassword("test-login-password " + tempId);
+        jpaAccount.setPublicName("test-public-name " + tempId);
+
+        accountRepository.persist(jpaAccount);
+
+        jwtToken = JwtUtils.generateToken(jpaAccount.getId());
+    }
+
+    @BeforeAll
+    @Transactional
+    void setupGroup() {
 
         JpaHome home = new JpaHome();
         home.setPublicName("Test Home");

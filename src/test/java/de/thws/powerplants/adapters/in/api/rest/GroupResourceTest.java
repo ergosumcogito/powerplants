@@ -12,7 +12,9 @@ import jakarta.transaction.Transactional;
 
 import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonGroup;
+import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaAccount;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaHome;
+import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaAccountRepository;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaHomeRepository;
 import de.thws.powerplants.core.ports.in.ImageServicePortIn;
 import de.thws.powerplants.test.S3MockTestResource;
@@ -29,6 +31,9 @@ import org.junit.jupiter.api.*;
 public class GroupResourceTest {
 
     @Inject
+    private JpaAccountRepository accountRepository;
+
+    @Inject
     private JpaHomeRepository jpaHomeRepository;
 
     @Inject
@@ -41,13 +46,27 @@ public class GroupResourceTest {
 
     @BeforeAll
     @Transactional
+    void createAccountAndJwt() {
+
+        UUID tempId = UUID.randomUUID();
+
+        JpaAccount jpaAccount = new JpaAccount();
+        jpaAccount.setLoginName("test-login-name " + tempId);
+        jpaAccount.setLoginPassword("test-login-password " + tempId);
+        jpaAccount.setPublicName("test-public-name " + tempId);
+
+        accountRepository.persist(jpaAccount);
+
+        jwtToken = JwtUtils.generateToken(jpaAccount.getId());
+    }
+
+    @BeforeAll
+    @Transactional
     void setupHome() {
         JpaHome home = new JpaHome();
         home.setPublicName("Test Home");
         jpaHomeRepository.persist(home);
         homeId = home.getId();
-
-        jwtToken = JwtUtils.generateToken(UUID.randomUUID());
     }
 
     JsonGroup createTestJsonGroup() {
