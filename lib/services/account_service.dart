@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:frontend/services/api_client.dart';
 import 'package:http_parser/http_parser.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/account.dart';
 
 class AccountService {
@@ -174,18 +175,19 @@ class AccountService {
         options: Options(
           contentType: 'application/json',
           responseType: ResponseType.plain,
+          validateStatus: (status) => status! < 500,
         ),
       );
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
+      if (response.statusCode == 200) {
         return response.data.toString();
       } else {
         throw Exception(
-          'Failed to log in: ${response.statusCode}',
+          'Login failed [${response.statusCode}]: ${response.data}',
         );
       }
     } catch (e) {
-      throw Exception('Error adding home to account: $e');
+      throw Exception('Error logging in: $e');
     }
   }
 

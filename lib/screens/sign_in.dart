@@ -88,19 +88,19 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
       _isLoading = true;
     });
     try {
-      final accounts = await _accountService.getAllAccounts();
-      final match = accounts.firstWhere(
-        (a) => a.loginName == loginName && a.loginPassword == password,
-      );
-
       final token = await _accountService.login(loginName, password);
 
       isNameValid = true;
       isPasswordValid = true;
 
       final prefs = await SharedPreferences.getInstance();
-      prefs.setString('account', jsonEncode(match.toJson()));
-      prefs.setString('jwt_token', token);
+      await prefs.setString('jwt_token', token);
+
+      final accounts = await _accountService.getAllAccounts();
+      final match = accounts.firstWhere(
+        (a) => a.loginName == loginName && a.loginPassword == password,
+      );
+      await prefs.setString('account', jsonEncode(match.toJson()));
 
       Navigator.of(context).pushReplacementNamed(
         '/homeoverview',
