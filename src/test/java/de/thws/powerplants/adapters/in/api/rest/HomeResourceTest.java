@@ -6,7 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.UUID;
 
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+
+import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonHome;
+import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaAccount;
+import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaAccountRepository;
 import de.thws.powerplants.test.S3MockTestResource;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
@@ -18,7 +24,10 @@ import org.junit.jupiter.api.*;
 @QuarkusTest
 @QuarkusTestResource(S3MockTestResource.class)
 @TestHTTPEndpoint(HomeResource.class)
-class HomeResourceTest {
+public class HomeResourceTest {
+
+    @Inject
+    private JpaAccountRepository accountRepository;
 
     JsonHome createTestJsonHome() {
         JsonHome home = new JsonHome();
@@ -29,10 +38,30 @@ class HomeResourceTest {
 
     private static UUID createdHomeId;
 
+    private String jwtToken;
+
+    @BeforeAll
+    @Transactional
+    void createAccountAndJwt() {
+
+        UUID tempId = UUID.randomUUID();
+
+        JpaAccount jpaAccount = new JpaAccount();
+        jpaAccount.setLoginName("test-login-name " + tempId);
+        jpaAccount.setLoginPassword("test-login-password " + tempId);
+        jpaAccount.setPublicName("test-public-name " + tempId);
+
+        accountRepository.persist(jpaAccount);
+
+        jwtToken = JwtUtils.generateToken(jpaAccount.getId());
+    }
+
     @Test
     @Order(1)
     void createHome() {
-        createdHomeId = given().contentType("application/json")
+        createdHomeId = given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .body(createTestJsonHome())
                 .when()
                 .post()
@@ -50,13 +79,15 @@ class HomeResourceTest {
     @Test
     @Order(2)
     void getHomes() {
-        given().when().get().then().statusCode(200).body("$", not(empty()));
+        given().auth().oauth2(jwtToken).when().get().then().statusCode(200).body("$", not(empty()));
     }
 
     @Test
     @Order(3)
     void getHomeById() {
-        given().pathParam("id", createdHomeId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("id", createdHomeId)
                 .when()
                 .get("/{id}")
                 .then()
@@ -72,7 +103,9 @@ class HomeResourceTest {
         updatedHome.setPublicName("Updated Home");
         updatedHome.setDescription("Updated description");
 
-        given().contentType("application/json")
+        given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .pathParam("id", createdHomeId)
                 .body(updatedHome)
                 .when()
@@ -86,12 +119,24 @@ class HomeResourceTest {
     @Test
     @Order(5)
     void deleteHome() {
-        given().pathParam("id", createdHomeId).when().delete("/{id}").then().statusCode(204);
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("id", createdHomeId)
+                .when()
+                .delete("/{id}")
+                .then()
+                .statusCode(204);
     }
 
     @Test
     @Order(6)
     void getHomeByIdAfterDelete() {
-        given().pathParam("id", createdHomeId).when().get("/{id}").then().statusCode(404);
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("id", createdHomeId)
+                .when()
+                .get("/{id}")
+                .then()
+                .statusCode(404);
     }
 }

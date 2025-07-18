@@ -10,9 +10,12 @@ import java.util.UUID;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonPlant;
+import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaAccount;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaGroup;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaHome;
+import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaAccountRepository;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaGroupRepository;
 import de.thws.powerplants.core.ports.in.ImageServicePortIn;
 import de.thws.powerplants.test.S3MockTestResource;
@@ -26,7 +29,10 @@ import org.junit.jupiter.api.*;
 @QuarkusTest
 @QuarkusTestResource(S3MockTestResource.class)
 @TestHTTPEndpoint(PlantResource.class)
-class PlantResourceTest {
+public class PlantResourceTest {
+
+    @Inject
+    private JpaAccountRepository accountRepository;
 
     @Inject
     private JpaGroupRepository jpaGroupRepository;
@@ -34,8 +40,26 @@ class PlantResourceTest {
     @Inject
     private ImageServicePortIn imageServicePortIn;
 
+    private String jwtToken;
+
     private UUID groupId;
     private static UUID createdPlantId;
+
+    @BeforeAll
+    @Transactional
+    void createAccountAndJwt() {
+
+        UUID tempId = UUID.randomUUID();
+
+        JpaAccount jpaAccount = new JpaAccount();
+        jpaAccount.setLoginName("test-login-name " + tempId);
+        jpaAccount.setLoginPassword("test-login-password " + tempId);
+        jpaAccount.setPublicName("test-public-name " + tempId);
+
+        accountRepository.persist(jpaAccount);
+
+        jwtToken = JwtUtils.generateToken(jpaAccount.getId());
+    }
 
     @BeforeAll
     @Transactional
@@ -65,7 +89,9 @@ class PlantResourceTest {
 
         InputStream testImage = new FileInputStream("src/test/resources/profile.png");
 
-        JsonPlant jsonPlant = given().multiPart("plant", createTestJsonPlant(), "application/json")
+        JsonPlant jsonPlant = given().auth()
+                .oauth2(jwtToken)
+                .multiPart("plant", createTestJsonPlant(), "application/json")
                 .multiPart("image", "", testImage)
                 .pathParam("group_id", groupId)
                 .when()
@@ -91,7 +117,9 @@ class PlantResourceTest {
     @Test
     @Order(2)
     void getAllPlants() {
-        given().pathParam("group_id", groupId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("group_id", groupId)
                 .when()
                 .get()
                 .then()
@@ -102,7 +130,9 @@ class PlantResourceTest {
     @Test
     @Order(3)
     void getPlantById() {
-        given().pathParam("group_id", groupId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("group_id", groupId)
                 .pathParam("plantId", createdPlantId)
                 .when()
                 .get("/{plantId}")
@@ -122,7 +152,9 @@ class PlantResourceTest {
 
         InputStream dummyImage = new ByteArrayInputStream("updated-image".getBytes());
 
-        given().multiPart("plant", updatedPlant, "application/json")
+        given().auth()
+                .oauth2(jwtToken)
+                .multiPart("plant", updatedPlant, "application/json")
                 .multiPart("image", "updated.jpg", dummyImage)
                 .pathParam("group_id", groupId)
                 .pathParam("plantId", createdPlantId)
@@ -137,7 +169,9 @@ class PlantResourceTest {
     @Test
     @Order(5)
     void deletePlant() {
-        given().pathParam("group_id", groupId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("group_id", groupId)
                 .pathParam("plantId", createdPlantId)
                 .when()
                 .delete("/{plantId}")
@@ -148,7 +182,9 @@ class PlantResourceTest {
     @Test
     @Order(6)
     void getPlantByIdAfterDelete() {
-        given().pathParam("group_id", groupId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("group_id", groupId)
                 .pathParam("plantId", createdPlantId)
                 .when()
                 .get("/{plantId}")

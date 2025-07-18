@@ -8,11 +8,12 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.UUID;
 
-import de.thws.powerplants.adapters.in.api.rest.json.JsonLoginRequest;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonAccount;
+import de.thws.powerplants.adapters.in.api.rest.json.JsonLoginRequest;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaAccount;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaHome;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaAccountRepository;
@@ -31,10 +32,12 @@ import org.junit.jupiter.api.*;
 public class AccountResourceTest {
 
     @Inject
-    JpaAccountRepository accountRepository;
+    private JpaAccountRepository accountRepository;
 
     @Inject
-    JpaHomeRepository homeRepository;
+    private JpaHomeRepository homeRepository;
+
+    private String jwtToken;
 
     private UUID existingAccountId;
     private UUID homeId;
@@ -65,6 +68,8 @@ public class AccountResourceTest {
         home.setPublicName("Test Home");
         homeRepository.persist(home);
         homeId = home.getId();
+
+        jwtToken = JwtUtils.generateToken(existingAccountId);
     }
 
     @Test
@@ -82,13 +87,15 @@ public class AccountResourceTest {
     @Test
     @Order(2)
     void getAccounts() {
-        given().when().get().then().statusCode(200).body("$", not(empty()));
+        given().auth().oauth2(jwtToken).when().get().then().statusCode(200).body("$", not(empty()));
     }
 
     @Test
     @Order(3)
     void getAccountById() {
-        given().pathParam("id", existingAccountId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("id", existingAccountId)
                 .when()
                 .get("/{id}")
                 .then()
@@ -105,7 +112,9 @@ public class AccountResourceTest {
         updated.setLoginPassword("updated-password");
         updated.setPublicName("Updated Account");
 
-        given().multiPart("account", updated, "application/json")
+        given().auth()
+                .oauth2(jwtToken)
+                .multiPart("account", updated, "application/json")
                 .multiPart("image", "update.jpg", createTestImageInputStream())
                 .pathParam("id", existingAccountId)
                 .when()
@@ -118,7 +127,9 @@ public class AccountResourceTest {
     @Test
     @Order(5)
     void addHomeToAccount() {
-        given().contentType("application/json")
+        given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .pathParam("accountId", existingAccountId)
                 .pathParam("homeId", homeId)
                 .when()
@@ -134,8 +145,7 @@ public class AccountResourceTest {
         loginRequest.setLoginName("updated-login");
         loginRequest.setLoginPassword("updated-password");
 
-        given()
-                .contentType("application/json")
+        given().contentType("application/json")
                 .body(loginRequest)
                 .when()
                 .post("/login")
@@ -143,6 +153,7 @@ public class AccountResourceTest {
                 .statusCode(200)
                 .body(not(emptyString()));
     }
+
     @Test
     @Order(7)
     void loginWithInvalidCredentials() {
@@ -150,8 +161,7 @@ public class AccountResourceTest {
         loginRequest.setLoginName("updated-login");
         loginRequest.setLoginPassword("wrong-password");
 
-        given()
-                .contentType("application/json")
+        given().contentType("application/json")
                 .body(loginRequest)
                 .when()
                 .post("/login")
@@ -162,13 +172,24 @@ public class AccountResourceTest {
     @Test
     @Order(8)
     void deleteAccount() {
-        given().pathParam("id", existingAccountId).when().delete("/{id}").then().statusCode(204);
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("id", existingAccountId)
+                .when()
+                .delete("/{id}")
+                .then()
+                .statusCode(204);
     }
 
     @Test
     @Order(9)
     void getDeletedAccountById() {
-        given().pathParam("id", existingAccountId).when().get("/{id}").then().statusCode(404);
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("id", existingAccountId)
+                .when()
+                .get("/{id}")
+                .then()
+                .statusCode(404);
     }
-
 }

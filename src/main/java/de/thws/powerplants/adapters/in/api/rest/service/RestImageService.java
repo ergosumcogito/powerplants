@@ -16,11 +16,11 @@ public class RestImageService {
 
     public RestImageService() {}
 
-    public void createImage(UUID imageId, InputStream inputStream) {
+    public void createImage(UUID jwtAccountId, UUID imageId, InputStream inputStream) {
         imageServicePortIn.createImage(imageId, inputStream);
     }
 
-    public InputStream getImageById(UUID imageId) {
+    public InputStream getImageById(UUID jwtAccountId, UUID imageId) {
         return imageServicePortIn.getImageById(imageId);
     }
 }

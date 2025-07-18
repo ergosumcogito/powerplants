@@ -1,3 +1,19 @@
 \subsection{Backend Server}
 
-a4paper
+Der Backend Server ist in Java implementiert und basiert auf dem Quarkus-Framework.
+Quarkus wurde gewählt, da es auf
+modernen Java-Standards basiert und mit schnellen Startzeiten wirbt.
+Außerdem bietet Quarkus ein umfangreiches Ökosystem an
+Erweiterungen, von denen mehrere eingesetzt werden.
+Zum Einsatz kommen unter anderem folgende Erweiterungen:
+
+\begin{itemize}
+\item Jakarta RESTful Web Services (JAX-RS) für die Implementierung der REST-API
+\item Jakarta Persistence API (JPA) für die Anbindung der relationalen Datenbank
+\item AWS SDK (S3) für die Anbindung von S3-kompatiblem Objektspeicher
+\item JUnit 5 und Rest-Assured für automatisierte Tests
+\end{itemize}
+
+Der Server stellt eine REST-API bereit, über die das Frontend mit dem System interagieren kann.
+Zum Speichern strukturierter Daten wird eine PostgreSQL-Datenbank eingesetzt.
+Unstrukturierte Daten, wie beispielsweise Bilder oder Binärdateien, werden über eine S3-kompatible Schnittstelle in MinIO gespeichert.

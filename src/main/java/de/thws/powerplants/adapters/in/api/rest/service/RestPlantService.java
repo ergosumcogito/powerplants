@@ -28,7 +28,7 @@ public class RestPlantService {
 
     public RestPlantService() {}
 
-    public JsonPlant createPlant(UUID groupId, JsonPlant jsonPlant, InputStream image) {
+    public JsonPlant createPlant(UUID jwtAccountId, UUID groupId, JsonPlant jsonPlant, InputStream image) {
         Plant plant = jsonMapper.toPlant(jsonPlant);
         imageServicePortIn.updateImageInHolder(plant, image);
         Plant result = plantServicePortIn.createPlant(groupId, plant);
@@ -38,7 +38,7 @@ public class RestPlantService {
         return jsonResult;
     }
 
-    public List<JsonPlant> getPlants(UUID groupId) {
+    public List<JsonPlant> getPlants(UUID jwtAccountId, UUID groupId) {
         List<Plant> plants = plantServicePortIn.getPlants(groupId);
         return plants.stream()
                 .map(jsonMapper::toJsonPlant)
@@ -46,7 +46,7 @@ public class RestPlantService {
                 .toList();
     }
 
-    public Optional<JsonPlant> getPlantById(UUID groupId, UUID plantId) {
+    public Optional<JsonPlant> getPlantById(UUID jwtAccountId, UUID groupId, UUID plantId) {
         return plantServicePortIn
                 .getPlantById(groupId, plantId)
                 .map(jsonMapper::toJsonPlant)
@@ -56,7 +56,8 @@ public class RestPlantService {
                 });
     }
 
-    public JsonPlant updatePlantById(UUID groupId, UUID plantId, JsonPlant jsonPlant, InputStream image) {
+    public JsonPlant updatePlantById(
+            UUID jwtAccountId, UUID groupId, UUID plantId, JsonPlant jsonPlant, InputStream image) {
         Plant plant = jsonMapper.toPlant(jsonPlant);
         imageServicePortIn.updateImageInHolder(plant, image);
         Plant result = plantServicePortIn.updatePlantById(groupId, plantId, plant);
@@ -66,7 +67,7 @@ public class RestPlantService {
         return jsonResult;
     }
 
-    public void deletePlantById(UUID groupId, UUID plantId) {
+    public void deletePlantById(UUID jwtAccountId, UUID groupId, UUID plantId) {
         plantServicePortIn.deletePlantById(groupId, plantId);
     }
 }
