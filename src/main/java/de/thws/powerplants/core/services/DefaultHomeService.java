@@ -43,4 +43,9 @@ public class DefaultHomeService implements HomeServicePortIn {
     public void deleteHomeById(UUID homeId) {
         homeServicePortOut.deleteHomeById(homeId);
     }
+
+    @Override
+    public List<Home> getHomesForAccount(UUID accountId) {
+        return homeServicePortOut.getHomesForAccount(accountId);
+    }
 }

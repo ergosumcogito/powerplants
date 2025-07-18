@@ -10,6 +10,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.NotAuthorizedException;
 
+import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonAccount;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonMapper;
 import de.thws.powerplants.core.domain.Account;
@@ -30,6 +31,17 @@ public class RestAccountService {
 
     public RestAccountService() {}
 
+    public String login(String name, String password) {
+        Supplier<NotAuthorizedException> sup = () -> new NotAuthorizedException("invalid username or password");
+
+        Account account = accountServicePortIn.getAccountByLoginName(name).orElseThrow(sup);
+        if (!password.equals(account.getLoginPassword())) {
+            throw sup.get();
+        }
+
+        return JwtUtils.generateToken(account.getId());
+    }
+
     public JsonAccount createAccount(JsonAccount jsonAccount, InputStream image) {
 
         Account account = jsonMapper.toAccount(jsonAccount);
@@ -43,7 +55,7 @@ public class RestAccountService {
         return jsonResult;
     }
 
-    public List<JsonAccount> getAccounts() {
+    public List<JsonAccount> getAccounts(UUID jwtAccountId) {
 
         List<Account> accounts = accountServicePortIn.getAccounts();
 
@@ -53,7 +65,7 @@ public class RestAccountService {
                 .toList();
     }
 
-    public Optional<JsonAccount> getAccountById(UUID id) {
+    public Optional<JsonAccount> getAccountById(UUID jwtAccountId, UUID id) {
         Optional<Account> account = accountServicePortIn.getAccountById(id);
         return account.map(jsonMapper::toJsonAccount).map(json -> {
             json.addLinks();
@@ -61,7 +73,7 @@ public class RestAccountService {
         });
     }
 
-    public JsonAccount updateAccountById(UUID id, JsonAccount jsonAccount, InputStream image) {
+    public JsonAccount updateAccountById(UUID jwtAccountId, UUID id, JsonAccount jsonAccount, InputStream image) {
 
         Account account = jsonMapper.toAccount(jsonAccount);
 
@@ -74,27 +86,12 @@ public class RestAccountService {
         return jsonResult;
     }
 
-    public void deleteAccountById(UUID id) {
+    public void deleteAccountById(UUID jwtAccountId, UUID id) {
 
         accountServicePortIn.deleteAccountById(id);
     }
 
-    public void addHomeToAccount(UUID accountId, UUID homeId) {
+    public void addHomeToAccount(UUID jwtAccountId, UUID accountId, UUID homeId) {
         accountServicePortIn.addHomeToAccount(accountId, homeId);
-    }
-
-    public String login(String name, String password) {
-
-        // TODO normalerweise ist das hash based, oder via external auth provider, hier aus simplicity gruenden einfach
-        // so
-
-        Supplier<NotAuthorizedException> sup = () -> new NotAuthorizedException("invalid username or password");
-
-        Account account = accountServicePortIn.getAccountByLoginName(name).orElseThrow(sup);
-        if (!password.equals(account.getLoginPassword())) {
-            throw sup.get();
-        }
-
-        return "todo token";
     }
 }

@@ -10,6 +10,7 @@ import java.util.UUID;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonPlantCareDone;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.*;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.*;
@@ -24,22 +25,24 @@ import org.junit.jupiter.api.*;
 @QuarkusTest
 @QuarkusTestResource(S3MockTestResource.class)
 @TestHTTPEndpoint(PlantCareDoneResource.class)
-class PlantCareDoneResourceTest {
+public class PlantCareDoneResourceTest {
 
     @Inject
-    JpaAccountRepository accountRepository;
+    private JpaAccountRepository accountRepository;
 
     @Inject
-    JpaHomeRepository homeRepository;
+    private JpaHomeRepository homeRepository;
 
     @Inject
-    JpaGroupRepository groupRepository;
+    private JpaGroupRepository groupRepository;
 
     @Inject
-    JpaPlantRepository plantRepository;
+    private JpaPlantRepository plantRepository;
 
     @Inject
-    JpaPlantCareRuleRepository ruleRepository;
+    private JpaPlantCareRuleRepository ruleRepository;
+
+    private String jwtToken;
 
     private UUID accountId;
     private UUID ruleId;
@@ -48,7 +51,24 @@ class PlantCareDoneResourceTest {
 
     @BeforeAll
     @Transactional
+    void createAccountAndJwt() {
+
+        UUID tempId = UUID.randomUUID();
+
+        JpaAccount jpaAccount = new JpaAccount();
+        jpaAccount.setLoginName("test-login-name " + tempId);
+        jpaAccount.setLoginPassword("test-login-password " + tempId);
+        jpaAccount.setPublicName("test-public-name " + tempId);
+
+        accountRepository.persist(jpaAccount);
+
+        jwtToken = JwtUtils.generateToken(jpaAccount.getId());
+    }
+
+    @BeforeAll
+    @Transactional
     void setup() {
+
         JpaHome home = new JpaHome();
         home.setPublicName("Done Home");
         homeRepository.persist(home);
@@ -90,7 +110,9 @@ class PlantCareDoneResourceTest {
         done.setCompletedAt(LocalDateTime.now());
         done.setDetails("Watered the plant thoroughly");
 
-        doneId = given().contentType("application/json")
+        doneId = given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .body(done)
                 .pathParam("ruleId", ruleId)
                 .pathParam("accountId", accountId)
@@ -109,13 +131,22 @@ class PlantCareDoneResourceTest {
     @Test
     @Order(2)
     void getAllDones() {
-        given().pathParam("ruleId", ruleId).when().get().then().statusCode(200).body("$", not(empty()));
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("ruleId", ruleId)
+                .when()
+                .get()
+                .then()
+                .statusCode(200)
+                .body("$", not(empty()));
     }
 
     @Test
     @Order(3)
     void getDoneById() {
-        given().pathParam("ruleId", ruleId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("ruleId", ruleId)
                 .pathParam("doneId", doneId)
                 .when()
                 .get("/{doneId}")
@@ -132,7 +163,9 @@ class PlantCareDoneResourceTest {
         updated.setCompletedAt(LocalDateTime.now());
         updated.setDetails("Updated water routine");
 
-        given().contentType("application/json")
+        given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .body(updated)
                 .pathParam("ruleId", ruleId)
                 .pathParam("doneId", doneId)
@@ -146,7 +179,9 @@ class PlantCareDoneResourceTest {
     @Test
     @Order(5)
     void deleteDone() {
-        given().pathParam("ruleId", ruleId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("ruleId", ruleId)
                 .pathParam("doneId", doneId)
                 .when()
                 .delete("/{doneId}")
@@ -157,7 +192,9 @@ class PlantCareDoneResourceTest {
     @Test
     @Order(6)
     void getDeletedDone_shouldReturn404() {
-        given().pathParam("ruleId", ruleId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("ruleId", ruleId)
                 .pathParam("doneId", doneId)
                 .when()
                 .get("/{doneId}")

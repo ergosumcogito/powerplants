@@ -23,7 +23,7 @@ public class RestPlantCareDoneService {
 
     public RestPlantCareDoneService() {}
 
-    public JsonPlantCareDone createDone(UUID ruleId, UUID accountId, JsonPlantCareDone jsonDone) {
+    public JsonPlantCareDone createDone(UUID jwtAccountId, UUID ruleId, UUID accountId, JsonPlantCareDone jsonDone) {
         PlantCareDone done = jsonMapper.toPlantCareDone(jsonDone);
         PlantCareDone result = plantCareDoneServicePortIn.createDone(ruleId, accountId, done);
         JsonPlantCareDone jsonResult = jsonMapper.toJsonPlantCareDone(result);
@@ -31,14 +31,14 @@ public class RestPlantCareDoneService {
         return jsonResult;
     }
 
-    public List<JsonPlantCareDone> getDones(UUID ruleId) {
+    public List<JsonPlantCareDone> getDones(UUID jwtAccountId, UUID ruleId) {
         return plantCareDoneServicePortIn.getDones(ruleId).stream()
                 .map(jsonMapper::toJsonPlantCareDone)
                 .peek(done -> done.addLinks(ruleId))
                 .toList();
     }
 
-    public Optional<JsonPlantCareDone> getDoneById(UUID ruleId, UUID doneId) {
+    public Optional<JsonPlantCareDone> getDoneById(UUID jwtAccountId, UUID ruleId, UUID doneId) {
         return plantCareDoneServicePortIn
                 .getDoneById(ruleId, doneId)
                 .map(jsonMapper::toJsonPlantCareDone)
@@ -48,7 +48,7 @@ public class RestPlantCareDoneService {
                 });
     }
 
-    public JsonPlantCareDone updateDoneById(UUID ruleId, UUID doneId, JsonPlantCareDone jsonDone) {
+    public JsonPlantCareDone updateDoneById(UUID jwtAccountId, UUID ruleId, UUID doneId, JsonPlantCareDone jsonDone) {
         PlantCareDone domain = jsonMapper.toPlantCareDone(jsonDone);
         PlantCareDone result = plantCareDoneServicePortIn.updateDoneById(ruleId, doneId, domain);
         JsonPlantCareDone jsonResult = jsonMapper.toJsonPlantCareDone(result);
@@ -56,7 +56,7 @@ public class RestPlantCareDoneService {
         return jsonResult;
     }
 
-    public void deleteDoneById(UUID ruleId, UUID doneId) {
+    public void deleteDoneById(UUID jwtAccountId, UUID ruleId, UUID doneId) {
         plantCareDoneServicePortIn.deleteDoneById(ruleId, doneId);
     }
 }
