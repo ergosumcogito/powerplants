@@ -8,7 +8,9 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.service.RestImageService;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 
 @Path("/images/{imageId}")
 @Produces(MediaType.APPLICATION_OCTET_STREAM)
@@ -18,10 +20,15 @@ public class ImageResource {
     @Inject
     private RestImageService imageService;
 
+    @Inject
+    private JsonWebToken jwt;
+
     public ImageResource() {}
 
     @PUT
     public Response createImage(@PathParam("imageId") UUID imageId, InputStream inputStream) {
+
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
         imageService.createImage(imageId, inputStream);
 
@@ -30,6 +37,8 @@ public class ImageResource {
 
     @GET
     public Response getImageById(@PathParam("imageId") UUID imageId) {
+
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
         InputStream inputStream = imageService.getImageById(imageId);
 

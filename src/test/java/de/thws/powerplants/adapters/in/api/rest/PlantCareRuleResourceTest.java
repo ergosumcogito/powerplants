@@ -9,6 +9,7 @@ import java.util.UUID;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.*;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.*;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.*;
@@ -26,7 +27,7 @@ import org.slf4j.LoggerFactory;
 @QuarkusTest
 @QuarkusTestResource(S3MockTestResource.class)
 @TestHTTPEndpoint(PlantCareRuleResource.class)
-class PlantCareRuleResourceTest {
+public class PlantCareRuleResourceTest {
 
     private static final Logger log = LoggerFactory.getLogger(PlantCareRuleResourceTest.class);
 
@@ -42,6 +43,8 @@ class PlantCareRuleResourceTest {
     @Inject
     private JpaPlantRepository plantRepository;
 
+    private String jwtToken;
+
     private UUID plantId;
     private UUID createdRuleId;
     private UUID existingAccountId;
@@ -49,6 +52,9 @@ class PlantCareRuleResourceTest {
     @BeforeAll
     @Transactional
     void setup() {
+
+        jwtToken = JwtUtils.generateToken(UUID.randomUUID());
+
         JpaHome home = new JpaHome();
         home.setPublicName("Test Home");
         homeRepository.persist(home);
@@ -109,7 +115,9 @@ class PlantCareRuleResourceTest {
     void createRule() {
         JsonPlantCareRule rule = createTestRule();
 
-        createdRuleId = given().contentType("application/json")
+        createdRuleId = given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .body(rule)
                 .pathParam("plantId", plantId)
                 .when()
@@ -128,7 +136,9 @@ class PlantCareRuleResourceTest {
     @Test
     @Order(2)
     void getAllRules() {
-        given().pathParam("plantId", plantId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", plantId)
                 .when()
                 .get()
                 .then()
@@ -139,7 +149,9 @@ class PlantCareRuleResourceTest {
     @Test
     @Order(3)
     void getRuleById() {
-        given().pathParam("plantId", plantId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", plantId)
                 .pathParam("ruleId", createdRuleId)
                 .when()
                 .get("/{ruleId}")
@@ -159,7 +171,9 @@ class PlantCareRuleResourceTest {
         updated.setCron("0 12 * * *");
         updated.setInstructions("Updated instructions");
 
-        given().contentType("application/json")
+        given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .body(updated)
                 .pathParam("plantId", plantId)
                 .pathParam("ruleId", createdRuleId)
@@ -175,7 +189,9 @@ class PlantCareRuleResourceTest {
     @Test
     @Order(5)
     void disableRuleForAccount() {
-        given().contentType("application/json")
+        given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .pathParam("plantId", plantId)
                 .pathParam("ruleId", createdRuleId)
                 .pathParam("accountId", existingAccountId)
@@ -188,7 +204,9 @@ class PlantCareRuleResourceTest {
     @Test
     @Order(6)
     void deleteRule() {
-        Response response = given().pathParam("plantId", plantId)
+        Response response = given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", plantId)
                 .pathParam("ruleId", createdRuleId)
                 .when()
                 .delete("/{ruleId}")
@@ -204,7 +222,9 @@ class PlantCareRuleResourceTest {
     @Test
     @Order(7)
     void getDeletedRule_shouldReturn404() {
-        given().pathParam("plantId", plantId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", plantId)
                 .pathParam("ruleId", createdRuleId)
                 .when()
                 .get("/{ruleId}")
@@ -223,7 +243,9 @@ class PlantCareRuleResourceTest {
         rule.setInstructions("Place plant in sunlight for 3 hours");
         rule.setDuration(180L);
 
-        given().contentType("application/json")
+        given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .body(rule)
                 .pathParam("plantId", newPlantId)
                 .when()
@@ -245,7 +267,9 @@ class PlantCareRuleResourceTest {
         rule.setInstructions("Prune weekly");
         rule.setAmount(JsonPruningPlantCareRule.Amount.MORE);
 
-        given().contentType("application/json")
+        given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .body(rule)
                 .pathParam("plantId", newPlantId)
                 .when()
@@ -267,7 +291,9 @@ class PlantCareRuleResourceTest {
         rule.setInstructions("Follow custom steps");
         rule.setCustomInstructions("1. Do this. 2. Do that.");
 
-        given().contentType("application/json")
+        given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .body(rule)
                 .pathParam("plantId", newPlantId)
                 .when()
@@ -293,7 +319,9 @@ class PlantCareRuleResourceTest {
         rule.setDuration(180L);
 
         // Create
-        sunlightRuleId = given().contentType("application/json")
+        sunlightRuleId = given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .body(rule)
                 .pathParam("plantId", newPlantId)
                 .when()
@@ -306,7 +334,9 @@ class PlantCareRuleResourceTest {
                 .getUUID("id");
 
         // Read by ID
-        given().pathParam("plantId", newPlantId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", sunlightRuleId)
                 .when()
                 .get("/{ruleId}")
@@ -319,7 +349,9 @@ class PlantCareRuleResourceTest {
         rule.setInstructions("Updated Sunlight Instruction");
         rule.setPublicName("Updated Sun");
 
-        given().contentType("application/json")
+        given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .body(rule)
                 .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", sunlightRuleId)
@@ -331,7 +363,9 @@ class PlantCareRuleResourceTest {
                 .body("instructions", equalTo("Updated Sunlight Instruction"));
 
         // Delete
-        given().pathParam("plantId", newPlantId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", sunlightRuleId)
                 .when()
                 .delete("/{ruleId}")
@@ -339,7 +373,9 @@ class PlantCareRuleResourceTest {
                 .statusCode(204);
 
         // 404 on deleted
-        given().pathParam("plantId", newPlantId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", sunlightRuleId)
                 .when()
                 .get("/{ruleId}")
@@ -358,7 +394,9 @@ class PlantCareRuleResourceTest {
         rule.setCron("0 6 * * *");
         rule.setInstructions("Water in the morning");
 
-        UUID id = given().contentType("application/json")
+        UUID id = given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .body(rule)
                 .pathParam("plantId", newPlantId)
                 .when()
@@ -369,7 +407,9 @@ class PlantCareRuleResourceTest {
                 .jsonPath()
                 .getUUID("id");
 
-        given().pathParam("plantId", newPlantId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
                 .when()
                 .get("/{ruleId}")
@@ -379,7 +419,9 @@ class PlantCareRuleResourceTest {
         rule.setAmount(300L);
         rule.setInstructions("Updated water rule");
 
-        given().contentType("application/json")
+        given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .body(rule)
                 .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
@@ -389,14 +431,18 @@ class PlantCareRuleResourceTest {
                 .statusCode(200)
                 .body("amount", equalTo(300));
 
-        given().pathParam("plantId", newPlantId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
                 .when()
                 .delete("/{ruleId}")
                 .then()
                 .statusCode(204);
 
-        given().pathParam("plantId", newPlantId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
                 .when()
                 .get("/{ruleId}")
@@ -415,7 +461,9 @@ class PlantCareRuleResourceTest {
         rule.setInstructions("Prune every Tuesday");
         rule.setAmount(JsonPruningPlantCareRule.Amount.MORE);
 
-        UUID id = given().contentType("application/json")
+        UUID id = given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .body(rule)
                 .pathParam("plantId", newPlantId)
                 .when()
@@ -426,7 +474,9 @@ class PlantCareRuleResourceTest {
                 .jsonPath()
                 .getUUID("id");
 
-        given().pathParam("plantId", newPlantId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
                 .when()
                 .get("/{ruleId}")
@@ -436,7 +486,9 @@ class PlantCareRuleResourceTest {
         rule.setAmount(JsonPruningPlantCareRule.Amount.LESS);
         rule.setInstructions("Updated prune instructions");
 
-        given().contentType("application/json")
+        given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .body(rule)
                 .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
@@ -446,14 +498,18 @@ class PlantCareRuleResourceTest {
                 .statusCode(200)
                 .body("amount", equalTo("LESS"));
 
-        given().pathParam("plantId", newPlantId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
                 .when()
                 .delete("/{ruleId}")
                 .then()
                 .statusCode(204);
 
-        given().pathParam("plantId", newPlantId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
                 .when()
                 .get("/{ruleId}")
@@ -472,7 +528,9 @@ class PlantCareRuleResourceTest {
         rule.setInstructions("Initial custom");
         rule.setCustomInstructions("Step A → Step B");
 
-        UUID id = given().contentType("application/json")
+        UUID id = given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .body(rule)
                 .pathParam("plantId", newPlantId)
                 .when()
@@ -483,7 +541,9 @@ class PlantCareRuleResourceTest {
                 .jsonPath()
                 .getUUID("id");
 
-        given().pathParam("plantId", newPlantId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
                 .when()
                 .get("/{ruleId}")
@@ -493,7 +553,9 @@ class PlantCareRuleResourceTest {
         rule.setCustomInstructions("Updated Step 1 → 2");
         rule.setInstructions("Custom updated");
 
-        given().contentType("application/json")
+        given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .body(rule)
                 .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
@@ -503,14 +565,18 @@ class PlantCareRuleResourceTest {
                 .statusCode(200)
                 .body("custom_instructions", equalTo("Updated Step 1 → 2"));
 
-        given().pathParam("plantId", newPlantId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
                 .when()
                 .delete("/{ruleId}")
                 .then()
                 .statusCode(204);
 
-        given().pathParam("plantId", newPlantId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", newPlantId)
                 .pathParam("ruleId", id)
                 .when()
                 .get("/{ruleId}")

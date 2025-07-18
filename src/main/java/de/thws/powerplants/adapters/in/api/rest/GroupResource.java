@@ -10,8 +10,10 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonGroup;
 import de.thws.powerplants.adapters.in.api.rest.service.RestGroupService;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.jboss.resteasy.reactive.PartType;
 import org.jboss.resteasy.reactive.RestForm;
 
@@ -23,6 +25,9 @@ public class GroupResource {
     @Inject
     private RestGroupService groupService;
 
+    @Inject
+    private JsonWebToken jwt;
+
     public GroupResource() {}
 
     @POST
@@ -32,6 +37,8 @@ public class GroupResource {
             @RestForm("group") @PartType(MediaType.APPLICATION_JSON) JsonGroup jsonGroup,
             @RestForm InputStream image) {
 
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
+
         JsonGroup result = groupService.createGroup(homeId, jsonGroup, image);
 
         return Response.status(Response.Status.CREATED).entity(result).build();
@@ -39,6 +46,8 @@ public class GroupResource {
 
     @GET
     public Response getGroups(@PathParam("home_id") UUID homeId) {
+
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
         List<JsonGroup> jsonGroups = groupService.getGroups(homeId);
 
@@ -48,6 +57,8 @@ public class GroupResource {
     @GET
     @Path("/{groupId}")
     public Response getGroupById(@PathParam("home_id") UUID homeId, @PathParam("groupId") UUID groupId) {
+
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
         Optional<JsonGroup> jsonGroup = groupService.getGroupById(homeId, groupId);
         if (jsonGroup.isEmpty()) {
@@ -66,6 +77,8 @@ public class GroupResource {
             @RestForm("group") @PartType(MediaType.APPLICATION_JSON) JsonGroup jsonGroup,
             @RestForm InputStream image) {
 
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
+
         JsonGroup result = groupService.updateGroupById(homeId, groupId, jsonGroup, image);
 
         return Response.ok(result).build();
@@ -74,6 +87,9 @@ public class GroupResource {
     @DELETE
     @Path("/{groupId}")
     public Response deleteGroupById(@PathParam("home_id") UUID homeId, @PathParam("groupId") UUID groupId) {
+
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
+
         groupService.deleteGroupById(homeId, groupId);
         return Response.noContent().build();
     }

@@ -10,8 +10,10 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonPlant;
 import de.thws.powerplants.adapters.in.api.rest.service.RestPlantService;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.jboss.resteasy.reactive.PartType;
 import org.jboss.resteasy.reactive.RestForm;
 
@@ -23,6 +25,9 @@ public class PlantResource {
     @Inject
     private RestPlantService plantService;
 
+    @Inject
+    private JsonWebToken jwt;
+
     public PlantResource() {}
 
     @POST
@@ -32,6 +37,8 @@ public class PlantResource {
             @RestForm("plant") @PartType(MediaType.APPLICATION_JSON) JsonPlant jsonPlant,
             @RestForm InputStream image) {
 
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
+
         JsonPlant result = plantService.createPlant(groupId, jsonPlant, image);
 
         return Response.status(Response.Status.CREATED).entity(result).build();
@@ -39,6 +46,8 @@ public class PlantResource {
 
     @GET
     public Response getPlants(@PathParam("group_id") UUID groupId) {
+
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
         List<JsonPlant> jsonPlants = plantService.getPlants(groupId);
 
@@ -48,6 +57,8 @@ public class PlantResource {
     @GET
     @Path("/{plantId}")
     public Response getPlantById(@PathParam("group_id") UUID groupId, @PathParam("plantId") UUID plantId) {
+
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
         Optional<JsonPlant> jsonPlant = plantService.getPlantById(groupId, plantId);
         if (jsonPlant.isEmpty()) {
@@ -66,6 +77,8 @@ public class PlantResource {
             @RestForm("plant") @PartType(MediaType.APPLICATION_JSON) JsonPlant jsonPlant,
             @RestForm InputStream image) {
 
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
+
         JsonPlant result = plantService.updatePlantById(groupId, plantId, jsonPlant, image);
 
         return Response.ok(result).build();
@@ -74,6 +87,8 @@ public class PlantResource {
     @DELETE
     @Path("/{plantId}")
     public Response deletePlant(@PathParam("group_id") UUID groupId, @PathParam("plantId") UUID plantId) {
+
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
         plantService.deletePlantById(groupId, plantId);
 

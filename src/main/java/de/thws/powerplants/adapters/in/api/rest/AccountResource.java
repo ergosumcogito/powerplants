@@ -10,6 +10,7 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonAccount;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonLoginRequest;
 import de.thws.powerplants.adapters.in.api.rest.service.RestAccountService;
@@ -31,6 +32,15 @@ public class AccountResource {
     public AccountResource() {}
 
     @POST
+    @Path("/login")
+    public Response login(JsonLoginRequest loginRequest) {
+
+        String token = accountService.login(loginRequest.getLoginName(), loginRequest.getLoginPassword());
+
+        return Response.ok(token).build();
+    }
+
+    @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     public Response createAccount(
             @RestForm("account") @PartType(MediaType.APPLICATION_JSON) JsonAccount jsonAccount,
@@ -44,23 +54,18 @@ public class AccountResource {
     @GET
     public Response getAccounts() {
 
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
+
         List<JsonAccount> jsonAccounts = accountService.getAccounts();
 
         return Response.ok(jsonAccounts).build();
     }
 
-    @POST
-    @Path("/login")
-    public Response login(JsonLoginRequest loginRequest) {
-
-        String token = accountService.login(loginRequest.getLoginName(), loginRequest.getLoginPassword());
-
-        return Response.ok(token).build();
-    }
-
     @GET
     @Path("/{id}")
     public Response getAccountById(@PathParam("id") UUID id) {
+
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
         Optional<JsonAccount> jsonAccount = accountService.getAccountById(id);
         if (jsonAccount.isEmpty()) {
@@ -78,6 +83,8 @@ public class AccountResource {
             @RestForm("account") @PartType(MediaType.APPLICATION_JSON) JsonAccount jsonAccount,
             @RestForm InputStream image) {
 
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
+
         JsonAccount result = accountService.updateAccountById(id, jsonAccount, image);
 
         return Response.ok(result).build();
@@ -86,6 +93,9 @@ public class AccountResource {
     @DELETE
     @Path("/{id}")
     public Response deleteAccount(@PathParam("id") UUID id) {
+
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
+
         accountService.deleteAccountById(id);
         return Response.noContent().build();
     }
@@ -93,6 +103,9 @@ public class AccountResource {
     @POST
     @Path("/{accountId}/homes/{homeId}")
     public Response addHomeToAccount(@PathParam("accountId") UUID accountId, @PathParam("homeId") UUID homeId) {
+
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
+
         accountService.addHomeToAccount(accountId, homeId);
         return Response.ok().build();
     }

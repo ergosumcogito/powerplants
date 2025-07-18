@@ -30,18 +30,18 @@ public class HomeResource {
     @POST
     public Response createHome(JsonHome jsonHome) {
 
-        UUID accountId = jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM);
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
-        JsonHome result = homeService.createHome(accountId, jsonHome);
+        JsonHome result = homeService.createHome(jwtAccountId, jsonHome);
         return Response.status(Response.Status.CREATED).entity(result).build();
     }
 
     @GET
     public Response getHomes() {
 
-        UUID accountId = jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM);
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
-        List<JsonHome> jsonHomes = homeService.getHomesForAccount(accountId);
+        List<JsonHome> jsonHomes = homeService.getHomesForAccount(jwtAccountId);
         return Response.ok(jsonHomes).build();
     }
 
@@ -49,9 +49,9 @@ public class HomeResource {
     @Path("/{id}")
     public Response getHomeById(@PathParam("id") UUID id) {
 
-        UUID accountId = jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM);
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
-        Optional<JsonHome> jsonHome = homeService.getHomeById(accountId, id);
+        Optional<JsonHome> jsonHome = homeService.getHomeById(jwtAccountId, id);
         if (jsonHome.isEmpty()) {
             throw new NotFoundException();
         }
@@ -62,6 +62,9 @@ public class HomeResource {
     @PUT
     @Path("/{id}")
     public Response updateHome(@PathParam("id") UUID id, JsonHome jsonHome) {
+
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
+
         JsonHome result = homeService.updateHomeById(id, jsonHome);
         return Response.ok(result).build();
     }
@@ -69,6 +72,9 @@ public class HomeResource {
     @DELETE
     @Path("/{id}")
     public Response deleteHome(@PathParam("id") UUID id) {
+
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
+
         homeService.deleteHomeById(id);
         return Response.noContent().build();
     }

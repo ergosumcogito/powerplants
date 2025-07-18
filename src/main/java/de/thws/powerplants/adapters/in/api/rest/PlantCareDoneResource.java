@@ -9,8 +9,10 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonPlantCareDone;
 import de.thws.powerplants.adapters.in.api.rest.service.RestPlantCareDoneService;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 
 @Path("/rules/{ruleId}/dones")
 @Produces(MediaType.APPLICATION_JSON)
@@ -19,6 +21,9 @@ public class PlantCareDoneResource {
 
     @Inject
     private RestPlantCareDoneService restPlantCareDoneService;
+
+    @Inject
+    private JsonWebToken jwt;
 
     public PlantCareDoneResource() {}
 
@@ -29,6 +34,8 @@ public class PlantCareDoneResource {
             @PathParam("accountId") UUID accountId,
             JsonPlantCareDone jsonPlantCareDone) {
 
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
+
         JsonPlantCareDone created = restPlantCareDoneService.createDone(ruleId, accountId, jsonPlantCareDone);
 
         return Response.status(Response.Status.CREATED).entity(created).build();
@@ -36,6 +43,8 @@ public class PlantCareDoneResource {
 
     @GET
     public Response getDones(@PathParam("ruleId") UUID ruleId) {
+
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
         List<JsonPlantCareDone> dones = restPlantCareDoneService.getDones(ruleId);
 
@@ -45,6 +54,8 @@ public class PlantCareDoneResource {
     @GET
     @Path("/{doneId}")
     public Response getDoneById(@PathParam("ruleId") UUID ruleId, @PathParam("doneId") UUID doneId) {
+
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
         Optional<JsonPlantCareDone> jsonPlantCareDone = restPlantCareDoneService.getDoneById(ruleId, doneId);
         if (jsonPlantCareDone.isEmpty()) {
@@ -59,6 +70,8 @@ public class PlantCareDoneResource {
     public Response updateDoneById(
             @PathParam("ruleId") UUID ruleId, @PathParam("doneId") UUID doneId, JsonPlantCareDone jsonPlantCareDone) {
 
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
+
         JsonPlantCareDone updated = restPlantCareDoneService.updateDoneById(ruleId, doneId, jsonPlantCareDone);
 
         return Response.ok(updated).build();
@@ -67,6 +80,8 @@ public class PlantCareDoneResource {
     @DELETE
     @Path("/{doneId}")
     public Response deleteDoneById(@PathParam("ruleId") UUID ruleId, @PathParam("doneId") UUID doneId) {
+
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
 
         restPlantCareDoneService.deleteDoneById(ruleId, doneId);
 
