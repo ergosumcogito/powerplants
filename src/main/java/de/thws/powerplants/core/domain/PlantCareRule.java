@@ -11,6 +11,7 @@ public abstract class PlantCareRule {
     private String instructions;
 
     private Plant plant;
+
     protected PlantCareRule() {}
 
     public UUID getId() {
@@ -52,6 +53,7 @@ public abstract class PlantCareRule {
     public void setInstructions(String instructions) {
         this.instructions = instructions;
     }
+
     public Plant getPlant() {
         return plant;
     }

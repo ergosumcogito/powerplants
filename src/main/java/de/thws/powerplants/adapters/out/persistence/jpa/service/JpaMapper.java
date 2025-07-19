@@ -189,7 +189,6 @@ public class JpaMapper {
         jpa.setCron(domain.getCron());
         jpa.setInstructions(domain.getInstructions());
         domain.setPlant(toPlant(jpa.getPlant()));
-
     }
 
     public PlantCareDone toPlantCareDone(JpaPlantCareDone jpa) {

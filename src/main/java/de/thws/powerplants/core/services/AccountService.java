@@ -8,6 +8,7 @@ import de.thws.powerplants.core.domain.Account;
 public interface AccountService {
 
     Account createAccount(Account account);
+
     Optional<Account> getAccountById(UUID accountId);
 
     Optional<Account> getAccountByLoginName(String loginName);

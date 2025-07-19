@@ -11,8 +11,8 @@ import jakarta.ws.rs.NotAuthorizedException;
 
 import de.thws.powerplants.core.domain.Group;
 import de.thws.powerplants.core.domain.Home;
-import de.thws.powerplants.core.domain.Plant;
 import de.thws.powerplants.core.domain.ImageHolder;
+import de.thws.powerplants.core.domain.Plant;
 import de.thws.powerplants.core.ports.in.ImageServicePortIn;
 import de.thws.powerplants.core.ports.in.PlantServicePortIn;
 import de.thws.powerplants.core.ports.out.ImageServicePortOut;
@@ -39,12 +39,10 @@ public class DefaultImageService implements ImageServicePortIn {
                 .getPlantByImageId(imageId)
                 .orElseThrow(() -> new NotAuthorizedException("Kein Pflanze mit Bild gefunden"));
 
-        boolean accessGranted = Optional.ofNullable(plant.getGroup())
-                .map(Group::getHome)
-                .map(Home::getAccounts)
-                .stream()
-                .flatMap(List::stream)
-                .anyMatch(account -> account.getId().equals(jwtAccountId));
+        boolean accessGranted =
+                Optional.ofNullable(plant.getGroup()).map(Group::getHome).map(Home::getAccounts).stream()
+                        .flatMap(List::stream)
+                        .anyMatch(account -> account.getId().equals(jwtAccountId));
 
         if (!accessGranted) {
             throw new NotAuthorizedException("Kein Zugriff auf dieses Bild");

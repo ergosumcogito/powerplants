@@ -47,7 +47,6 @@ public class JpaGroupService implements GroupServicePortOut {
             throw new IllegalArgumentException("Home mit dieser ID existiert nicht");
         }
 
-
         JpaGroup jpaGroup = jpaMapper.toJpaGroup(group);
 
         jpaGroup.setHome(home);
@@ -65,7 +64,6 @@ public class JpaGroupService implements GroupServicePortOut {
         if (home == null) {
             throw new IllegalArgumentException("Home mit dieser ID existiert nicht");
         }
-
 
         return home.getGroups().stream().map(jpaMapper::toGroup).toList();
     }

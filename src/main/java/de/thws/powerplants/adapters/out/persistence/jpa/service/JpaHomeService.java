@@ -82,5 +82,4 @@ public class JpaHomeService implements HomeServicePortOut {
                 .firstResultOptional()
                 .map(jpaMapper::toHome);
     }
-
 }
