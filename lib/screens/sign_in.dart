@@ -171,8 +171,10 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
       );
 
       final created = await _accountService.createAccount(newAccount, null);
-
+      final token = await _accountService.login(loginName, password);
       final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('jwt_token', token);
+
       prefs.setString('account', jsonEncode(created.toJson()));
 
       Navigator.of(context).pushReplacementNamed(
