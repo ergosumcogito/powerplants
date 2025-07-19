@@ -4,7 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:frontend/models/account.dart';
+import 'package:frontend/models/home.dart';
+import 'package:frontend/models/home_group.dart';
+import 'package:frontend/models/plant.dart';
 import 'package:frontend/providers/theme_provider.dart';
+import 'package:frontend/services/api_client.dart';
+import 'package:frontend/services/home_group_service.dart';
+import 'package:frontend/services/home_service.dart';
+import 'package:frontend/services/plant_service.dart';
 import 'package:frontend/widgets/custom_activity_list_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,12 +54,22 @@ class _ProfileState extends State<Profile> {
   var theme;
 
   Account? account;
+  List<Home> homes = [];
+  List<HomeGroup> groups = [];
+  List<Plant> plants = [];
+
+  late final HomeService homeService;
+  late final HomeGroupService groupsService;
+  late final PlantService plantsService;
 
   @override
   void initState() {
     super.initState();
-
+    homeService = HomeService(ApiClient('http://10.0.2.2:8080/api'));
+    groupsService = HomeGroupService(ApiClient('http://10.0.2.2:8080/api'));
+    plantsService = PlantService(ApiClient('http://10.0.2.2:8080/api'));
     _getAccount();
+    _refreshHomeData();
   }
 
   @override
@@ -141,7 +158,7 @@ class _ProfileState extends State<Profile> {
                               Container(
                                 padding: EdgeInsets.only(top: 4),
                                 child: Text(
-                                  '19',
+                                  plants.length.toString(),
                                   style: TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w900,
@@ -173,7 +190,7 @@ class _ProfileState extends State<Profile> {
                               Container(
                                 padding: EdgeInsets.only(top: 4),
                                 child: Text(
-                                  '35',
+                                  groups.length.toString(),
                                   style: TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w900,
@@ -182,7 +199,7 @@ class _ProfileState extends State<Profile> {
                                 ),
                               ),
                               Text(
-                                'Tasks done',
+                                'Groups',
                                 style: TextStyle(
                                   fontSize: 12,
                                 ),
@@ -205,7 +222,7 @@ class _ProfileState extends State<Profile> {
                               Container(
                                 padding: EdgeInsets.only(top: 4),
                                 child: Text(
-                                  '3',
+                                  homes.length.toString(),
                                   style: TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w900,
@@ -214,7 +231,7 @@ class _ProfileState extends State<Profile> {
                                 ),
                               ),
                               Text(
-                                'Houses',
+                                'Homes',
                                 style: TextStyle(
                                   fontSize: 12,
                                 ),
@@ -362,6 +379,37 @@ class _ProfileState extends State<Profile> {
     final Map<String, dynamic> jsonMap = jsonDecode(jsonString);
     setState(() {
       account = Account.fromJson(jsonMap);
+    });
+  }
+
+  void _refreshHomeData() {
+    homeService.getAllHomes().then((data) {
+      setState(() {
+        homes = data;
+        groups = [];
+        plants = [];
+
+        for (int i = 0; i < homes.length; i++) {
+          _refreshGroupData(homes[i].id!, i);
+        }
+      });
+    });
+  }
+
+  void _refreshGroupData(String homeId, int homeIndex) {
+    groupsService.getGroupsByHomeId(homeId).then((data) {
+      setState(() {
+        groups.addAll(data);
+
+        for (int g = 0; g < data.length; g++) {
+          final groupId = data[g].id!;
+          plantsService.getPlantsByGroupId(groupId).then((plantList) {
+            setState(() {
+              plants.addAll(plantList);
+            });
+          });
+        }
+      });
     });
   }
 }
