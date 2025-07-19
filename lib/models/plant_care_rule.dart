@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 sealed class PlantCareRule {
   final String? id;
   final String publicName;
@@ -141,6 +143,47 @@ sealed class PlantCareRule {
   int get hashCode => id.hashCode ^ publicName.hashCode;
 
   DateTime get timestamp => DateTime.now().subtract(Duration(days: 1));
+
+  static String getPlantCareRuleType(PlantCareRule plantCareRule) {
+    if (plantCareRule.runtimeType == WaterRule) {
+      return 'water';
+    } else if (plantCareRule.runtimeType == PruningRule) {
+      return 'pruning';
+    } else if (plantCareRule.runtimeType == SunlightRule) {
+      return 'sunlight';
+    } else {
+      return 'custom';
+    }
+  }
+
+  static IconData getIconForRule(PlantCareRule plantCareRule) {
+    final ruleTypes = [
+      (
+        type: 'water',
+        icon: Icons.water_drop_outlined,
+      ),
+      (
+        type: 'prune',
+        icon: Icons.cut_rounded,
+      ),
+      (
+        type: 'sunlight',
+        icon: Icons.wb_sunny_outlined,
+      ),
+      (
+        type: 'custom',
+        icon: Icons.auto_awesome_rounded,
+      ),
+    ];
+
+    for (int i = 0; i < ruleTypes.length; i++) {
+      if (PlantCareRule.getPlantCareRuleType(plantCareRule) ==
+          ruleTypes[i].type) {
+        return ruleTypes[i].icon;
+      }
+    }
+    return ruleTypes[0].icon;
+  }
 }
 
 final class CustomRule extends PlantCareRule {

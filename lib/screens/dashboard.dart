@@ -31,6 +31,7 @@ class Dashboard extends StatefulWidget {
 class _DashboardState extends State<Dashboard> {
   List<HomeGroup> groups = [];
   List<Plant> plantsToday = [];
+  List<PlantCareRule> rulesToday = [];
 
   late final HomeGroupService groupService;
   late final PlantService plantService;
@@ -47,7 +48,6 @@ class _DashboardState extends State<Dashboard> {
 
   File? imageFile;
   final imagePicker = ImagePicker();
-  int numberTasks = 5;
 
   Future<void> _pickImage(ImageSource source) async {
     final picked = await imagePicker.pickImage(
@@ -132,6 +132,7 @@ class _DashboardState extends State<Dashboard> {
                                   alignment: Alignment.bottomCenter,
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
+                                    clipBehavior: Clip.hardEdge,
                                     child: BackdropFilter(
                                       filter: ImageFilter.blur(
                                           sigmaX: 5, sigmaY: 5),
@@ -248,7 +249,7 @@ class _DashboardState extends State<Dashboard> {
                           ],
                         ),
                         Text(
-                          'You have $numberTasks tasks today',
+                          'You have ${plantsToday.length} task${plantsToday.length > 1 ? 's' : ''} today',
                           style: Theme.of(context).textTheme.labelMedium,
                         ),
                       ],
@@ -648,9 +649,13 @@ class _DashboardState extends State<Dashboard> {
           SizedBox(
             width: 16,
           ),
-          for (int i = 0; i < numberTasks; i++)
+          for (int i = 0; i < plantsToday.length; i++)
             GestureDetector(
-              onTap: () => Navigator.of(context).pushNamed('/taskoverview'),
+              onTap: () =>
+                  Navigator.of(context).pushNamed('/taskoverview', arguments: {
+                'plants': plantsToday,
+                'rules': rulesToday,
+              }),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
                 child: Container(
@@ -659,7 +664,51 @@ class _DashboardState extends State<Dashboard> {
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surfaceDim,
                   ),
-                  // child: Image.memory(plantsToday[i].imageUrl),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      plantsToday[i].imageId != null
+                          ? Image.memory(
+                              plantsToday[i].image!,
+                              fit: BoxFit.cover,
+                            )
+                          : Container(
+                              color: Theme.of(context).colorScheme.onSurface,
+                              child: Center(
+                                child: Icon(
+                                  Icons.image_not_supported_outlined,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                  size: 48,
+                                ),
+                              ),
+                            ),
+                      Align(
+                        alignment: Alignment.bottomRight,
+                        child: ClipRRect(
+                          borderRadius: BorderRadiusGeometry.circular(8),
+                          child: Container(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .surface
+                                .withAlpha(150),
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Icon(
+                                  PlantCareRule.getIconForRule(rulesToday[i]),
+                                  size: 32,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -756,6 +805,9 @@ class _DashboardState extends State<Dashboard> {
       if (weeksSinceStart % interval != 0) return;
     }
 
-    plantsToday.add(plant);
+    setState(() {
+      plantsToday.add(plant);
+      rulesToday.add(rule);
+    });
   }
 }

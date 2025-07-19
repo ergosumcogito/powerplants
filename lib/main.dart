@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/models/plant.dart';
+import 'package:frontend/models/plant_care_rule.dart';
 import 'package:frontend/providers/theme_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -66,7 +68,13 @@ class MyApp extends StatelessWidget {
           return GroupOverview(groupId: groupId, home: home);
         },
         '/plantoverview': (context) => const PlantOverview(),
-        '/taskoverview': (context) => const TaskOverview(),
+        '/taskoverview': (context) {
+          final args = ModalRoute.of(context)!.settings.arguments
+              as Map<String, dynamic>;
+          final List<Plant> plants = args['plants'];
+          final List<PlantCareRule> rules = args['rules'];
+          return TaskOverview(plants: plants, rules: rules);
+        },
         '/profile': (context) => const Profile(),
         '/homeactivityhistory': (context) => HomeActivityHistory(
               homeId: ModalRoute.of(context)!.settings.arguments as String,
