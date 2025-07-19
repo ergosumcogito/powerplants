@@ -17,4 +17,6 @@ public interface PlantService {
     Plant updatePlantById(UUID groupId, UUID plantId, Plant plant);
 
     void deletePlantById(UUID groupId, UUID plantId);
+    Optional<Plant> getPlantByImageId(UUID imageId);
+
 }

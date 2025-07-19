@@ -43,4 +43,8 @@ public class DefaultPlantService implements PlantServicePortIn {
     public void deletePlantById(UUID groupId, UUID plantId) {
         plantServicePortOut.deletePlantById(groupId, plantId);
     }
+    @Override
+    public Optional<Plant> getPlantByImageId(UUID imageId) {
+        return plantServicePortOut.getPlantByImageId(imageId);
+    }
 }

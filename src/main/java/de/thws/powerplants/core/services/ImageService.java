@@ -10,8 +10,10 @@ public interface ImageService {
     void createImage(UUID imageId, InputStream inputStream);
 
     InputStream getImageById(UUID imageId);
+    InputStream getImageByIdWithAuth(UUID jwtAccountId, UUID imageId);
 
     void deleteImageById(UUID imageId);
+
 
     default void updateImageInHolder(ImageHolder imageHolder, InputStream image) {
 
