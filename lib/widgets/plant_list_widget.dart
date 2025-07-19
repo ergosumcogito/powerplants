@@ -100,11 +100,14 @@ class _PlantListWidgetState extends State<PlantListWidget> {
                       ),
                       child: (widget.plant.imageId != null &&
                               widget.plant.imageId!.isNotEmpty)
-                          ? Image.memory(
-                              widget.plant.image!,
-                              fit: BoxFit.cover,
-                              width: 150,
-                              height: 150,
+                          ? Hero(
+                              tag: widget.plant.imageId!,
+                              child: Image.memory(
+                                widget.plant.image!,
+                                fit: BoxFit.cover,
+                                width: 150,
+                                height: 150,
+                              ),
                             )
                           : Container(
                               width: 150,
