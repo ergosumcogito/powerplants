@@ -51,6 +51,7 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
         _bgAnimCtrl.repeat();
       }
     });
+    handleSharedPrefsLogin();
   }
 
   void _syncScroll() {
@@ -499,5 +500,10 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
         }),
       ),
     );
+  }
+
+  void handleSharedPrefsLogin() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('jwt_token');
   }
 }
