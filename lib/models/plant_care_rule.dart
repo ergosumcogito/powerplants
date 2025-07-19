@@ -15,7 +15,8 @@ sealed class PlantCareRule {
 
   factory PlantCareRule.fromJson(Map<String, dynamic> json) {
     if (json['type'] == null) {
-      throw ArgumentError('Missing "type filed in JSON"');
+      // throw ArgumentError('Missing "type filed in JSON"');
+      return plantCareRuleFromJsonWithoutType(json);
     }
 
     switch (json['type'] as String) {
@@ -68,6 +69,62 @@ sealed class PlantCareRule {
         );
       default:
         throw UnsupportedError('Unknown PlantCareRule type: ${json['type']}');
+    }
+  }
+
+  static PlantCareRule plantCareRuleFromJsonWithoutType(
+      Map<String, dynamic> json) {
+    if (json['custom_instructions'] != null) {
+      return CustomRule(
+        id: json['id'] as String,
+        publicName: json['public_name'] as String,
+        enabled: json['enabled'] as bool,
+        cron: json['cron'] as String,
+        instructions: json['instructions'] as String,
+        customInstructions: json['custom_instructions'] as String,
+      );
+    } else if (json['amount'] != null && json['amount'] is int) {
+      return WaterRule(
+        id: json['id'] as String,
+        publicName: json['public_name'] as String,
+        enabled: json['enabled'] as bool,
+        cron: json['cron'] as String,
+        instructions: json['instructions'] as String,
+        amount: json['amount'] as int,
+      );
+    } else if (json['duration'] != null) {
+      return SunlightRule(
+        id: json['id'] as String,
+        publicName: json['public_name'] as String,
+        enabled: json['enabled'] as bool,
+        cron: json['cron'] as String,
+        instructions: json['instructions'] as String,
+        duration: json['duration'] as int,
+      );
+    } else if (json['amount'] != null && json['amount'] is String) {
+      return PruningRule(
+        id: json['id'] as String,
+        publicName: json['public_name'] as String,
+        enabled: json['enabled'] as bool,
+        cron: json['cron'] as String,
+        instructions: json['instructions'] as String,
+        amount: json['amount'] as String,
+      );
+    } else if (json['completed_at'] != null) {
+      return DoneRule(
+        id: json['id'] as String,
+        publicName: json['public_name'] as String,
+        enabled: json['enabled'] as bool,
+        cron: json['cron'] as String,
+        instructions: json['instructions'] as String,
+        completedBy: json['completed_by'] as String,
+        details: json['details'] as String,
+        completedAt: json['completed_at'] as DateTime,
+      );
+    } else {
+      throw UnsupportedError(
+        'Unknown PlantCareRule shape (no matching fields): $json',
+      );
     }
   }
 
