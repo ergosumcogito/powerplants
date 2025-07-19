@@ -144,6 +144,7 @@ class _PlantListWidgetState extends State<PlantListWidget> {
                               style: TextStyle(
                                 fontSize: 16,
                               ),
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           Padding(

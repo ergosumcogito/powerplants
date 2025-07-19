@@ -154,11 +154,14 @@ class _HomeOverviewState extends State<HomeOverview> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Text(
-                                            homes[i].publicName,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .headlineSmall,
+                                          Expanded(
+                                            child: Text(
+                                              homes[i].publicName,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .headlineSmall,
+                                            ),
                                           ),
                                           GestureDetector(
                                             onTap: () {
