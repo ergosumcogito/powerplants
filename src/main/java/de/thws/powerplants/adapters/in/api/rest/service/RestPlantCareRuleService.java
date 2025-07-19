@@ -29,51 +29,39 @@ public class RestPlantCareRuleService {
 
     public RestPlantCareRuleService() {}
 
-    public JsonPlantCareRule createRule(UUID jwtAccountId, UUID plantId, JsonPlantCareRule jsonPlantCareRule) {
-
+    private void assertPlantAccess(UUID jwtAccountId, UUID plantId) {
         Plant plant = plantServicePortIn.getPlantById(null, plantId)
-                .orElseThrow(() -> new NotAuthorizedException("Pflanze nicht gefunden"));
+                .orElseThrow(() -> new NotAuthorizedException("Plant not found"));
 
         if (plant.getGroup() == null || plant.getGroup().getHome() == null ||
                 plant.getGroup().getHome().getAccounts().stream().noneMatch(a -> a.getId().equals(jwtAccountId))) {
-            throw new NotAuthorizedException("Nicht deine Pflanze");
+            throw new NotAuthorizedException("Access denied");
         }
+    }
+
+
+    public JsonPlantCareRule createRule(UUID jwtAccountId, UUID plantId, JsonPlantCareRule jsonPlantCareRule) {
+        assertPlantAccess(jwtAccountId, plantId);
 
         PlantCareRule plantCareRule = jsonMapper.toPlantCareRule(jsonPlantCareRule);
-
         PlantCareRule result = plantCareRuleServicePortIn.createRule(plantId, plantCareRule);
+
         JsonPlantCareRule jsonResult = jsonMapper.toJsonPlantCareRule(result);
         jsonResult.addLinks(plantId);
-
         return jsonResult;
     }
 
     public List<JsonPlantCareRule> getRules(UUID jwtAccountId, UUID plantId) {
+        assertPlantAccess(jwtAccountId, plantId);
 
-        Plant plant = plantServicePortIn.getPlantById(null, plantId)
-                .orElseThrow(() -> new NotAuthorizedException("Pflanze nicht gefunden"));
-
-        if (plant.getGroup() == null || plant.getGroup().getHome() == null ||
-                plant.getGroup().getHome().getAccounts().stream().noneMatch(a -> a.getId().equals(jwtAccountId))) {
-            throw new NotAuthorizedException("Nicht deine Pflanze");
-        }
-
-        List<PlantCareRule> result = plantCareRuleServicePortIn.getRules(plantId);
-        return result.stream()
+        return plantCareRuleServicePortIn.getRules(plantId).stream()
                 .map(jsonMapper::toJsonPlantCareRule)
                 .peek(r -> r.addLinks(plantId))
                 .toList();
     }
 
     public Optional<JsonPlantCareRule> getRuleById(UUID jwtAccountId, UUID plantId, UUID ruleId) {
-
-        Plant plant = plantServicePortIn.getPlantById(null, plantId)
-                .orElseThrow(() -> new NotAuthorizedException("Pflanze nicht gefunden"));
-
-        if (plant.getGroup() == null || plant.getGroup().getHome() == null ||
-                plant.getGroup().getHome().getAccounts().stream().noneMatch(a -> a.getId().equals(jwtAccountId))) {
-            throw new NotAuthorizedException("Nicht deine Pflanze");
-        }
+        assertPlantAccess(jwtAccountId, plantId);
 
         return plantCareRuleServicePortIn.getRuleById(plantId, ruleId)
                 .map(jsonMapper::toJsonPlantCareRule)
@@ -84,47 +72,23 @@ public class RestPlantCareRuleService {
     }
 
     public JsonPlantCareRule updateRuleById(UUID jwtAccountId, UUID plantId, UUID ruleId, JsonPlantCareRule jsonPlantCareRule) {
-
-        Plant plant = plantServicePortIn.getPlantById(null, plantId)
-                .orElseThrow(() -> new NotAuthorizedException("Pflanze nicht gefunden"));
-
-        if (plant.getGroup() == null || plant.getGroup().getHome() == null ||
-                plant.getGroup().getHome().getAccounts().stream().noneMatch(a -> a.getId().equals(jwtAccountId))) {
-            throw new NotAuthorizedException("Nicht deine Pflanze");
-        }
+        assertPlantAccess(jwtAccountId, plantId);
 
         PlantCareRule plantCareRule = jsonMapper.toPlantCareRule(jsonPlantCareRule);
-
         PlantCareRule updated = plantCareRuleServicePortIn.updateRuleById(plantId, ruleId, plantCareRule);
+
         JsonPlantCareRule jsonResult = jsonMapper.toJsonPlantCareRule(updated);
         jsonResult.addLinks(plantId);
-
         return jsonResult;
     }
 
     public void deleteRuleById(UUID jwtAccountId, UUID plantId, UUID ruleId) {
-
-        Plant plant = plantServicePortIn.getPlantById(null, plantId)
-                .orElseThrow(() -> new NotAuthorizedException("Pflanze nicht gefunden"));
-
-        if (plant.getGroup() == null || plant.getGroup().getHome() == null ||
-                plant.getGroup().getHome().getAccounts().stream().noneMatch(a -> a.getId().equals(jwtAccountId))) {
-            throw new NotAuthorizedException("Nicht deine Pflanze");
-        }
-
+        assertPlantAccess(jwtAccountId, plantId);
         plantCareRuleServicePortIn.deleteRuleById(plantId, ruleId);
     }
 
     public void disableRuleForAccount(UUID jwtAccountId, UUID plantId, UUID ruleId, UUID accountId) {
-
-        Plant plant = plantServicePortIn.getPlantById(null, plantId)
-                .orElseThrow(() -> new NotAuthorizedException("Pflanze nicht gefunden"));
-
-        if (plant.getGroup() == null || plant.getGroup().getHome() == null ||
-                plant.getGroup().getHome().getAccounts().stream().noneMatch(a -> a.getId().equals(jwtAccountId))) {
-            throw new NotAuthorizedException("Nicht deine Pflanze");
-        }
-
+        assertPlantAccess(jwtAccountId, plantId);
         plantCareRuleServicePortIn.disableRuleForAccount(plantId, ruleId, accountId);
     }
 }

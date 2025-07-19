@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.NotAuthorizedException;
 
 import de.thws.powerplants.adapters.in.api.rest.json.JsonHome;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonMapper;
@@ -34,14 +35,11 @@ public class RestHomeService {
 
         JsonHome result = jsonMapper.toJsonHome(createdHome);
         result.addLinks();
-
         return result;
     }
 
     public List<JsonHome> getHomes(UUID jwtAccountId) {
-
-        List<Home> homes = homeServicePortIn.getHomes();
-
+        List<Home> homes = homeServicePortIn.getHomesForAccount(jwtAccountId);
         return homes.stream()
                 .map(jsonMapper::toJsonHome)
                 .peek(JsonHome::addLinks)
@@ -56,24 +54,34 @@ public class RestHomeService {
     }
 
     public Optional<JsonHome> getHomeById(UUID jwtAccountId, UUID homeId) {
-
-        return homeServicePortIn.getHomeById(homeId).map(jsonMapper::toJsonHome).map(home -> {
-            home.addLinks();
-            return home;
+        Optional<Home> home = homeServicePortIn.getHomeById(homeId);
+        if (home.isEmpty() || home.get().getAccounts().stream().noneMatch(a -> a.getId().equals(jwtAccountId))) {
+            throw new NotAuthorizedException("Nicht dein Home");
+        }
+        return home.map(jsonMapper::toJsonHome).map(json -> {
+            json.addLinks();
+            return json;
         });
     }
 
     public JsonHome updateHomeById(UUID jwtAccountId, UUID homeId, JsonHome jsonHome) {
-        Home home = jsonMapper.toHome(jsonHome);
+        Optional<Home> existing = homeServicePortIn.getHomeById(homeId);
+        if (existing.isEmpty() || existing.get().getAccounts().stream().noneMatch(a -> a.getId().equals(jwtAccountId))) {
+            throw new NotAuthorizedException("Nicht dein Home");
+        }
 
-        Home updatedHome = homeServicePortIn.updateHomeById(homeId, home);
-        JsonHome result = jsonMapper.toJsonHome(updatedHome);
+        Home updated = homeServicePortIn.updateHomeById(homeId, jsonMapper.toHome(jsonHome));
+        JsonHome result = jsonMapper.toJsonHome(updated);
         result.addLinks();
-
         return result;
     }
 
     public void deleteHomeById(UUID jwtAccountId, UUID homeId) {
+        Optional<Home> existing = homeServicePortIn.getHomeById(homeId);
+        if (existing.isEmpty() || existing.get().getAccounts().stream().noneMatch(a -> a.getId().equals(jwtAccountId))) {
+            throw new NotAuthorizedException("Nicht dein Home");
+        }
+
         homeServicePortIn.deleteHomeById(homeId);
     }
 }
