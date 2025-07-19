@@ -28,6 +28,14 @@ public class RestHomeService {
 
     public RestHomeService() {}
 
+    private void assertHasAccessToHome(UUID jwtAccountId, UUID homeId) {
+        boolean hasAccess = homeServicePortIn.getHomesForAccount(jwtAccountId).stream()
+                .anyMatch(home -> home.getId().equals(homeId));
+        if (!hasAccess) {
+            throw new NotAuthorizedException("Nicht dein Home");
+        }
+    }
+
     public JsonHome createHome(UUID jwtAccountId, JsonHome jsonHome) {
         Home home = jsonMapper.toHome(jsonHome);
         Home createdHome = homeServicePortIn.createHome(home);
@@ -47,29 +55,26 @@ public class RestHomeService {
     }
 
     public List<JsonHome> getHomesForAccount(UUID jwtAccountId) {
-        return homeServicePortIn.getHomesForAccount(jwtAccountId).stream()
+        List<Home> homes = homeServicePortIn.getHomesForAccount(jwtAccountId);
+        return homes.stream()
                 .map(jsonMapper::toJsonHome)
                 .peek(JsonHome::addLinks)
                 .toList();
     }
 
     public Optional<JsonHome> getHomeById(UUID jwtAccountId, UUID homeId) {
-        Optional<Home> home = homeServicePortIn.getHomeByIdForAccount(homeId, jwtAccountId);
-        if (home.isEmpty()) {
-            throw new NotAuthorizedException("Nicht dein Home");
-        }
+        assertHasAccessToHome(jwtAccountId, homeId);
 
-        return home.map(jsonMapper::toJsonHome).map(json -> {
-            json.addLinks();
-            return json;
-        });
+        return homeServicePortIn.getHomeById(homeId)
+                .map(jsonMapper::toJsonHome)
+                .map(json -> {
+                    json.addLinks();
+                    return json;
+                });
     }
 
     public JsonHome updateHomeById(UUID jwtAccountId, UUID homeId, JsonHome jsonHome) {
-        Optional<Home> home = homeServicePortIn.getHomeByIdForAccount(homeId, jwtAccountId);
-        if (home.isEmpty()) {
-            throw new NotAuthorizedException("Nicht dein Home");
-        }
+        assertHasAccessToHome(jwtAccountId, homeId);
 
         Home updated = homeServicePortIn.updateHomeById(homeId, jsonMapper.toHome(jsonHome));
         JsonHome result = jsonMapper.toJsonHome(updated);
@@ -78,11 +83,7 @@ public class RestHomeService {
     }
 
     public void deleteHomeById(UUID jwtAccountId, UUID homeId) {
-        Optional<Home> home = homeServicePortIn.getHomeByIdForAccount(homeId, jwtAccountId);
-        if (home.isEmpty()) {
-            throw new NotAuthorizedException("Nicht dein Home");
-        }
-
+        assertHasAccessToHome(jwtAccountId, homeId);
         homeServicePortIn.deleteHomeById(homeId);
     }
 }
