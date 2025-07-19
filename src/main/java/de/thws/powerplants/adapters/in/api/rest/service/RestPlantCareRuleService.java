@@ -30,7 +30,7 @@ public class RestPlantCareRuleService {
     public RestPlantCareRuleService() {}
 
     private void assertPlantAccess(UUID jwtAccountId, UUID plantId) {
-        Plant plant = plantServicePortIn.getPlantById(null, plantId)
+        Plant plant = plantServicePortIn.getPlantById(jwtAccountId, plantId)
                 .orElseThrow(() -> new NotAuthorizedException("Plant not found"));
 
         if (plant.getGroup() == null || plant.getGroup().getHome() == null ||
