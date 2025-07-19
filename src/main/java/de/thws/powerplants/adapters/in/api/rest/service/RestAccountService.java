@@ -1,7 +1,6 @@
 package de.thws.powerplants.adapters.in.api.rest.service;
 
 import java.io.InputStream;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -55,15 +54,6 @@ public class RestAccountService {
         return jsonResult;
     }
 
-    public List<JsonAccount> getAccounts(UUID jwtAccountId) {
-
-        List<Account> accounts = accountServicePortIn.getAccounts();
-
-        return accounts.stream()
-                .map(jsonMapper::toJsonAccount)
-                .peek(JsonAccount::addLinks)
-                .toList();
-    }
 
     public Optional<JsonAccount> getAccountById(UUID jwtAccountId, UUID id) {
         if (!jwtAccountId.equals(id)) {
