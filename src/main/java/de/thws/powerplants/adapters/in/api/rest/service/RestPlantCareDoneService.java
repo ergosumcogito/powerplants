@@ -34,26 +34,16 @@ public class RestPlantCareDoneService {
 
     private PlantCareRule assertAccessToRule(UUID jwtAccountId, UUID ruleId) {
         PlantCareRule rule = plantCareRuleServicePortIn
-                .getRuleById(null, ruleId)
-                .orElseThrow(() -> new NotAuthorizedException("Rule not found"));
+                .getRuleById(jwtAccountId, ruleId)
+                .orElseThrow(() -> new NotAuthorizedException("Rule not found or access denied"));
 
         Plant plant = plantServicePortIn
-                .getPlantById(null, rule.getPlant().getId())
-                .orElseThrow(() -> new NotAuthorizedException("Plant not found"));
-
-        boolean accessGranted = Optional.ofNullable(plant.getGroup())
-                .map(Group::getHome)
-                .map(Home::getAccounts)
-                .stream()
-                .flatMap(List::stream)
-                .anyMatch(a -> a.getId().equals(jwtAccountId));
-
-        if (!accessGranted) {
-            throw new NotAuthorizedException("Access denied");
-        }
+                .getPlantById(jwtAccountId, rule.getPlant().getId())
+                .orElseThrow(() -> new NotAuthorizedException("Plant not found or access denied"));
 
         return rule;
     }
+
 
     public JsonPlantCareDone createDone(UUID jwtAccountId, UUID ruleId, UUID accountId, JsonPlantCareDone jsonDone) {
         PlantCareRule rule = assertAccessToRule(jwtAccountId, ruleId);
