@@ -45,48 +45,69 @@ class MyApp extends StatelessWidget {
       themeMode: themeProvider.themeMode,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: const [Locale('en'), Locale('de')],
-      routes: {
-        '/start': (context) => const Start(),
-        '/signin': (context) => const SignIn(),
-        '/signup': (context) => const SignUp(),
-        '/homeoverview': (context) {
-          final account = ModalRoute.of(context)!.settings.arguments as Account;
-          return HomeOverview(account: account);
-        },
-        '/dashboard': (context) {
-          final args = ModalRoute.of(context)!.settings.arguments
-              as Map<String, dynamic>;
-          final Home home = args['home'];
-          final Account account = args['account'];
-          return Dashboard(home: home, account: account);
-        },
-        '/groupoverview': (context) {
-          final args = ModalRoute.of(context)!.settings.arguments
-              as Map<String, dynamic>;
-          final Home home = args['home'];
-          final String groupId = args['groupId'];
-          return GroupOverview(groupId: groupId, home: home);
-        },
-        '/plantoverview': (context) => const PlantOverview(),
-        '/taskoverview': (context) {
-          final args = ModalRoute.of(context)!.settings.arguments
-              as Map<String, dynamic>;
-          final List<Plant> plants = args['plants'];
-          final List<PlantCareRule> rules = args['rules'];
-          return TaskOverview(plants: plants, rules: rules);
-        },
-        '/profile': (context) => const Profile(),
-        '/homeactivityhistory': (context) => HomeActivityHistory(
-              homeId: ModalRoute.of(context)!.settings.arguments as String,
-            ),
-        '/addplant': (context) {
-          final args = ModalRoute.of(context)!.settings.arguments
-              as Map<String, dynamic>;
-          final Home home = args['home'];
-          final String groupId = args['groupId'];
-          return AddPlant(groupId: groupId, home: home);
-        },
+      onGenerateRoute: (settings) {
+        final routes = <String, WidgetBuilder>{
+          '/start': (context) => const Start(),
+          '/signin': (context) => const SignIn(),
+          '/signup': (context) => const SignUp(),
+          '/homeoverview': (context) {
+            final account =
+                ModalRoute.of(context)!.settings.arguments as Account;
+            return HomeOverview(account: account);
+          },
+          '/dashboard': (context) {
+            final args = ModalRoute.of(context)!.settings.arguments
+                as Map<String, dynamic>;
+            final Home home = args['home'];
+            final Account account = args['account'];
+            return Dashboard(home: home, account: account);
+          },
+          '/groupoverview': (context) {
+            final args = ModalRoute.of(context)!.settings.arguments
+                as Map<String, dynamic>;
+            final Home home = args['home'];
+            final String groupId = args['groupId'];
+            return GroupOverview(groupId: groupId, home: home);
+          },
+          '/plantoverview': (context) => const PlantOverview(),
+          '/taskoverview': (context) {
+            final args = ModalRoute.of(context)!.settings.arguments
+                as Map<String, dynamic>;
+            final List<Plant> plants = args['plants'];
+            final List<PlantCareRule> rules = args['rules'];
+            return TaskOverview(plants: plants, rules: rules);
+          },
+          '/profile': (context) => const Profile(),
+          '/homeactivityhistory': (context) => HomeActivityHistory(
+                homeId: ModalRoute.of(context)!.settings.arguments as String,
+              ),
+          '/addplant': (context) {
+            final args = ModalRoute.of(context)!.settings.arguments
+                as Map<String, dynamic>;
+            final Home home = args['home'];
+            final String groupId = args['groupId'];
+            return AddPlant(groupId: groupId, home: home);
+          },
+        };
+        final builder = routes[settings.name];
+        return PageRouteBuilder(
+          settings: settings,
+          pageBuilder: (ctx, anim, sec) => builder!(ctx),
+          transitionDuration: const Duration(milliseconds: 200), // ← faster!
+          reverseTransitionDuration:
+              const Duration(milliseconds: 200), // ← match on pop
+          transitionsBuilder: (ctx, anim, sec, child) {
+            return SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(1, 0),
+                end: Offset.zero,
+              ).chain(CurveTween(curve: Curves.easeOut)).animate(anim),
+              child: child,
+            );
+          },
+        );
       },
+      initialRoute: '/',
       home: const SignIn(),
     );
   }
