@@ -3,8 +3,10 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:frontend/models/home.dart';
 import 'package:frontend/models/plant.dart';
+import 'package:frontend/models/plant_care_rule.dart';
 import 'package:frontend/services/api_client.dart';
 import 'package:frontend/services/image_service.dart';
+import 'package:frontend/services/plant_care_rule_service.dart';
 import 'package:frontend/services/plant_service.dart';
 import 'package:frontend/widgets/custom_scaffold_widget.dart';
 import 'package:frontend/widgets/plant_list_widget.dart';
@@ -23,6 +25,7 @@ class _GroupOverviewState extends State<GroupOverview> {
   List<Plant> plants = [];
   late final PlantService plantService;
   late final ImageService imageService;
+  late final PlantCareRuleService plantCareRuleService;
   bool _loading = true;
 
   @override
@@ -30,6 +33,9 @@ class _GroupOverviewState extends State<GroupOverview> {
     super.initState();
     plantService = PlantService(ApiClient('http://10.0.2.2:8080/api'));
     imageService = ImageService(ApiClient('http://10.0.2.2:8080/api'));
+
+    plantCareRuleService =
+        PlantCareRuleService(ApiClient('http://10.0.2.2:8080/api'));
     _loadPlantsAndImages();
   }
 
@@ -150,5 +156,23 @@ class _GroupOverviewState extends State<GroupOverview> {
         plants = data;
       });
     });
+  }
+
+  void loadTaskData(Plant plant) {
+    plantCareRuleService.getRulesByPlantId(plant.id!).then((data) {
+      setPlantRules(plant, data);
+    });
+  }
+
+  void setPlantRules(Plant plant, List<PlantCareRule> data) {
+    for (int i = 0; i < plants.length; i++) {
+      if (plants[i].id == plant.id) {
+        setState(
+          () {
+            plants[i].plantCareRules = data;
+          },
+        );
+      }
+    }
   }
 }

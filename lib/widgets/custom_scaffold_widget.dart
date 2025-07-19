@@ -7,6 +7,7 @@ class CustomScaffoldWidget extends StatefulWidget {
   final EdgeInsets padding;
   final bool useScrolling;
   final bool useBlur;
+  final Color? color;
 
   const CustomScaffoldWidget({
     super.key,
@@ -14,6 +15,7 @@ class CustomScaffoldWidget extends StatefulWidget {
     this.useScrolling = false,
     required this.children,
     this.useBlur = false,
+    this.color,
   });
 
   @override
@@ -27,16 +29,15 @@ class _CustomScaffoldWidgetState extends State<CustomScaffoldWidget> {
     final theme = Theme.of(context);
 
     return Scaffold(
+      backgroundColor: widget.color ?? colorScheme.surface,
       body: Stack(
         children: [
           Padding(
             padding: widget.padding,
             child: widget.useScrolling
-                ? Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        children: widget.children,
-                      ),
+                ? SingleChildScrollView(
+                    child: Column(
+                      children: widget.children,
                     ),
                   )
                 : Column(

@@ -435,7 +435,7 @@ class _AddPlantState extends State<AddPlant> {
                           children: [
                             Expanded(
                               child: Text(
-                                '${careRules[index].instructions}}',
+                                '${careRules[index].instructions}',
                                 overflow: TextOverflow.ellipsis,
                                 maxLines: 1,
                               ),

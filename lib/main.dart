@@ -69,7 +69,9 @@ class MyApp extends StatelessWidget {
             final String groupId = args['groupId'];
             return GroupOverview(groupId: groupId, home: home);
           },
-          '/plantoverview': (context) => const PlantOverview(),
+          '/plantoverview': (context) => PlantOverview(
+                plant: ModalRoute.of(context)!.settings.arguments as Plant,
+              ),
           '/taskoverview': (context) {
             final args = ModalRoute.of(context)!.settings.arguments
                 as Map<String, dynamic>;
