@@ -249,7 +249,9 @@ class _DashboardState extends State<Dashboard> {
                           ],
                         ),
                         Text(
-                          'You have ${plantsToday.length} task${plantsToday.length > 1 ? 's' : ''} today',
+                          plantsToday.isNotEmpty
+                              ? 'You have ${plantsToday.length} task${plantsToday.length > 1 ? 's' : ''} today'
+                              : 'No tasks left for today!',
                           style: Theme.of(context).textTheme.labelMedium,
                         ),
                       ],
@@ -602,6 +604,7 @@ class _DashboardState extends State<Dashboard> {
   }
 
   void refreshGroupData() {
+    plantsToday.clear();
     groupService.getGroupsByHomeId(widget.home.id!).then((data) {
       setState(() {
         groups = data;
@@ -649,6 +652,13 @@ class _DashboardState extends State<Dashboard> {
           SizedBox(
             width: 16,
           ),
+          plantsToday.isEmpty
+              ? SizedBox(
+                  height: 100,
+                  width: 100,
+                  child: CircularProgressIndicator(),
+                )
+              : Container(),
           for (int i = 0; i < plantsToday.length; i++)
             GestureDetector(
               onTap: () =>
