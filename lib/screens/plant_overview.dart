@@ -2,15 +2,23 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:frontend/l10n/app_localizations.dart';
+import 'package:frontend/models/home_group.dart';
 import 'package:frontend/models/plant.dart';
 import 'package:frontend/models/plant_care_rule.dart';
 import 'package:frontend/services/api_client.dart';
+import 'package:frontend/services/home_group_service.dart';
 import 'package:frontend/services/plant_care_rule_service.dart';
+import 'package:frontend/services/plant_service.dart';
+import 'package:frontend/widgets/custom_input_widget.dart';
 import 'package:frontend/widgets/custom_scaffold_widget.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 
 class PlantOverview extends StatefulWidget {
   final Plant plant;
-  const PlantOverview({super.key, required this.plant});
+  final String homeId;
+  const PlantOverview({super.key, required this.plant, required this.homeId});
 
   @override
   State<PlantOverview> createState() => _PlantOverviewState();
@@ -24,11 +32,43 @@ class _PlantOverviewState extends State<PlantOverview>
   late final PlantCareRuleService plantCareRuleService;
   final weekDays = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
+  final TextEditingController plantNameController = TextEditingController();
+  final TextEditingController plantScientificNameController =
+      TextEditingController();
+  final TextEditingController plantDescriptionController =
+      TextEditingController();
+  final TextEditingController careRuleNameController = TextEditingController();
+  final TextEditingController careRuleInstructionController =
+      TextEditingController();
+  final TextEditingController careRuleWaterAmountController =
+      TextEditingController();
+  final TextEditingController careRuleDescriptionController =
+      TextEditingController();
+  final TextEditingController careRuleDurationController =
+      TextEditingController();
+
+  bool plantNameValid = true;
+  bool plantScientificNameValid = true;
+  bool careRulesValid = true;
+  bool careRuleNameValid = true;
+  bool careRuleInstructionValid = true;
+  bool careRuleDataValid = true;
+  bool careRuleScheduleValid = true;
+
+  List<HomeGroup> groups = [];
+  late final HomeGroupService groupService;
+  late final PlantService plantService;
+  int? selectedGroupIndex;
+  File? imageFile;
+  final imagePicker = ImagePicker();
+
   @override
   void initState() {
     super.initState();
     plantCareRuleService =
         PlantCareRuleService(ApiClient('http://10.0.2.2:8080/api'));
+    groupService = HomeGroupService(ApiClient('http://10.0.2.2:8080/api'));
+    plantService = PlantService(ApiClient('http://10.0.2.2:8080/api'));
     loadPlantCareData();
     _ctrl = AnimationController(
       vsync: this,
@@ -169,12 +209,15 @@ class _PlantOverviewState extends State<PlantOverview>
                                               borderRadius:
                                                   BorderRadius.circular(24),
                                             ),
-                                            child: Center(
-                                              child: Icon(
-                                                Icons.move_down_rounded,
-                                                color: Theme.of(context)
-                                                    .colorScheme
-                                                    .onSurface,
+                                            child: GestureDetector(
+                                              onTap: () => handleChangeGroup(),
+                                              child: Center(
+                                                child: Icon(
+                                                  Icons.image_search_rounded,
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .onSurface,
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -186,12 +229,16 @@ class _PlantOverviewState extends State<PlantOverview>
                                               borderRadius:
                                                   BorderRadius.circular(24),
                                             ),
-                                            child: Center(
-                                              child: Icon(
-                                                Icons.mode_edit_rounded,
-                                                color: Theme.of(context)
-                                                    .colorScheme
-                                                    .onSurface,
+                                            child: GestureDetector(
+                                              onTap: () =>
+                                                  handleEditPlantData(),
+                                              child: Center(
+                                                child: Icon(
+                                                  Icons.mode_edit_rounded,
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .onSurface,
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -203,10 +250,13 @@ class _PlantOverviewState extends State<PlantOverview>
                                               borderRadius:
                                                   BorderRadius.circular(24),
                                             ),
-                                            child: Center(
-                                              child: Icon(
-                                                Icons.delete_forever_rounded,
-                                                color: colorScheme.onPrimary,
+                                            child: GestureDetector(
+                                              onTap: () => handleDeletePlant(),
+                                              child: Center(
+                                                child: Icon(
+                                                  Icons.delete_forever_rounded,
+                                                  color: colorScheme.onPrimary,
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -475,5 +525,234 @@ class _PlantOverviewState extends State<PlantOverview>
         ),
       ),
     );
+  }
+
+  void handleChangeGroup() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return Padding(
+              padding: EdgeInsetsGeometry.symmetric(horizontal: 24),
+              child: Column(
+                children: [],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void handleEditPlantData() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            if (groups.isEmpty) {
+              groupService.getGroupsByHomeId(widget.homeId).then((data) {
+                setState(() {
+                  groups = data;
+                  for (int i = 0; i < groups.length; i++) {
+                    if (widget.plant.groupId == groups[i].id) {
+                      selectedGroupIndex = i;
+                    }
+                  }
+                });
+              });
+            }
+            final colorScheme = Theme.of(context).colorScheme;
+            return Padding(
+              padding:
+                  EdgeInsetsGeometry.symmetric(horizontal: 24, vertical: 32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CustomInputWidget(
+                    controller: plantNameController,
+                    isRequired: true,
+                    isValid: plantNameValid,
+                    label: 'Plant Name',
+                    value: widget.plant.name,
+                  ), //Public Name
+                  CustomInputWidget(
+                    controller: plantScientificNameController,
+                    isRequired: true,
+                    isValid: plantScientificNameValid,
+                    label: 'Scientific Name',
+                    value: widget.plant.scientificName,
+                  ), //Scientific Name
+                  Text(
+                    'Group*',
+                    style: TextStyle(
+                      fontSize: 20,
+                    ),
+                  ),
+                  Container(
+                    margin: EdgeInsets.only(bottom: 24, top: 4),
+                    height: 50,
+                    width: double.infinity,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        spacing: 8,
+                        children: List.generate(groups.length, (index) {
+                          final isSelected = selectedGroupIndex == index;
+                          return ChoiceChip(
+                            label: Text(
+                              groups[index].publicName,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: isSelected
+                                    ? colorScheme.onPrimary
+                                    : colorScheme.secondary,
+                              ),
+                            ),
+                            selected: isSelected,
+                            shape: StadiumBorder(
+                              side: BorderSide(
+                                color: !isSelected
+                                    ? colorScheme.surfaceDim
+                                    : colorScheme.secondary,
+                              ),
+                            ),
+                            backgroundColor: colorScheme.surface,
+                            selectedColor: colorScheme.secondary,
+                            checkmarkColor: colorScheme.surface,
+                            onSelected: (selected) {
+                              setState(() {
+                                selectedGroupIndex = selected ? index : null;
+                              });
+                            },
+                            showCheckmark: false,
+                          );
+                        }),
+                      ),
+                    ),
+                  ),
+                  CustomInputWidget(
+                    controller: plantDescriptionController,
+                    isRequired: false,
+                    isValid: true,
+                    isTextArea: true,
+                    label: 'Description',
+                    value: widget.plant.description ?? '',
+                  ),
+
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Center(
+                      child: GestureDetector(
+                        onTap: () async {
+                          final newPlant = Plant(
+                            groupId: groups[selectedGroupIndex!].id,
+                            name: plantNameController.text,
+                            scientificName: plantScientificNameController.text,
+                            description: plantDescriptionController.text,
+                            id: widget.plant.id,
+                            imageId: widget.plant.imageId,
+                          );
+                          newPlant.image = widget.plant.image;
+
+                          if (imageFile == null && widget.plant.image != null) {
+                            final dir = await getTemporaryDirectory();
+                            final file =
+                                File('${dir.path}/${widget.plant.imageId}');
+
+                            imageFile = await file.writeAsBytes(
+                              widget.plant.image!,
+                              flush: true,
+                            );
+                          }
+                          plantService
+                              .updatePlant(
+                            widget.plant.groupId!,
+                            widget.plant.id!,
+                            newPlant,
+                            imageFile,
+                          )
+                              .then(
+                            (value) {
+                              Navigator.pop(context);
+                              Navigator.of(context).pushReplacementNamed(
+                                '/plantoverview',
+                                arguments: {
+                                  'plant': newPlant,
+                                  'homeId': widget.homeId
+                                },
+                              );
+                            },
+                          );
+                        },
+                        child: Container(
+                          margin: EdgeInsets.only(top: 8, bottom: 8),
+                          width: 350,
+                          height: 50,
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.primary,
+                            borderRadius: BorderRadius.circular(25),
+                          ),
+                          child: Center(
+                            child: Text(
+                              AppLocalizations.of(context)!.save,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .labelLarge!
+                                  .copyWith(
+                                    color:
+                                        Theme.of(context).colorScheme.onPrimary,
+                                  ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void handleDeletePlant() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return Padding(
+              padding: EdgeInsetsGeometry.symmetric(horizontal: 24),
+              child: Column(
+                children: [],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> loadGroupData() async {
+    groupService.getGroupsByHomeId(widget.homeId).then((data) {
+      setState(() {
+        groups = data;
+        for (int i = 0; i < groups.length; i++) {
+          if (widget.plant.groupId == groups[i].id) {
+            selectedGroupIndex = i;
+          }
+        }
+      });
+    });
   }
 }
