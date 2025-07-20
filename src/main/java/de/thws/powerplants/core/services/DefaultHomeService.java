@@ -25,13 +25,13 @@ public class DefaultHomeService implements HomeServicePortIn {
     }
 
     @Override
-    public List<Home> getHomes() {
-        return homeServicePortOut.getHomes();
+    public Optional<Home> getHomeById(UUID homeId) {
+        return homeServicePortOut.getHomeById(homeId);
     }
 
     @Override
-    public Optional<Home> getHomeById(UUID homeId) {
-        return homeServicePortOut.getHomeById(homeId);
+    public Optional<Home> getHomeByIdForAccount(UUID homeId, UUID accountId) {
+        return homeServicePortOut.getHomeByIdForAccount(homeId, accountId);
     }
 
     @Override

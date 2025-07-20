@@ -38,12 +38,10 @@ public class ImageResource {
     }
 
     @GET
-    public Response getImageById(@PathParam("imageId") UUID imageId) {
-
+    public Response getImageByIdWithAuth(@PathParam("imageId") UUID imageId) {
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
-
-        InputStream inputStream = imageService.getImageById(jwtAccountId, imageId);
-
+        InputStream inputStream = imageService.getImageByIdWithAuth(jwtAccountId, imageId);
         return Response.ok(inputStream).build();
     }
+
 }

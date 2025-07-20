@@ -95,4 +95,12 @@ public class JpaPlantService implements PlantServicePortOut {
     public void deletePlantById(UUID groupId, UUID plantId) {
         jpaPlantRepository.deleteById(plantId);
     }
+
+    @Override
+    public Optional<Plant> getPlantByImageId(UUID imageId) {
+        return jpaPlantRepository
+                .find("SELECT p FROM JpaPlant p WHERE p.imageId = ?1", imageId.toString())
+                .firstResultOptional()
+                .map(jpaMapper::toPlant);
+    }
 }

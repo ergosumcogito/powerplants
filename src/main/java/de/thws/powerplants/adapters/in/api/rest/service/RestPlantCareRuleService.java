@@ -6,11 +6,14 @@ import java.util.UUID;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.NotAuthorizedException;
 
 import de.thws.powerplants.adapters.in.api.rest.json.JsonMapper;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonPlantCareRule;
+import de.thws.powerplants.core.domain.Plant;
 import de.thws.powerplants.core.domain.PlantCareRule;
 import de.thws.powerplants.core.ports.in.PlantCareRuleServicePortIn;
+import de.thws.powerplants.core.ports.in.PlantServicePortIn;
 
 @ApplicationScoped
 public class RestPlantCareRuleService {
@@ -19,54 +22,73 @@ public class RestPlantCareRuleService {
     private PlantCareRuleServicePortIn plantCareRuleServicePortIn;
 
     @Inject
+    private PlantServicePortIn plantServicePortIn;
+
+    @Inject
     private JsonMapper jsonMapper;
 
     public RestPlantCareRuleService() {}
 
-    public JsonPlantCareRule createRule(UUID jwtAccountId, UUID plantId, JsonPlantCareRule jsonPlantCareRule) {
-        PlantCareRule plantCareRule = jsonMapper.toPlantCareRule(jsonPlantCareRule);
+    private void assertPlantAccess(UUID jwtAccountId, UUID plantId) {
+        Plant plant = plantServicePortIn.getPlantById(jwtAccountId, plantId)
+                .orElseThrow(() -> new NotAuthorizedException("Plant not found"));
 
+        if (plant.getGroup() == null || plant.getGroup().getHome() == null ||
+                plant.getGroup().getHome().getAccounts().stream().noneMatch(a -> a.getId().equals(jwtAccountId))) {
+            throw new NotAuthorizedException("Access denied");
+        }
+    }
+
+
+    public JsonPlantCareRule createRule(UUID jwtAccountId, UUID plantId, JsonPlantCareRule jsonPlantCareRule) {
+        assertPlantAccess(jwtAccountId, plantId);
+
+        PlantCareRule plantCareRule = jsonMapper.toPlantCareRule(jsonPlantCareRule);
         PlantCareRule result = plantCareRuleServicePortIn.createRule(plantId, plantCareRule);
+
         JsonPlantCareRule jsonResult = jsonMapper.toJsonPlantCareRule(result);
         jsonResult.addLinks(plantId);
-
         return jsonResult;
     }
 
     public List<JsonPlantCareRule> getRules(UUID jwtAccountId, UUID plantId) {
-        List<PlantCareRule> result = plantCareRuleServicePortIn.getRules(plantId);
+        assertPlantAccess(jwtAccountId, plantId);
 
-        return result.stream()
+        return plantCareRuleServicePortIn.getRules(plantId).stream()
                 .map(jsonMapper::toJsonPlantCareRule)
                 .peek(r -> r.addLinks(plantId))
                 .toList();
     }
 
     public Optional<JsonPlantCareRule> getRuleById(UUID jwtAccountId, UUID plantId, UUID ruleId) {
-        Optional<PlantCareRule> plantCareRule = plantCareRuleServicePortIn.getRuleById(plantId, ruleId);
+        assertPlantAccess(jwtAccountId, plantId);
 
-        return plantCareRule.map(jsonMapper::toJsonPlantCareRule).map(json -> {
-            json.addLinks(plantId);
-            return json;
-        });
+        return plantCareRuleServicePortIn.getRuleById(plantId, ruleId)
+                .map(jsonMapper::toJsonPlantCareRule)
+                .map(json -> {
+                    json.addLinks(plantId);
+                    return json;
+                });
     }
 
-    public JsonPlantCareRule updateRuleById(
-            UUID jwtAccountId, UUID plantId, UUID ruleId, JsonPlantCareRule jsonPlantCareRule) {
-        PlantCareRule plantCareRule = jsonMapper.toPlantCareRule(jsonPlantCareRule);
+    public JsonPlantCareRule updateRuleById(UUID jwtAccountId, UUID plantId, UUID ruleId, JsonPlantCareRule jsonPlantCareRule) {
+        assertPlantAccess(jwtAccountId, plantId);
 
+        PlantCareRule plantCareRule = jsonMapper.toPlantCareRule(jsonPlantCareRule);
         PlantCareRule updated = plantCareRuleServicePortIn.updateRuleById(plantId, ruleId, plantCareRule);
+
         JsonPlantCareRule jsonResult = jsonMapper.toJsonPlantCareRule(updated);
         jsonResult.addLinks(plantId);
-
         return jsonResult;
     }
 
     public void deleteRuleById(UUID jwtAccountId, UUID plantId, UUID ruleId) {
+        assertPlantAccess(jwtAccountId, plantId);
         plantCareRuleServicePortIn.deleteRuleById(plantId, ruleId);
     }
 
     public void disableRuleForAccount(UUID jwtAccountId, UUID plantId, UUID ruleId, UUID accountId) {
+        assertPlantAccess(jwtAccountId, plantId);
         plantCareRuleServicePortIn.disableRuleForAccount(plantId, ruleId, accountId);
     }
 }

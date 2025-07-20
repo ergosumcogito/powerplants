@@ -1,7 +1,6 @@
 package de.thws.powerplants.adapters.in.api.rest;
 
 import java.io.InputStream;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -54,16 +53,6 @@ public class AccountResource {
         JsonAccount result = accountService.createAccount(jsonAccount, image);
 
         return Response.status(Response.Status.CREATED).entity(result).build();
-    }
-
-    @GET
-    public Response getAccounts() {
-
-        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
-
-        List<JsonAccount> jsonAccounts = accountService.getAccounts(jwtAccountId);
-
-        return Response.ok(jsonAccounts).build();
     }
 
     @GET
