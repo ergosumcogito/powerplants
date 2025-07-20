@@ -10,6 +10,7 @@ import 'package:frontend/services/api_client.dart';
 import 'package:frontend/services/home_group_service.dart';
 import 'package:frontend/services/plant_care_rule_service.dart';
 import 'package:frontend/services/plant_service.dart';
+import 'package:frontend/widgets/custom_button_widget.dart';
 import 'package:frontend/widgets/custom_input_widget.dart';
 import 'package:frontend/widgets/custom_scaffold_widget.dart';
 import 'package:image_picker/image_picker.dart';
@@ -645,75 +646,50 @@ class _PlantOverviewState extends State<PlantOverview>
                     value: widget.plant.description ?? '',
                   ),
 
-                  Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Center(
-                      child: GestureDetector(
-                        onTap: () async {
-                          final newPlant = Plant(
-                            groupId: groups[selectedGroupIndex!].id,
-                            name: plantNameController.text,
-                            scientificName: plantScientificNameController.text,
-                            description: plantDescriptionController.text,
-                            id: widget.plant.id,
-                            imageId: widget.plant.imageId,
-                          );
-                          newPlant.image = widget.plant.image;
+                  CustomButtonWidget(
+                    text: AppLocalizations.of(context)!.save,
+                    onTap: () async {
+                      final newPlant = Plant(
+                        groupId: groups[selectedGroupIndex!].id,
+                        name: plantNameController.text,
+                        scientificName: plantScientificNameController.text,
+                        description: plantDescriptionController.text,
+                        id: widget.plant.id,
+                        imageId: widget.plant.imageId,
+                      );
+                      newPlant.image = widget.plant.image;
 
-                          if (imageFile == null && widget.plant.image != null) {
-                            final dir = await getTemporaryDirectory();
-                            final file =
-                                File('${dir.path}/${widget.plant.imageId}');
+                      if (imageFile == null && widget.plant.image != null) {
+                        final dir = await getTemporaryDirectory();
+                        final file =
+                            File('${dir.path}/${widget.plant.imageId}');
 
-                            imageFile = await file.writeAsBytes(
-                              widget.plant.image!,
-                              flush: true,
-                            );
-                          }
-                          plantService
-                              .updatePlant(
-                            widget.plant.groupId!,
-                            widget.plant.id!,
-                            newPlant,
-                            imageFile,
-                          )
-                              .then(
-                            (value) {
-                              Navigator.pop(context);
-                              Navigator.of(context).pushReplacementNamed(
-                                '/plantoverview',
-                                arguments: {
-                                  'plant': newPlant,
-                                  'homeId': widget.homeId
-                                },
-                              );
+                        imageFile = await file.writeAsBytes(
+                          widget.plant.image!,
+                          flush: true,
+                        );
+                      }
+                      plantService
+                          .updatePlant(
+                        widget.plant.groupId!,
+                        widget.plant.id!,
+                        newPlant,
+                        imageFile,
+                      )
+                          .then(
+                        (value) {
+                          Navigator.pop(context);
+                          Navigator.of(context).pushReplacementNamed(
+                            '/plantoverview',
+                            arguments: {
+                              'plant': newPlant,
+                              'homeId': widget.homeId
                             },
                           );
                         },
-                        child: Container(
-                          margin: EdgeInsets.only(top: 8, bottom: 8),
-                          width: 350,
-                          height: 50,
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primary,
-                            borderRadius: BorderRadius.circular(25),
-                          ),
-                          child: Center(
-                            child: Text(
-                              AppLocalizations.of(context)!.save,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelLarge!
-                                  .copyWith(
-                                    color:
-                                        Theme.of(context).colorScheme.onPrimary,
-                                  ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                      );
+                    },
+                  )
                 ],
               ),
             );
@@ -726,15 +702,51 @@ class _PlantOverviewState extends State<PlantOverview>
   void handleDeletePlant() {
     showModalBottomSheet(
       context: context,
-      isScrollControlled: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setState) {
             return Padding(
-              padding: EdgeInsetsGeometry.symmetric(horizontal: 24),
+              padding:
+                  EdgeInsetsGeometry.symmetric(horizontal: 24, vertical: 32),
               child: Column(
-                children: [],
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Warning',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  SizedBox(
+                    height: 32,
+                  ),
+                  Text(
+                    'Are you sure you want to delete this plant? This is irreversable!',
+                  ),
+                  SizedBox(
+                    height: 64,
+                  ),
+                  CustomButtonWidget(
+                    text: 'Delete',
+                    onTap: () {
+                      plantService
+                          .deletePlant(
+                        widget.plant.groupId!,
+                        widget.plant.id!,
+                      )
+                          .then((value) {
+                        Navigator.of(context).pop();
+                      });
+                    },
+                  ),
+                  CustomButtonWidget(
+                    text: 'Cancel',
+                    isPrimaryType: false,
+                    onTap: () {
+                      Navigator.of(context).pop();
+                    },
+                  ),
+                ],
               ),
             );
           },
