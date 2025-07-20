@@ -106,202 +106,228 @@ class _ProfileState extends State<Profile> {
                   topRight: Radius.circular(25),
                 ),
               ),
-              child: Container(
-                margin: EdgeInsets.only(top: 100),
-                child: Column(
-                  children: [
-                    Text(
-                      account!.publicName!,
-                      style: TextStyle(
-                        color: colorScheme.onSurface,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    Text(
-                      account!.id!,
-                      style: TextStyle(
-                        color: colorScheme.onSurface,
-                        fontSize: 14,
-                      ),
-                    ),
-                    SizedBox(
-                      height: 24,
-                    ),
-                    Container(
-                      width: 350,
-                      height: 100,
-                      decoration: BoxDecoration(
-                        color: colorScheme.surface,
-                        borderRadius: BorderRadius.all(Radius.circular(25)),
-                        border: Border.all(
-                          color: colorScheme.surfaceDim,
-                          width: 2,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SvgPicture.asset(
-                                'assets/icons/plant.svg',
-                                width: 24,
-                                height: 24,
-                                colorFilter: ColorFilter.mode(
-                                  colorScheme.onSurface,
-                                  BlendMode.srcIn,
-                                ),
-                              ),
-                              Container(
-                                padding: EdgeInsets.only(top: 4),
-                                child: Text(
-                                  plants.length.toString(),
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w900,
-                                    color: colorScheme.primary,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                'Plants',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Container(
-                            width: 2,
-                            color: colorScheme.surfaceDim,
-                            margin: EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.done_all_rounded,
-                                size: 24,
-                                color: colorScheme.onSurface,
-                              ),
-                              Container(
-                                padding: EdgeInsets.only(top: 4),
-                                child: Text(
-                                  groups.length.toString(),
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w900,
-                                    color: colorScheme.primary,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                'Groups',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Container(
-                            width: 2,
-                            color: colorScheme.surfaceDim,
-                            margin: EdgeInsets.symmetric(vertical: 8),
-                          ),
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.house_siding_rounded,
-                                size: 24,
-                                color: colorScheme.onSurface,
-                              ),
-                              Container(
-                                padding: EdgeInsets.only(top: 4),
-                                child: Text(
-                                  homes.length.toString(),
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w900,
-                                    color: colorScheme.primary,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                'Homes',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.only(
-                          left: 24,
-                          top: 24,
-                        ),
-                        child: Text(
-                          'Settings',
-                          style: TextStyle(
-                            fontSize: 20,
-                            color: colorScheme.onSurface,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(32.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        GestureDetector(
+                          onTap: () => Navigator.of(context).pop(),
+                          child: Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            color: Theme.of(context).colorScheme.onSurface,
+                            size: 32,
                           ),
                         ),
-                      ),
-                    ),
-                    Container(
-                      margin: EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 8,
-                      ),
-                      child: Column(
-                        children: List.generate(
-                          settings.length,
-                          (index) => buildSettings(index),
-                        ),
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.only(
-                          left: 24,
-                          top: 16,
-                        ),
-                        child: Text(
-                          'Your last activities',
-                          style: TextStyle(
-                            fontSize: 20,
-                            color: colorScheme.onSurface,
+                        GestureDetector(
+                          onTap: () async {
+                            Navigator.of(context).popUntil(
+                              (route) => false,
+                            );
+                            Navigator.of(context).pushNamed('/signin');
+                          },
+                          child: Icon(
+                            Icons.logout,
+                            color: Theme.of(context).colorScheme.onSurface,
+                            size: 32,
                           ),
-                        ),
+                        )
+                      ],
+                    ),
+                  ),
+                  Text(
+                    account!.publicName!,
+                    style: TextStyle(
+                      color: colorScheme.onSurface,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  Text(
+                    account!.id!,
+                    style: TextStyle(
+                      color: colorScheme.onSurface,
+                      fontSize: 14,
+                    ),
+                  ),
+                  SizedBox(
+                    height: 24,
+                  ),
+                  Container(
+                    width: 350,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      color: colorScheme.surface,
+                      borderRadius: BorderRadius.all(Radius.circular(25)),
+                      border: Border.all(
+                        color: colorScheme.surfaceDim,
+                        width: 2,
                       ),
                     ),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.vertical,
-                          child: Column(
-                            children: List.generate(
-                              lastActivities.length,
-                              (index) => CustomActivityListWidget(
-                                  plantName: lastActivities[index]),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SvgPicture.asset(
+                              'assets/icons/plant.svg',
+                              width: 24,
+                              height: 24,
+                              colorFilter: ColorFilter.mode(
+                                colorScheme.onSurface,
+                                BlendMode.srcIn,
+                              ),
                             ),
+                            Container(
+                              padding: EdgeInsets.only(top: 4),
+                              child: Text(
+                                plants.length.toString(),
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w900,
+                                  color: colorScheme.primary,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'Plants',
+                              style: TextStyle(
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Container(
+                          width: 2,
+                          color: colorScheme.surfaceDim,
+                          margin: EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.done_all_rounded,
+                              size: 24,
+                              color: colorScheme.onSurface,
+                            ),
+                            Container(
+                              padding: EdgeInsets.only(top: 4),
+                              child: Text(
+                                groups.length.toString(),
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w900,
+                                  color: colorScheme.primary,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'Groups',
+                              style: TextStyle(
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Container(
+                          width: 2,
+                          color: colorScheme.surfaceDim,
+                          margin: EdgeInsets.symmetric(vertical: 8),
+                        ),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.house_siding_rounded,
+                              size: 24,
+                              color: colorScheme.onSurface,
+                            ),
+                            Container(
+                              padding: EdgeInsets.only(top: 4),
+                              child: Text(
+                                homes.length.toString(),
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w900,
+                                  color: colorScheme.primary,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'Homes',
+                              style: TextStyle(
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        left: 24,
+                        top: 24,
+                      ),
+                      child: Text(
+                        'Settings',
+                        style: TextStyle(
+                          fontSize: 20,
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    margin: EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 8,
+                    ),
+                    child: Column(
+                      children: List.generate(
+                        settings.length,
+                        (index) => buildSettings(index),
+                      ),
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        left: 24,
+                        top: 16,
+                      ),
+                      child: Text(
+                        'Your last activities',
+                        style: TextStyle(
+                          fontSize: 20,
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.vertical,
+                        child: Column(
+                          children: List.generate(
+                            lastActivities.length,
+                            (index) => CustomActivityListWidget(
+                                plantName: lastActivities[index]),
                           ),
                         ),
                       ),
-                    )
-                  ],
-                ),
+                    ),
+                  )
+                ],
               ),
             ),
           ),
