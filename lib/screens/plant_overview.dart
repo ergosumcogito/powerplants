@@ -63,6 +63,17 @@ class _PlantOverviewState extends State<PlantOverview>
   File? imageFile;
   final imagePicker = ImagePicker();
 
+  Future<void> _pickImage(ImageSource source) async {
+    final picked = await imagePicker.pickImage(
+      source: source,
+      maxWidth: 800,
+      imageQuality: 80,
+    );
+    if (picked != null) {
+      setState(() => imageFile = File(picked.path));
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -211,7 +222,7 @@ class _PlantOverviewState extends State<PlantOverview>
                                                   BorderRadius.circular(24),
                                             ),
                                             child: GestureDetector(
-                                              onTap: () => handleChangeGroup(),
+                                              onTap: () => handleCHangeImage(),
                                               child: Center(
                                                 child: Icon(
                                                   Icons.image_search_rounded,
@@ -528,23 +539,26 @@ class _PlantOverviewState extends State<PlantOverview>
     );
   }
 
-  void handleChangeGroup() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setState) {
-            return Padding(
-              padding: EdgeInsetsGeometry.symmetric(horizontal: 24),
-              child: Column(
-                children: [],
-              ),
-            );
-          },
-        );
-      },
-    );
+  void handleCHangeImage() {
+    _pickImage(ImageSource.gallery).then((value) async {
+      widget.plant.image = await imageFile!.readAsBytes();
+      plantService
+          .updatePlant(
+        widget.plant.groupId!,
+        widget.plant.id!,
+        widget.plant,
+        imageFile,
+      )
+          .then(
+        (value) {
+          Navigator.pop(context);
+          Navigator.of(context).pushReplacementNamed(
+            '/plantoverview',
+            arguments: {'plant': widget.plant, 'homeId': widget.homeId},
+          );
+        },
+      );
+    });
   }
 
   void handleEditPlantData() {
