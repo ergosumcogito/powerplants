@@ -7,7 +7,7 @@ class Plant {
   final String scientificName;
   final String? description;
   final String? imageId;
-  final String? groupId;
+  String? groupId;
   List<PlantCareRule>? plantCareRules;
   Uint8List? image;
 

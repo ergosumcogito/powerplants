@@ -6,11 +6,12 @@ import 'package:frontend/models/plant.dart';
 class PlantListWidget extends StatefulWidget {
   final VoidCallback? onDelete;
   final Plant plant;
-
+  final String homeId;
   const PlantListWidget({
     super.key,
     required this.plant,
     this.onDelete,
+    required this.homeId,
   });
 
   @override
@@ -48,8 +49,13 @@ class _PlantListWidgetState extends State<PlantListWidget> {
             : null,
         child: GestureDetector(
           onTap: () {
-            Navigator.of(context)
-                .pushNamed('/plantoverview', arguments: widget.plant);
+            Navigator.of(context).pushNamed(
+              '/plantoverview',
+              arguments: {
+                'plant': widget.plant,
+                'homeId': widget.homeId,
+              },
+            );
           },
           child: Stack(
             children: [

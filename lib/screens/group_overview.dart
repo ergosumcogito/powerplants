@@ -44,6 +44,9 @@ class _GroupOverviewState extends State<GroupOverview> {
       final data = await plantService.getPlantsByGroupId(widget.groupId);
       setState(() {
         plants = data;
+        for (int i = 0; i < plants.length; i++) {
+          plants[i].groupId = widget.groupId;
+        }
         _loading = false;
       });
     } catch (e) {
@@ -121,6 +124,7 @@ class _GroupOverviewState extends State<GroupOverview> {
                             for (final plant in plants)
                               PlantListWidget(
                                 plant: plant,
+                                homeId: widget.home.id!,
                                 onDelete: () => {
                                   setState(() {
                                     plantService
