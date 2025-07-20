@@ -1,0 +1,80 @@
+\subsection*{Übersicht Verzeichnisse und Dateien (Backend)}
+
+\textbf{Daniyar Sabirov}
+
+\phantomsection
+\addcontentsline{toc}{subsection}{4.5 Übersicht Verzeichnisse und Dateien (Backend) (Daniyar Sabirov)}
+
+Die folgende Tabelle bietet eine strukturierte Übersicht der wichtigsten Verzeichnisse und zentralen Dateien im Backend-Teil des Projekts Powerplants. Die Organisation folgt dem Prinzip der hexagonalen Architektur, bei dem die Geschäftslogik (Core) von den Schnittstellen zur Außenwelt (Adapters) und der Infrastruktur (Infrastructure) getrennt ist.
+
+\vspace{1em}
+
+\begin{table}[H]
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{|p{0.33\textwidth}|p{0.63\textwidth}|}
+        \hline
+        \textbf{Verzeichnis/Datei} & \textbf{Beschreibung} \\
+        \hline
+        \texttt{src/main/java} & Hauptverzeichnis für den gesamten Backend-Quellcode \\
+        \hline
+        \texttt{de.thws.powerplants} & Zentrales Package des Projekts \\
+        \hline
+        \texttt{adapters} & Externe Schnittstellen (REST-API, Persistence) \\
+        \hline
+        \texttt{adapters.in.api.rest} & Eingehende REST-API:
+        \begin{itemize}[leftmargin=1em, itemsep=0pt, topsep=3pt]
+            \item \texttt{auth} – JWT-Authentifizierung
+            \item \texttt{json} – DTO-Klassen für Request/Response
+            \item \texttt{service} – REST-Logik
+            \item \texttt{resource} – z.\,B. \texttt{AccountResource}, \texttt{PlantResource}, \texttt{PlantCareRuleResource}
+        \end{itemize} \\
+        \hline
+        \texttt{adapters.out.persistance} & Ausgehende Persistenzanbindung:
+        \begin{itemize}[leftmargin=1em, itemsep=0pt, topsep=3pt]
+            \item \texttt{jpa.entities} – Entity-Klassen für Datenbankobjekte
+            \item \texttt{jpa.repository} – JPA-Repositories
+            \item \texttt{jpa.service} – Zugriff auf Datenbank
+            \item \texttt{s3} – Zugriff auf S3 (\texttt{S3ClientProducer}, \texttt{S3ImageService})
+        \end{itemize} \\
+        \hline
+        \texttt{core} & Geschäftslogik der Anwendung \\
+        \hline
+        \texttt{core.domain} & Domänenklassen (z.\,B. Account, Home, Plant) \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\vspace{1em}
+
+
+
+\begin{table}[H]
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{|p{0.33\textwidth}|p{0.63\textwidth}|}
+        \hline
+        \textbf{Verzeichnis/Datei} & \textbf{Beschreibung} \\
+        \hline
+        \texttt{core.ports.in / core.ports.out} & Schnittstellen zwischen Anwendung und Außenwelt \\
+        \hline
+        \texttt{core.services} & Implementierung der Use Cases in \texttt{Service}- und Default...Service-Klassen \\
+        \hline
+        \texttt{infrastructure} & Technische Infrastruktur und Einstiegspunkt der App \\
+        \hline
+        \texttt{PowerplantsApplication} & Hauptklasse der Anwendung \\
+        \hline
+        \texttt{Program} & Bootstrap und App-Verwaltung \\
+        \hline
+        \texttt{resources} & Ressourcenverzeichnis für Konfiguration und Datenbank \\
+        \hline
+        \texttt{application.properties} & Konfigurationsdatei (Datenbank, S3, JWT, u.\,a.) \\
+        \hline
+        \texttt{1-init.sql} & Initialisierungsskript für Datenbank (z.\,B. Tabellen: \texttt{account}, \texttt{plant}) \\
+        \hline
+        \texttt{2-create-test-data.sql} & Beispielhafte Testdaten für Accounts, Homes etc. \\
+        \hline
+        \texttt{src/test/java} & Unit- und Integrationstests \\
+        \hline
+        \texttt{README.md} & Projektbeschreibung und Setup-Hinweise \\
+        \hline
+    \end{tabular}
+\end{table}
