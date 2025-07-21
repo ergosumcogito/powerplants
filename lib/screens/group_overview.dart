@@ -60,104 +60,99 @@ class _GroupOverviewState extends State<GroupOverview> {
       children: [
         Expanded(
           child: Center(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 64, left: 24, right: 24),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 24),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        GestureDetector(
-                          onTap: () => {
-                            setState(() {
-                              Navigator.of(context).pushNamed(
-                                '/addplant',
-                                arguments: {
-                                  'groupId': widget.groupId,
-                                  'home': widget.home,
-                                },
-                              ).then((result) {
-                                setState(() {
-                                  loadPlantData();
-                                });
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      GestureDetector(
+                        onTap: () => {
+                          setState(() {
+                            Navigator.of(context).pushNamed(
+                              '/addplant',
+                              arguments: {
+                                'groupId': widget.groupId,
+                                'home': widget.home,
+                              },
+                            ).then((result) {
+                              setState(() {
+                                loadPlantData();
                               });
-                            }),
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8.0,
-                            ),
-                            height: 30,
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surfaceDim,
-                              borderRadius: BorderRadius.circular(15),
-                            ),
-                            child: Row(
-                              spacing: 4,
-                              children: [
-                                Icon(
-                                  Icons.add_box_outlined,
-                                  color:
-                                      Theme.of(context).colorScheme.onSurface,
-                                ),
-                                Text(
-                                  'Create a new plant',
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ],
-                            ),
+                            });
+                          }),
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8.0,
+                          ),
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.surfaceDim,
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: Row(
+                            spacing: 4,
+                            children: [
+                              Icon(
+                                Icons.add_box_outlined,
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
+                              Text(
+                                'Create a new plant',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.vertical,
-                        child: Column(
-                          children: [
-                            if (plants.isEmpty)
-                              Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 24),
-                                child: Text(
-                                  AppLocalizations.of(context)!
-                                      .group_overview_no_plants,
-                                  style: TextStyle(
-                                      fontSize: 16, color: Colors.grey),
-                                ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.vertical,
+                      child: Column(
+                        children: [
+                          if (plants.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 24),
+                              child: Text(
+                                AppLocalizations.of(context)!
+                                    .group_overview_no_plants,
+                                style:
+                                    TextStyle(fontSize: 16, color: Colors.grey),
                               ),
-                            for (final plant in plants)
-                              PlantListWidget(
-                                plant: plant,
-                                home: widget.home,
-                                onDelete: () => {
-                                  setState(() {
-                                    plantService
-                                        .deletePlant(widget.groupId, plant.id!)
-                                        .then((value) {
-                                      setState(() {
-                                        plants.remove(plant);
-                                      });
+                            ),
+                          for (final plant in plants)
+                            PlantListWidget(
+                              plant: plant,
+                              home: widget.home,
+                              onDelete: () => {
+                                setState(() {
+                                  plantService
+                                      .deletePlant(widget.groupId, plant.id!)
+                                      .then((value) {
+                                    setState(() {
+                                      plants.remove(plant);
                                     });
-                                  }),
-                                },
-                              ),
-                          ],
-                        ),
+                                  });
+                                }),
+                              },
+                            ),
+                        ],
                       ),
                     ),
                   ),
-                  SizedBox(
-                    height: 50,
-                  ),
-                ],
-              ),
+                ),
+                SizedBox(
+                  height: 50,
+                ),
+              ],
             ),
           ),
         ),
