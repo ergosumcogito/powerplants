@@ -10,6 +10,7 @@ import 'package:frontend/services/api_client.dart';
 import 'package:frontend/services/home_group_service.dart';
 import 'package:frontend/services/plant_care_rule_service.dart';
 import 'package:frontend/services/plant_service.dart';
+import 'package:frontend/util/care_rule_ui.dart';
 import 'package:frontend/widgets/custom_button_widget.dart';
 import 'package:frontend/widgets/custom_input_widget.dart';
 import 'package:frontend/widgets/custom_scaffold_widget.dart';
@@ -353,6 +354,54 @@ class _PlantOverviewState extends State<PlantOverview>
                                                   .plant.plantCareRules!.length;
                                           i++)
                                         displayCareRulesEditable(i),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 4.0,
+                                        ),
+                                        child: GestureDetector(
+                                          onTap: () async {
+                                            final newRule = await CareRuleUI
+                                                .showAddRuleDialog(
+                                              widget.plant,
+                                              context,
+                                            );
+
+                                            if (newRule != null) {
+                                              plantCareRuleService
+                                                  .createRule(
+                                                      widget.plant.id!, newRule)
+                                                  .then((value) {
+                                                Navigator.of(context)
+                                                    .pushReplacementNamed(
+                                                  '/plantoverview',
+                                                  arguments: {
+                                                    'plant': widget.plant,
+                                                    'homeId': widget.homeId
+                                                  },
+                                                );
+                                              });
+                                            }
+                                          },
+                                          child: Container(
+                                            width: double.infinity,
+                                            height: 50,
+                                            decoration: BoxDecoration(
+                                              color: colorScheme.surfaceDim,
+                                              border: Border.all(
+                                                color: colorScheme.surface,
+                                                width: 2,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(15),
+                                            ),
+                                            child: Icon(
+                                              Icons.add,
+                                              size: 32,
+                                              color: colorScheme.surface,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
                                     ],
                                   )
                                 : Container(),
