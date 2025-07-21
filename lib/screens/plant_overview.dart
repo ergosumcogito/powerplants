@@ -559,7 +559,8 @@ class _PlantOverviewState extends State<PlantOverview>
                       child: GestureDetector(
                         onTap: () {
                           setState(() {
-                            // widget.plant.plantCareRules!.removeAt(index);
+                            handleDeleteCareRule(
+                                widget.plant.plantCareRules![index]);
                           });
                         },
                         child: Container(
@@ -829,5 +830,68 @@ class _PlantOverviewState extends State<PlantOverview>
         }
       });
     });
+  }
+
+  void handleDeleteCareRule(PlantCareRule plantCareRule) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return Padding(
+              padding:
+                  EdgeInsetsGeometry.symmetric(horizontal: 24, vertical: 32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Warning',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  SizedBox(
+                    height: 32,
+                  ),
+                  Text(
+                    'Are you sure you want to delete this care rule? This is irreversable!',
+                  ),
+                  SizedBox(
+                    height: 64,
+                  ),
+                  CustomButtonWidget(
+                    text: 'Delete',
+                    onTap: () {
+                      plantCareRuleService
+                          .deleteRule(
+                        widget.plant.id!,
+                        plantCareRule.id!,
+                      )
+                          .then((value) {
+                        Navigator.of(context).pop();
+                        Navigator.of(context).pushReplacementNamed(
+                          '/plantoverview',
+                          arguments: {
+                            'plant': widget.plant,
+                            'homeId': widget.homeId
+                          },
+                        );
+                      });
+                    },
+                  ),
+                  CustomButtonWidget(
+                    text: 'Cancel',
+                    isPrimaryType: false,
+                    onTap: () {
+                      Navigator.of(context).pop();
+                    },
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 }
