@@ -416,7 +416,7 @@ class _PlantOverviewState extends State<PlantOverview>
                                             decoration: BoxDecoration(
                                               color: colorScheme.surfaceDim,
                                               border: Border.all(
-                                                color: colorScheme.surface,
+                                                color: colorScheme.onSurface,
                                                 width: 2,
                                               ),
                                               borderRadius:
@@ -425,7 +425,7 @@ class _PlantOverviewState extends State<PlantOverview>
                                             child: Icon(
                                               Icons.add,
                                               size: 32,
-                                              color: colorScheme.surface,
+                                              color: colorScheme.onSurface,
                                             ),
                                           ),
                                         ),
