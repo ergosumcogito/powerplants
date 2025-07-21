@@ -1,17 +1,18 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:frontend/models/home.dart';
 import 'package:frontend/models/plant.dart';
 
 class PlantListWidget extends StatefulWidget {
   final VoidCallback? onDelete;
   final Plant plant;
-  final String homeId;
+  final Home home;
   const PlantListWidget({
     super.key,
     required this.plant,
     this.onDelete,
-    required this.homeId,
+    required this.home,
   });
 
   @override
@@ -53,9 +54,18 @@ class _PlantListWidgetState extends State<PlantListWidget> {
               '/plantoverview',
               arguments: {
                 'plant': widget.plant,
-                'homeId': widget.homeId,
+                'home': widget.home,
               },
             );
+            // .then((value) {
+            //   Navigator.of(context).pushReplacementNamed(
+            //     '/groupoverview',
+            //     arguments: {
+            //       'groupId': widget.plant.groupId,
+            //       'home': widget.home,
+            //     },
+            //   );
+            // });
           },
           child: Stack(
             children: [

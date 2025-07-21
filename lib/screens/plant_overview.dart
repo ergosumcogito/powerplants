@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:frontend/l10n/app_localizations.dart';
+import 'package:frontend/models/home.dart';
 import 'package:frontend/models/home_group.dart';
 import 'package:frontend/models/plant.dart';
 import 'package:frontend/models/plant_care_rule.dart';
@@ -19,8 +20,8 @@ import 'package:path_provider/path_provider.dart';
 
 class PlantOverview extends StatefulWidget {
   final Plant plant;
-  final String homeId;
-  const PlantOverview({super.key, required this.plant, required this.homeId});
+  final Home home;
+  const PlantOverview({super.key, required this.plant, required this.home});
 
   @override
   State<PlantOverview> createState() => _PlantOverviewState();
@@ -57,6 +58,7 @@ class _PlantOverviewState extends State<PlantOverview>
   bool careRuleDataValid = true;
   bool careRuleScheduleValid = true;
 
+  HomeGroup? currentGroup;
   List<HomeGroup> groups = [];
   late final HomeGroupService groupService;
   late final PlantService plantService;
@@ -83,6 +85,7 @@ class _PlantOverviewState extends State<PlantOverview>
     groupService = HomeGroupService(ApiClient('http://10.0.2.2:8080/api'));
     plantService = PlantService(ApiClient('http://10.0.2.2:8080/api'));
     loadPlantCareData();
+    loadGroupData();
     _ctrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
@@ -197,13 +200,19 @@ class _PlantOverviewState extends State<PlantOverview>
                                           spacing: 8,
                                           children: [
                                             Icon(
-                                              Icons.info_outline_rounded,
+                                              Icons.grid_view_rounded,
                                               size: 24,
                                               color: Theme.of(context)
                                                   .colorScheme
                                                   .onSurface,
                                             ),
-                                            Text('Plant Statistics'),
+                                            Text(
+                                              // getGroupById(
+                                              currentGroup != null
+                                                  ? currentGroup!.publicName
+                                                  : '',
+                                              // ).publicName,
+                                            ),
                                           ],
                                         ),
                                       ),
@@ -223,7 +232,7 @@ class _PlantOverviewState extends State<PlantOverview>
                                                   BorderRadius.circular(24),
                                             ),
                                             child: GestureDetector(
-                                              onTap: () => handleCHangeImage(),
+                                              onTap: () => handleChangeImage(),
                                               child: Center(
                                                 child: Icon(
                                                   Icons.image_search_rounded,
@@ -243,8 +252,27 @@ class _PlantOverviewState extends State<PlantOverview>
                                                   BorderRadius.circular(24),
                                             ),
                                             child: GestureDetector(
-                                              onTap: () =>
-                                                  handleEditPlantData(),
+                                              onTap: () async {
+                                                final newPlant =
+                                                    await handleEditPlantData();
+
+                                                if (newPlant == null) return;
+
+                                                await plantService.updatePlant(
+                                                  widget.plant.groupId!,
+                                                  widget.plant.id!,
+                                                  newPlant,
+                                                  imageFile,
+                                                );
+                                                Navigator.of(context)
+                                                    .pushReplacementNamed(
+                                                  '/plantoverview',
+                                                  arguments: {
+                                                    'plant': newPlant,
+                                                    'home': widget.home
+                                                  },
+                                                );
+                                              },
                                               child: Center(
                                                 child: Icon(
                                                   Icons.mode_edit_rounded,
@@ -376,7 +404,7 @@ class _PlantOverviewState extends State<PlantOverview>
                                                   '/plantoverview',
                                                   arguments: {
                                                     'plant': widget.plant,
-                                                    'homeId': widget.homeId
+                                                    'home': widget.home
                                                   },
                                                 );
                                               });
@@ -589,7 +617,7 @@ class _PlantOverviewState extends State<PlantOverview>
     );
   }
 
-  void handleCHangeImage() {
+  void handleChangeImage() {
     _pickImage(ImageSource.gallery).then((value) async {
       widget.plant.image = await imageFile!.readAsBytes();
       plantService
@@ -601,18 +629,20 @@ class _PlantOverviewState extends State<PlantOverview>
       )
           .then(
         (value) {
-          Navigator.pop(context);
+          Navigator.of(context).pop();
           Navigator.of(context).pushReplacementNamed(
             '/plantoverview',
-            arguments: {'plant': widget.plant, 'homeId': widget.homeId},
+            arguments: {'plant': widget.plant, 'home': widget.home},
           );
         },
       );
     });
   }
 
-  void handleEditPlantData() {
-    showModalBottomSheet(
+  Future<Plant?> handleEditPlantData() {
+    final rootContext = context;
+
+    return showModalBottomSheet<Plant>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -620,7 +650,7 @@ class _PlantOverviewState extends State<PlantOverview>
         return StatefulBuilder(
           builder: (context, setState) {
             if (groups.isEmpty) {
-              groupService.getGroupsByHomeId(widget.homeId).then((data) {
+              groupService.getGroupsByHomeId(widget.home.id!).then((data) {
                 setState(() {
                   groups = data;
                   for (int i = 0; i < groups.length; i++) {
@@ -733,25 +763,7 @@ class _PlantOverviewState extends State<PlantOverview>
                           flush: true,
                         );
                       }
-                      plantService
-                          .updatePlant(
-                        widget.plant.groupId!,
-                        widget.plant.id!,
-                        newPlant,
-                        imageFile,
-                      )
-                          .then(
-                        (value) {
-                          Navigator.pop(context);
-                          Navigator.of(context).pushReplacementNamed(
-                            '/plantoverview',
-                            arguments: {
-                              'plant': newPlant,
-                              'homeId': widget.homeId
-                            },
-                          );
-                        },
-                      );
+                      Navigator.of(context).pop(newPlant);
                     },
                   )
                 ],
@@ -820,12 +832,14 @@ class _PlantOverviewState extends State<PlantOverview>
   }
 
   Future<void> loadGroupData() async {
-    groupService.getGroupsByHomeId(widget.homeId).then((data) {
+    groupService.getGroupsByHomeId(widget.home.id!).then((data) {
+      if (!mounted) return;
       setState(() {
         groups = data;
         for (int i = 0; i < groups.length; i++) {
           if (widget.plant.groupId == groups[i].id) {
             selectedGroupIndex = i;
+            currentGroup = groups[i];
           }
         }
       });
@@ -873,7 +887,7 @@ class _PlantOverviewState extends State<PlantOverview>
                           '/plantoverview',
                           arguments: {
                             'plant': widget.plant,
-                            'homeId': widget.homeId
+                            'home': widget.home
                           },
                         );
                       });

@@ -66,8 +66,7 @@ class _GroupOverviewState extends State<GroupOverview> {
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   Padding(
-                    padding:
-                        const EdgeInsets.only(top: 24, left: 16, right: 16),
+                    padding: const EdgeInsets.only(top: 24),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
@@ -88,15 +87,27 @@ class _GroupOverviewState extends State<GroupOverview> {
                             }),
                           },
                           child: Container(
-                            width: 30,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8.0,
+                            ),
                             height: 30,
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surface,
+                              color: Theme.of(context).colorScheme.surfaceDim,
                               borderRadius: BorderRadius.circular(15),
                             ),
-                            child: Icon(
-                              Icons.add_rounded,
-                              color: Theme.of(context).colorScheme.onSurface,
+                            child: Row(
+                              spacing: 4,
+                              children: [
+                                Icon(
+                                  Icons.add_box_outlined,
+                                  color:
+                                      Theme.of(context).colorScheme.onSurface,
+                                ),
+                                Text(
+                                  'Create a new plant',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -124,7 +135,7 @@ class _GroupOverviewState extends State<GroupOverview> {
                             for (final plant in plants)
                               PlantListWidget(
                                 plant: plant,
-                                homeId: widget.home.id!,
+                                home: widget.home,
                                 onDelete: () => {
                                   setState(() {
                                     plantService

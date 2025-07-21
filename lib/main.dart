@@ -72,12 +72,12 @@ class MyApp extends StatelessWidget {
           '/plantoverview': (context) {
             final args = ModalRoute.of(context)!.settings.arguments
                 as Map<String, dynamic>;
-            final String homeId = args['homeId'];
+            final Home home = args['home'];
             final Plant plant = args['plant'];
 
             return PlantOverview(
               plant: plant,
-              homeId: homeId,
+              home: home,
             );
           },
           '/taskoverview': (context) {
