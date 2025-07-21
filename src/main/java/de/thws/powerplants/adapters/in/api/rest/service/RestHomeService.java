@@ -63,15 +63,14 @@ public class RestHomeService {
     }
 
     public Optional<JsonHome> getHomeById(UUID jwtAccountId, UUID homeId) {
-        assertHasAccessToHome(jwtAccountId, homeId);
-
-        return homeServicePortIn.getHomeById(homeId)
+        return homeServicePortIn.getHomeByIdForAccount(homeId, jwtAccountId)
                 .map(jsonMapper::toJsonHome)
                 .map(json -> {
                     json.addLinks();
                     return json;
                 });
     }
+
 
     public JsonHome updateHomeById(UUID jwtAccountId, UUID homeId, JsonHome jsonHome) {
         assertHasAccessToHome(jwtAccountId, homeId);

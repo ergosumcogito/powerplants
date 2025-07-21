@@ -96,6 +96,7 @@ public class AccountResource {
 
     @POST
     @Path("/{accountId}/homes/{homeId}")
+    @Consumes(MediaType.WILDCARD)
     public Response addHomeToAccount(@PathParam("accountId") UUID accountId, @PathParam("homeId") UUID homeId) {
 
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));

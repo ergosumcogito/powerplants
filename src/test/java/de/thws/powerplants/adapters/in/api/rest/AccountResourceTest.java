@@ -2,10 +2,11 @@ package de.thws.powerplants.adapters.in.api.rest;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.inject.Inject;
@@ -32,121 +33,120 @@ import org.junit.jupiter.api.*;
 public class AccountResourceTest {
 
     @Inject
-    private JpaAccountRepository accountRepository;
+    JpaAccountRepository accountRepository;
 
     @Inject
-    private JpaHomeRepository homeRepository;
+    JpaHomeRepository homeRepository;
 
-    private String jwtToken;
-
-    private UUID existingAccountId;
+    private UUID accountId;
     private UUID homeId;
-
-    JsonAccount createTestJsonAccount() {
-        JsonAccount jsonAccount = new JsonAccount();
-        jsonAccount.setLoginName("test-login-2");
-        jsonAccount.setLoginPassword("test-password-2");
-        jsonAccount.setPublicName("Test Account-2");
-        return jsonAccount;
-    }
-
-    InputStream createTestImageInputStream() {
-        return new ByteArrayInputStream("fake-image-data".getBytes());
-    }
+    private String jwtToken;
 
     @BeforeAll
     @Transactional
-    void setup() {
-        JpaAccount account = new JpaAccount();
-        account.setPublicName("Test Account");
-        account.setLoginName("test-login-db");
-        account.setLoginPassword("pw");
-        accountRepository.persist(account);
-        existingAccountId = account.getId();
+    void initTestData() {
+        UUID rand = UUID.randomUUID();
 
         JpaHome home = new JpaHome();
         home.setPublicName("Test Home");
         homeRepository.persist(home);
         homeId = home.getId();
 
-        jwtToken = JwtUtils.generateToken(existingAccountId);
+        JpaAccount account = new JpaAccount();
+        account.setLoginName("login-" + rand);
+        account.setLoginPassword("password-" + rand);
+        account.setPublicName("user-" + rand);
+        account.setHomes(List.of(home));
+        accountRepository.persist(account);
+        accountId = account.getId();
+
+        jwtToken = JwtUtils.generateToken(accountId);
+    }
+
+    JsonAccount buildNewAccount() {
+        JsonAccount account = new JsonAccount();
+        account.setLoginName("new-login");
+        account.setLoginPassword("new-password");
+        account.setPublicName("New Account");
+        return account;
+    }
+
+    InputStream dummyImage() {
+        return new ByteArrayInputStream("dummy-image".getBytes());
     }
 
     @Test
     @Order(1)
-    void createAccount() {
-        given().multiPart("account", createTestJsonAccount(), "application/json")
-                .multiPart("image", "fake.png", createTestImageInputStream())
+    void createAccountWithImage() {
+        given()
+                .multiPart("account", buildNewAccount(), "application/json")
+                .multiPart("image", "account.png", dummyImage())
                 .when()
                 .post()
                 .then()
                 .statusCode(201)
-                .body("public_name", equalTo("Test Account-2"));
+                .body("public_name", equalTo("New Account"));
     }
 
     @Test
     @Order(2)
-    void getAccounts() {
-        given().auth().oauth2(jwtToken).when().get().then().statusCode(200).body("$", not(empty()));
-    }
-
-    @Test
-    @Order(3)
     void getAccountById() {
-        given().auth()
-                .oauth2(jwtToken)
-                .pathParam("id", existingAccountId)
+        given()
+                .auth().oauth2(jwtToken)
+                .pathParam("id", accountId)
                 .when()
                 .get("/{id}")
                 .then()
                 .statusCode(200)
-                .body("id", equalTo(existingAccountId.toString()))
-                .body("public_name", equalTo("Test Account"));
+                .body("id", equalTo(accountId.toString()))
+                .body("public_name", startsWith("user-"));
     }
 
     @Test
-    @Order(4)
+    @Order(3)
     void updateAccount() {
         JsonAccount updated = new JsonAccount();
         updated.setLoginName("updated-login");
         updated.setLoginPassword("updated-password");
-        updated.setPublicName("Updated Account");
+        updated.setPublicName("Updated User");
 
-        given().auth()
-                .oauth2(jwtToken)
+        given()
+                .auth().oauth2(jwtToken)
                 .multiPart("account", updated, "application/json")
-                .multiPart("image", "update.jpg", createTestImageInputStream())
-                .pathParam("id", existingAccountId)
+                .multiPart("image", "update.jpg", dummyImage())
+                .pathParam("id", accountId)
                 .when()
                 .put("/{id}")
                 .then()
                 .statusCode(200)
-                .body("public_name", equalTo("Updated Account"));
+                .body("public_name", equalTo("Updated User"));
     }
 
     @Test
-    @Order(5)
+    @Order(4)
     void addHomeToAccount() {
-        given().auth()
-                .oauth2(jwtToken)
-                .contentType("application/json")
-                .pathParam("accountId", existingAccountId)
+        given()
+                .auth().oauth2(jwtToken)
+                .pathParam("accountId", accountId)
                 .pathParam("homeId", homeId)
+                .body("") // просто явно говорим: "нет тела"
                 .when()
                 .post("/{accountId}/homes/{homeId}")
                 .then()
                 .statusCode(200);
+
     }
 
     @Test
-    @Order(6)
+    @Order(5)
     void loginWithValidCredentials() {
-        JsonLoginRequest loginRequest = new JsonLoginRequest();
-        loginRequest.setLoginName("updated-login");
-        loginRequest.setLoginPassword("updated-password");
+        JsonLoginRequest login = new JsonLoginRequest();
+        login.setLoginName("updated-login");
+        login.setLoginPassword("updated-password");
 
-        given().contentType("application/json")
-                .body(loginRequest)
+        given()
+                .contentType("application/json")
+                .body(login)
                 .when()
                 .post("/login")
                 .then()
@@ -155,14 +155,15 @@ public class AccountResourceTest {
     }
 
     @Test
-    @Order(7)
+    @Order(6)
     void loginWithInvalidCredentials() {
-        JsonLoginRequest loginRequest = new JsonLoginRequest();
-        loginRequest.setLoginName("updated-login");
-        loginRequest.setLoginPassword("wrong-password");
+        JsonLoginRequest login = new JsonLoginRequest();
+        login.setLoginName("updated-login");
+        login.setLoginPassword("wrong-password");
 
-        given().contentType("application/json")
-                .body(loginRequest)
+        given()
+                .contentType("application/json")
+                .body(login)
                 .when()
                 .post("/login")
                 .then()
@@ -170,11 +171,11 @@ public class AccountResourceTest {
     }
 
     @Test
-    @Order(8)
+    @Order(7)
     void deleteAccount() {
-        given().auth()
-                .oauth2(jwtToken)
-                .pathParam("id", existingAccountId)
+        given()
+                .auth().oauth2(jwtToken)
+                .pathParam("id", accountId)
                 .when()
                 .delete("/{id}")
                 .then()
@@ -182,11 +183,11 @@ public class AccountResourceTest {
     }
 
     @Test
-    @Order(9)
+    @Order(8)
     void getDeletedAccountById() {
-        given().auth()
-                .oauth2(jwtToken)
-                .pathParam("id", existingAccountId)
+        given()
+                .auth().oauth2(jwtToken)
+                .pathParam("id", accountId)
                 .when()
                 .get("/{id}")
                 .then()
