@@ -5,6 +5,8 @@ import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.*;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.UUID;
 
 import jakarta.inject.Inject;
@@ -55,18 +57,25 @@ public class GroupResourceTest {
         jpaAccount.setLoginPassword("test-login-password " + tempId);
         jpaAccount.setPublicName("test-public-name " + tempId);
 
+        JpaHome home = setupHome();
+
+        jpaHomeRepository.persist(home);
+
+        jpaAccount.setHomes(new ArrayList<>(Collections.singletonList(home)));
+
         accountRepository.persist(jpaAccount);
+
+        homeId = home.getId();
 
         jwtToken = JwtUtils.generateToken(jpaAccount.getId());
     }
 
-    @BeforeAll
-    @Transactional
-    void setupHome() {
+    JpaHome setupHome() {
         JpaHome home = new JpaHome();
         home.setPublicName("Test Home");
-        jpaHomeRepository.persist(home);
-        homeId = home.getId();
+        //jpaHomeRepository.persist(home);
+        //homeId = home.getId();
+        return home;
     }
 
     JsonGroup createTestJsonGroup() {
