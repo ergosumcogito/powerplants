@@ -253,12 +253,17 @@ class _DashboardState extends State<Dashboard> {
                             ),
                           ],
                         ),
-                        Text(
-                          plantsToday.isNotEmpty
-                              ? 'You have ${plantsToday.length} task${plantsToday.length > 1 ? 's' : ''} today'
-                              : 'No tasks left for today!',
-                          style: Theme.of(context).textTheme.labelMedium,
-                        ),
+                        !_loading
+                            ? Text(
+                                plantsToday.isNotEmpty
+                                    ? 'You have ${plantsToday.length} task${plantsToday.length > 1 ? 's' : ''} today'
+                                    : 'No tasks left for today!',
+                                style: Theme.of(context).textTheme.labelMedium,
+                              )
+                            : Text(
+                                'Loading your tasks for today...',
+                                style: Theme.of(context).textTheme.labelMedium,
+                              ),
                       ],
                     ),
                   ),
@@ -341,28 +346,31 @@ class _DashboardState extends State<Dashboard> {
                               ),
                             ),
                             Expanded(
-                              child: SingleChildScrollView(
-                                child: Padding(
-                                  padding: const EdgeInsets.only(bottom: 24.0),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          children: leftColumnChildren,
+                              child: !_loading
+                                  ? SingleChildScrollView(
+                                      child: Padding(
+                                        padding:
+                                            const EdgeInsets.only(bottom: 24.0),
+                                        child: Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Expanded(
+                                              child: Column(
+                                                children: leftColumnChildren,
+                                              ),
+                                            ),
+                                            SizedBox(width: spacing),
+                                            Expanded(
+                                              child: Column(
+                                                children: rightColumnChildren,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                      SizedBox(width: spacing),
-                                      Expanded(
-                                        child: Column(
-                                          children: rightColumnChildren,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
+                                    )
+                                  : Center(child: CircularProgressIndicator()),
                             ),
                           ],
                         ),
@@ -636,6 +644,8 @@ class _DashboardState extends State<Dashboard> {
         }
       }
     }
+
+    if (!mounted) return;
 
     setState(() {
       groups = data;

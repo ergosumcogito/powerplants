@@ -115,6 +115,7 @@ class _CustomActivityListWidgetState extends State<CustomActivityListWidget> {
 
   Future<void> getAccountForId(String id) async {
     final acc = await accountService.getAccountById(id);
+    if (!mounted) return;
     setState(() {
       account = acc;
     });
