@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:frontend/services/api_client.dart';
+import 'package:frontend/util/jwt_utils.dart';
 import 'package:http_parser/http_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/account.dart';
@@ -28,6 +29,26 @@ class AccountService {
       }
     } catch (e) {
       throw Exception('Error fetching all accounts: $e');
+    }
+  }
+
+  Future<Account> getCurrentAccount() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('jwt_token');
+    if (token == null) {
+      throw Exception('Not logged in');
+    }
+
+    final accountId = JWTUtils().extractAccountIdFromJwt(token);
+
+    final response = await _client.get('/accounts/$accountId');
+
+    if (response.statusCode == 200) {
+      return Account.fromJson(response.data as Map<String, dynamic>);
+    } else {
+      throw Exception(
+        'Failed to load account data, error code: ${response.statusCode}',
+      );
     }
   }
 

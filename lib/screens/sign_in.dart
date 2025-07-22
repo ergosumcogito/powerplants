@@ -97,17 +97,15 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('jwt_token', token);
 
-      final accounts = await _accountService.getAllAccounts();
-      final match = accounts.firstWhere(
-        (a) => a.loginName == loginName && a.loginPassword == password,
-      );
-      await prefs.setString('account', jsonEncode(match.toJson()));
+      final currentAccount = await _accountService.getCurrentAccount();
+      await prefs.setString('account', jsonEncode(currentAccount.toJson()));
 
       Navigator.of(context).pushReplacementNamed(
         '/homeoverview',
-        arguments: match,
+        arguments: currentAccount,
       );
     } catch (e) {
+      print(e);
       setState(() {
         isNameValid = false;
         isPasswordValid = false;
