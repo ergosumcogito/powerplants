@@ -7,10 +7,13 @@ import 'package:frontend/models/account.dart';
 import 'package:frontend/models/home.dart';
 import 'package:frontend/models/home_group.dart';
 import 'package:frontend/models/plant.dart';
+import 'package:frontend/models/plant_care_done.dart';
 import 'package:frontend/providers/theme_provider.dart';
 import 'package:frontend/services/api_client.dart';
 import 'package:frontend/services/home_group_service.dart';
 import 'package:frontend/services/home_service.dart';
+import 'package:frontend/services/plant_care_done_service.dart';
+import 'package:frontend/services/plant_care_rule_service.dart';
 import 'package:frontend/services/plant_service.dart';
 import 'package:frontend/widgets/custom_activity_list_widget.dart';
 import 'package:provider/provider.dart';
@@ -26,11 +29,6 @@ class Profile extends StatefulWidget {
 class _ProfileState extends State<Profile> {
   final settings =
       <({IconData icon, String text, void Function(BuildContext) function})>[
-    (
-      icon: Icons.notifications_active_rounded,
-      text: 'Configure your notification',
-      function: (BuildContext context) {}
-    ),
     (
       icon: Icons.invert_colors_on_rounded,
       text: 'Change your theme',
@@ -58,6 +56,10 @@ class _ProfileState extends State<Profile> {
   List<HomeGroup> groups = [];
   List<Plant> plants = [];
 
+  final _doneActivities = <Map<String, dynamic>>[];
+  bool _loadingActivities = true;
+  late final PlantCareDoneService _doneService;
+
   late final HomeService homeService;
   late final HomeGroupService groupsService;
   late final PlantService plantsService;
@@ -65,11 +67,74 @@ class _ProfileState extends State<Profile> {
   @override
   void initState() {
     super.initState();
-    homeService = HomeService(ApiClient('http://10.0.2.2:8080/api'));
-    groupsService = HomeGroupService(ApiClient('http://10.0.2.2:8080/api'));
-    plantsService = PlantService(ApiClient('http://10.0.2.2:8080/api'));
-    _getAccount();
-    _refreshHomeData();
+    final client = ApiClient('http://10.0.2.2:8080/api');
+    homeService = HomeService(client);
+    groupsService = HomeGroupService(client);
+    plantsService = PlantService(client);
+    _doneService = PlantCareDoneService(client);
+
+    _getAccount().then((_) {
+      _refreshHomeData();
+    });
+  }
+
+  Future<void> _getAccount() async {
+    final prefs = await SharedPreferences.getInstance();
+    final jsonString = prefs.getString('account');
+    if (jsonString == null) return;
+    setState(() {
+      account = Account.fromJson(jsonDecode(jsonString));
+    });
+  }
+
+  void _refreshHomeData() {
+    homeService.getAllHomes().then((data) {
+      setState(() {
+        homes = data;
+      });
+      _loadDoneActivities();
+    });
+  }
+
+  Future<void> _loadDoneActivities() async {
+    if (account == null) return;
+    final accountId = account!.id!;
+    _doneActivities.clear();
+
+    for (final home in homes) {
+      final homeGroups = await groupsService.getGroupsByHomeId(home.id!);
+      for (final group in homeGroups) {
+        final groupPlants = await plantsService.getPlantsByGroupId(group.id!);
+        for (final plant in groupPlants) {
+          final rules =
+              await PlantCareRuleService(ApiClient('http://10.0.2.2:8080/api'))
+                  .getRulesByPlantId(plant.id!);
+          for (final rule in rules) {
+            final dones = await _doneService.getAllDones(rule.id!);
+            for (final done in dones) {
+              if (done.details != null && done.details!.contains(accountId)) {
+                _doneActivities.add({
+                  'plant': plant,
+                  'done': done,
+                });
+              }
+            }
+          }
+        }
+      }
+    }
+
+    _doneActivities.sort((a, b) {
+      final da = (a['done'] as PlantCareDone).completedAt!;
+      final db = (b['done'] as PlantCareDone).completedAt!;
+      return db.compareTo(da);
+    });
+
+    if (!mounted) return;
+
+    setState(() {
+      _loadingActivities = false;
+    });
   }
 
   @override
@@ -133,7 +198,7 @@ class _ProfileState extends State<Profile> {
                             color: Theme.of(context).colorScheme.onSurface,
                             size: 32,
                           ),
-                        )
+                        ),
                       ],
                     ),
                   ),
@@ -316,14 +381,17 @@ class _ProfileState extends State<Profile> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 24),
                       child: SingleChildScrollView(
-                        scrollDirection: Axis.vertical,
-                        child: Column(
-                          children: List.generate(
-                            lastActivities.length,
-                            (index) => CustomActivityListWidget(
-                                plantName: lastActivities[index]),
-                          ),
-                        ),
+                        child: _loadingActivities
+                            ? Center(child: CircularProgressIndicator())
+                            : Column(
+                                spacing: 4,
+                                children: _doneActivities.map((act) {
+                                  return CustomActivityListWidget(
+                                    plant: act['plant'] as Plant,
+                                    done: act['done'] as PlantCareDone,
+                                  );
+                                }).toList(),
+                              ),
                       ),
                     ),
                   )
@@ -395,47 +463,5 @@ class _ProfileState extends State<Profile> {
         ),
       ),
     );
-  }
-
-  void _getAccount() async {
-    final prefs = await SharedPreferences.getInstance();
-    final jsonString = prefs.getString('account');
-    if (jsonString == null) return;
-
-    final Map<String, dynamic> jsonMap = jsonDecode(jsonString);
-    setState(() {
-      account = Account.fromJson(jsonMap);
-    });
-  }
-
-  void _refreshHomeData() {
-    homeService.getAllHomes().then((data) {
-      setState(() {
-        homes = data;
-        groups = [];
-        plants = [];
-
-        for (int i = 0; i < homes.length; i++) {
-          _refreshGroupData(homes[i].id!, i);
-        }
-      });
-    });
-  }
-
-  void _refreshGroupData(String homeId, int homeIndex) {
-    groupsService.getGroupsByHomeId(homeId).then((data) {
-      setState(() {
-        groups.addAll(data);
-
-        for (int g = 0; g < data.length; g++) {
-          final groupId = data[g].id!;
-          plantsService.getPlantsByGroupId(groupId).then((plantList) {
-            setState(() {
-              plants.addAll(plantList);
-            });
-          });
-        }
-      });
-    });
   }
 }

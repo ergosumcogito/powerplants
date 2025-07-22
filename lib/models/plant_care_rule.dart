@@ -157,6 +157,12 @@ sealed class PlantCareRule {
   }
 
   static IconData getIconForRule(PlantCareRule plantCareRule) {
+    return getIconForRuleType(
+      PlantCareRule.getPlantCareRuleType(plantCareRule),
+    );
+  }
+
+  static IconData getIconForRuleType(String type) {
     final ruleTypes = [
       (
         type: 'water',
@@ -177,8 +183,7 @@ sealed class PlantCareRule {
     ];
 
     for (int i = 0; i < ruleTypes.length; i++) {
-      if (PlantCareRule.getPlantCareRuleType(plantCareRule) ==
-          ruleTypes[i].type) {
+      if (type == ruleTypes[i].type) {
         return ruleTypes[i].icon;
       }
     }
