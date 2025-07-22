@@ -26,11 +26,11 @@ class Profile extends StatefulWidget {
 class _ProfileState extends State<Profile> {
   final settings =
       <({IconData icon, String text, void Function(BuildContext) function})>[
-    (
-      icon: Icons.notifications_active_rounded,
-      text: 'Configure your notification',
-      function: (BuildContext context) {}
-    ),
+    // (
+    //   icon: Icons.notifications_active_rounded,
+    //   text: 'Configure your notification',
+    //   function: (BuildContext context) {}
+    // ),
     (
       icon: Icons.invert_colors_on_rounded,
       text: 'Change your theme',

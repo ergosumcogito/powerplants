@@ -10,6 +10,7 @@ import 'package:frontend/models/plant.dart';
 import 'package:frontend/models/plant_care_rule.dart';
 import 'package:frontend/services/api_client.dart';
 import 'package:frontend/services/home_group_service.dart';
+import 'package:frontend/services/plant_care_done_service.dart';
 import 'package:frontend/services/plant_care_rule_service.dart';
 import 'package:frontend/services/plant_service.dart';
 import 'package:frontend/widgets/custom_input_widget.dart';
@@ -36,6 +37,9 @@ class _DashboardState extends State<Dashboard> {
   late final HomeGroupService groupService;
   late final PlantService plantService;
   late final PlantCareRuleService plantCareRuleService;
+  late final PlantCareDoneService doneService;
+
+  bool _loading = false;
 
   final List<double> availableFactors = [1.0, 1.25, 1.5];
   List<double> tileFactors = [];
@@ -67,6 +71,7 @@ class _DashboardState extends State<Dashboard> {
     plantService = PlantService(ApiClient('http://10.0.2.2:8080/api'));
     plantCareRuleService =
         PlantCareRuleService(ApiClient('http://10.0.2.2:8080/api'));
+    doneService = PlantCareDoneService(ApiClient('http://10.0.2.2:8080/api'));
     refreshGroupData();
   }
 
@@ -603,21 +608,39 @@ class _DashboardState extends State<Dashboard> {
     return isGroupNameValid && isGroupDescriptionValid;
   }
 
-  void refreshGroupData() {
-    plantsToday.clear();
-    groupService.getGroupsByHomeId(widget.home.id!).then((data) {
-      setState(() {
-        groups = data;
+  void refreshGroupData() async {
+    setState(() {
+      _loading = true;
+      plantsToday.clear();
+      rulesToday.clear();
+      groups = [];
+    });
 
-        tileFactors = List<double>.generate(
-          groups.length,
-          (i) => availableFactors[Random().nextInt(availableFactors.length)],
-        );
+    final data = await groupService.getGroupsByHomeId(widget.home.id!);
 
-        for (int i = 0; i < groups.length; i++) {
-          loadPlantData(groups[i]);
+    final factors = List<double>.generate(
+      data.length,
+      (_) => availableFactors[Random().nextInt(availableFactors.length)],
+    );
+
+    for (var i = 0; i < data.length; i++) {
+      final group = data[i];
+      group.plants = await plantService.getPlantsByGroupId(group.id!);
+
+      for (var plant in group.plants!) {
+        final rules = await plantCareRuleService.getRulesByPlantId(plant.id!);
+        plant.plantCareRules = rules;
+
+        for (var rule in rules) {
+          await getTasksForToday(plant, rule);
         }
-      });
+      }
+    }
+
+    setState(() {
+      groups = data;
+      tileFactors = factors;
+      _loading = false;
     });
   }
 
@@ -652,13 +675,25 @@ class _DashboardState extends State<Dashboard> {
           SizedBox(
             width: 16,
           ),
-          plantsToday.isEmpty
+          _loading && rulesToday.isEmpty
               ? SizedBox(
                   height: 100,
                   width: 100,
                   child: CircularProgressIndicator(),
                 )
-              : Container(),
+              : rulesToday.isEmpty
+                  ? SizedBox(
+                      height: 100,
+                      width: 100,
+                      child: Center(
+                        child: Icon(
+                          Icons.check_circle_outline_rounded,
+                          color: Theme.of(context).colorScheme.primary,
+                          size: 64,
+                        ),
+                      ),
+                    )
+                  : Container(),
           for (int i = 0; i < plantsToday.length; i++)
             GestureDetector(
               onTap: () =>
@@ -774,19 +809,18 @@ class _DashboardState extends State<Dashboard> {
     );
   }
 
-  void getTasksForToday(Plant plant, PlantCareRule rule) {
-    final String rrule = rule.cron.replaceFirst('RRULE:', '');
-    final List<String> parts = rrule.split(';');
+  Future<void> getTasksForToday(Plant plant, PlantCareRule rule) async {
+    final now = DateTime.now();
 
-    final String bydayPart =
-        parts.firstWhere((p) => p.startsWith('BYDAY='), orElse: () => 'BYDAY=');
-
-    final List<String> dayCodes = bydayPart
+    final rrule = rule.cron.replaceFirst('RRULE:', '');
+    final parts = rrule.split(';');
+    final byday = parts
+        .firstWhere((p) => p.startsWith('BYDAY='), orElse: () => 'BYDAY=')
         .substring('BYDAY='.length)
         .split(',')
         .where((d) => d.isNotEmpty)
         .toList();
-    const Map<String, int> dayToIndex = {
+    const Map<String, int> dayIndex = {
       'MO': 0,
       'TU': 1,
       'WE': 2,
@@ -795,25 +829,28 @@ class _DashboardState extends State<Dashboard> {
       'SA': 5,
       'SU': 6,
     };
-    final List<int> indices = dayCodes.map((code) => dayToIndex[code]!).toList()
-      ..sort();
+    final todayIdx = now.weekday - 1;
+    if (!byday.map((d) => dayIndex[d]!).contains(todayIdx)) return;
 
-    final String intervalPart = parts.firstWhere(
-        (p) => p.startsWith('INTERVAL='),
-        orElse: () => 'INTERVAL=1');
-    final int interval = int.parse(intervalPart.split('=')[1]);
-
-    final DateTime now = DateTime.now();
-    final int todayIndex = now.weekday - 1;
-
-    if (!indices.contains(todayIndex)) return;
-
+    final interval = int.parse(
+      parts
+          .firstWhere(
+            (p) => p.startsWith('INTERVAL='),
+            orElse: () => 'INTERVAL=1',
+          )
+          .split('=')[1],
+    );
     if (interval > 1) {
-      final DateTime startDate = rule.timestamp;
-      final int daysDiff = now.difference(startDate).inDays;
-      final int weeksSinceStart = daysDiff ~/ 7;
-      if (weeksSinceStart % interval != 0) return;
+      final daysSince = now.difference(rule.timestamp).inDays;
+      if ((daysSince ~/ 7) % interval != 0) return;
     }
+
+    final dones = await doneService.getAllDones(rule.id!);
+    final doneToday = dones.any((d) {
+      final c = d.completedAt!;
+      return c.year == now.year && c.month == now.month && c.day == now.day;
+    });
+    if (doneToday) return;
 
     setState(() {
       plantsToday.add(plant);
