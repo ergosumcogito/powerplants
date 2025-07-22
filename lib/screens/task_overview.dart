@@ -299,7 +299,8 @@ class _TaskOverviewState extends State<TaskOverview> {
 
                       final account = Account.fromJson(jsonMap);
                       final done = PlantCareDone(
-                        details: account.publicName,
+                        details:
+                            '${PlantCareRule.getPlantCareRuleType(widget.rules[i])};${account.id!}',
                         completedAt: DateTime.timestamp(),
                       );
                       plantCareDoneService

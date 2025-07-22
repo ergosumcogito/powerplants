@@ -318,12 +318,12 @@ class _ProfileState extends State<Profile> {
                       child: SingleChildScrollView(
                         scrollDirection: Axis.vertical,
                         child: Column(
-                          children: List.generate(
-                            lastActivities.length,
-                            (index) => CustomActivityListWidget(
-                                plantName: lastActivities[index]),
-                          ),
-                        ),
+                            // children: List.generate(
+                            //   lastActivities.length,
+                            //   (index) => CustomActivityListWidget(
+                            //       plant: lastActivities[index]),
+                            // ),
+                            ),
                       ),
                     ),
                   )
