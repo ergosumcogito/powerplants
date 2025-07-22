@@ -40,6 +40,16 @@ public class HomeResource {
     }
 
     @GET
+    public Response getHomes() {
+
+        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
+
+        List<JsonHome> jsonHomes = homeService.getHomesForAccount(jwtAccountId);
+
+        return Response.ok(jsonHomes).build();
+    }
+
+    @GET
     @Path("/{id}")
     public Response getHomeById(@PathParam("id") UUID id) {
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
