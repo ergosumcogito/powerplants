@@ -1,22 +1,37 @@
 import 'package:dio/dio.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiClient {
   final Dio _dio;
 
   ApiClient(String baseUrl)
       : _dio = Dio(BaseOptions(
-    baseUrl: baseUrl,
-    connectTimeout: const Duration(seconds: 10),
-    receiveTimeout: const Duration(seconds: 5),
-    headers: {'Content-Type': 'application/json'},
-  )) {
+          baseUrl: baseUrl,
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 5),
+          headers: {'Content-Type': 'application/json'},
+        )) {
     _dio.interceptors.add(LogInterceptor(
       requestBody: true,
       responseBody: true,
     ));
+
+    _dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          final prefs = await SharedPreferences.getInstance();
+          final token = prefs.getString('jwt_token');
+          if (token != null && token.isNotEmpty) {
+            options.headers['Authorization'] = 'Bearer $token';
+          }
+          return handler.next(options);
+        },
+      ),
+    );
   }
 
-  Future<Response> get(String path, {Map<String, dynamic>? queryParams, Options? options}) async {
+  Future<Response> get(String path,
+      {Map<String, dynamic>? queryParams, Options? options}) async {
     return await _dio.get(path, queryParameters: queryParams, options: options);
   }
 

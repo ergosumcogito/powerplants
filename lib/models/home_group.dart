@@ -1,16 +1,23 @@
+import 'dart:typed_data';
+
+import 'package:frontend/models/plant.dart';
+
 class HomeGroup {
   final String? id;
   final String homeId;
   final String publicName;
   final String? description;
-  final String? pictureUrl;
+  final String? imageId;
+  List<Plant>? plants;
+  Uint8List? image;
 
   HomeGroup({
     this.id,
     required this.homeId,
     required this.publicName,
     this.description,
-    this.pictureUrl,
+    this.imageId,
+    this.plants,
   });
 
   factory HomeGroup.fromJson(Map<String, dynamic> json) {
@@ -19,7 +26,7 @@ class HomeGroup {
       homeId: json['home_id'] ?? '',
       publicName: json['public_name'] ?? '',
       description: json['description'] ?? '',
-      pictureUrl: json['picture_url'] ?? '',
+      imageId: json['image_id'] ?? '',
     );
   }
 
@@ -29,7 +36,7 @@ class HomeGroup {
       'home_id': homeId,
       'public_name': publicName,
       'description': description,
-      'picture_url': pictureUrl,
+      'image_id': imageId,
     };
   }
 
@@ -45,7 +52,7 @@ class HomeGroup {
       homeId: homeId ?? this.homeId,
       publicName: publicName ?? this.publicName,
       description: description ?? this.description,
-      pictureUrl: pictureUrl ?? this.pictureUrl,
+      imageId: pictureUrl ?? this.imageId,
     );
   }
 
@@ -63,6 +70,6 @@ class HomeGroup {
 
   @override
   String toString() {
-    return 'HomeGroup{id: $id, homeId: $homeId, publicName: $publicName, description: $description, pictureUrl: $pictureUrl}';
+    return 'HomeGroup{id: $id, homeId: $homeId, publicName: $publicName, description: $description, image_id: $imageId}';
   }
 }
