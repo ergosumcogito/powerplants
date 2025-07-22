@@ -130,6 +130,8 @@ class _ProfileState extends State<Profile> {
       return db.compareTo(da);
     });
 
+    if (!mounted) return;
+
     setState(() {
       _loadingActivities = false;
     });

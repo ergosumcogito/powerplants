@@ -71,6 +71,8 @@ class _HomeActivityHistoryState extends State<HomeActivityHistory> {
       return db.completedAt!.compareTo(da.completedAt!);
     });
 
+    if (!mounted) return;
+
     setState(() {
       this.activities = activities;
       _loading = false;
@@ -80,8 +82,14 @@ class _HomeActivityHistoryState extends State<HomeActivityHistory> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+      return const CustomScaffoldWidget(
+        children: [
+          Expanded(
+            child: Center(
+              child: CircularProgressIndicator(),
+            ),
+          ),
+        ],
       );
     }
 
