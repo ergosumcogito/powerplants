@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.NotAuthorizedException;
 
 import de.thws.powerplants.adapters.in.api.rest.json.JsonHome;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonMapper;
@@ -27,6 +28,14 @@ public class RestHomeService {
 
     public RestHomeService() {}
 
+    private void assertHasAccessToHome(UUID jwtAccountId, UUID homeId) {
+        boolean hasAccess = homeServicePortIn.getHomesForAccount(jwtAccountId).stream()
+                .anyMatch(home -> home.getId().equals(homeId));
+        if (!hasAccess) {
+            throw new NotAuthorizedException("Nicht dein Home");
+        }
+    }
+
     public JsonHome createHome(UUID jwtAccountId, JsonHome jsonHome) {
         Home home = jsonMapper.toHome(jsonHome);
         Home createdHome = homeServicePortIn.createHome(home);
@@ -34,14 +43,11 @@ public class RestHomeService {
 
         JsonHome result = jsonMapper.toJsonHome(createdHome);
         result.addLinks();
-
         return result;
     }
 
     public List<JsonHome> getHomes(UUID jwtAccountId) {
-
-        List<Home> homes = homeServicePortIn.getHomes();
-
+        List<Home> homes = homeServicePortIn.getHomesForAccount(jwtAccountId);
         return homes.stream()
                 .map(jsonMapper::toJsonHome)
                 .peek(JsonHome::addLinks)
@@ -49,31 +55,34 @@ public class RestHomeService {
     }
 
     public List<JsonHome> getHomesForAccount(UUID jwtAccountId) {
-        return homeServicePortIn.getHomesForAccount(jwtAccountId).stream()
+        List<Home> homes = homeServicePortIn.getHomesForAccount(jwtAccountId);
+        return homes.stream()
                 .map(jsonMapper::toJsonHome)
                 .peek(JsonHome::addLinks)
                 .toList();
     }
 
     public Optional<JsonHome> getHomeById(UUID jwtAccountId, UUID homeId) {
-
-        return homeServicePortIn.getHomeById(homeId).map(jsonMapper::toJsonHome).map(home -> {
-            home.addLinks();
-            return home;
-        });
+        return homeServicePortIn.getHomeByIdForAccount(homeId, jwtAccountId)
+                .map(jsonMapper::toJsonHome)
+                .map(json -> {
+                    json.addLinks();
+                    return json;
+                });
     }
 
+
     public JsonHome updateHomeById(UUID jwtAccountId, UUID homeId, JsonHome jsonHome) {
-        Home home = jsonMapper.toHome(jsonHome);
+        assertHasAccessToHome(jwtAccountId, homeId);
 
-        Home updatedHome = homeServicePortIn.updateHomeById(homeId, home);
-        JsonHome result = jsonMapper.toJsonHome(updatedHome);
+        Home updated = homeServicePortIn.updateHomeById(homeId, jsonMapper.toHome(jsonHome));
+        JsonHome result = jsonMapper.toJsonHome(updated);
         result.addLinks();
-
         return result;
     }
 
     public void deleteHomeById(UUID jwtAccountId, UUID homeId) {
+        assertHasAccessToHome(jwtAccountId, homeId);
         homeServicePortIn.deleteHomeById(homeId);
     }
 }

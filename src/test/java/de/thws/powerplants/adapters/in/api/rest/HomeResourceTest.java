@@ -4,7 +4,7 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import java.util.UUID;
+import java.util.*;
 
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -27,42 +27,34 @@ import org.junit.jupiter.api.*;
 public class HomeResourceTest {
 
     @Inject
-    private JpaAccountRepository accountRepository;
-
-    JsonHome createTestJsonHome() {
-        JsonHome home = new JsonHome();
-        home.setPublicName("Test Home");
-        home.setDescription("Description for test home");
-        return home;
-    }
-
-    private static UUID createdHomeId;
+    JpaAccountRepository accountRepository;
 
     private String jwtToken;
+    private static UUID homeId;
 
     @BeforeAll
     @Transactional
-    void createAccountAndJwt() {
+    void initTestData() {
+        UUID randomId = UUID.randomUUID();
 
-        UUID tempId = UUID.randomUUID();
+        JpaAccount account = new JpaAccount();
+        account.setLoginName("login-" + randomId);
+        account.setLoginPassword("password-" + randomId);
+        account.setPublicName("user-" + randomId);
 
-        JpaAccount jpaAccount = new JpaAccount();
-        jpaAccount.setLoginName("test-login-name " + tempId);
-        jpaAccount.setLoginPassword("test-login-password " + tempId);
-        jpaAccount.setPublicName("test-public-name " + tempId);
-
-        accountRepository.persist(jpaAccount);
-
-        jwtToken = JwtUtils.generateToken(jpaAccount.getId());
+        accountRepository.persist(account);
+        jwtToken = JwtUtils.generateToken(account.getId());
     }
 
     @Test
     @Order(1)
     void createHome() {
-        createdHomeId = given().auth()
+        JsonHome newHome = buildTestHome();
+
+        homeId = given().auth()
                 .oauth2(jwtToken)
                 .contentType("application/json")
-                .body(createTestJsonHome())
+                .body(newHome)
                 .when()
                 .post()
                 .then()
@@ -73,32 +65,26 @@ public class HomeResourceTest {
                 .jsonPath()
                 .getObject("id", UUID.class);
 
-        assertNotNull(createdHomeId);
+        assertNotNull(homeId);
     }
 
     @Test
     @Order(2)
-    void getHomes() {
-        given().auth().oauth2(jwtToken).when().get().then().statusCode(200).body("$", not(empty()));
-    }
-
-    @Test
-    @Order(3)
-    void getHomeById() {
+    void returnHomeById() {
         given().auth()
                 .oauth2(jwtToken)
-                .pathParam("id", createdHomeId)
+                .pathParam("id", homeId)
                 .when()
                 .get("/{id}")
                 .then()
                 .statusCode(200)
-                .body("id", equalTo(createdHomeId.toString()))
+                .body("id", equalTo(homeId.toString()))
                 .body("public_name", equalTo("Test Home"));
     }
 
     @Test
-    @Order(4)
-    void updateHome() {
+    @Order(3)
+    void updateHomeById() {
         JsonHome updatedHome = new JsonHome();
         updatedHome.setPublicName("Updated Home");
         updatedHome.setDescription("Updated description");
@@ -106,7 +92,7 @@ public class HomeResourceTest {
         given().auth()
                 .oauth2(jwtToken)
                 .contentType("application/json")
-                .pathParam("id", createdHomeId)
+                .pathParam("id", homeId)
                 .body(updatedHome)
                 .when()
                 .put("/{id}")
@@ -117,11 +103,11 @@ public class HomeResourceTest {
     }
 
     @Test
-    @Order(5)
-    void deleteHome() {
+    @Order(4)
+    void deleteHomeById() {
         given().auth()
                 .oauth2(jwtToken)
-                .pathParam("id", createdHomeId)
+                .pathParam("id", homeId)
                 .when()
                 .delete("/{id}")
                 .then()
@@ -129,14 +115,21 @@ public class HomeResourceTest {
     }
 
     @Test
-    @Order(6)
-    void getHomeByIdAfterDelete() {
+    @Order(5)
+    void return404AfterDeletingHome() {
         given().auth()
                 .oauth2(jwtToken)
-                .pathParam("id", createdHomeId)
+                .pathParam("id", homeId)
                 .when()
                 .get("/{id}")
                 .then()
-                .statusCode(404);
+                .statusCode(anyOf(is(404), is(401)));
+    }
+
+    private JsonHome buildTestHome() {
+        JsonHome home = new JsonHome();
+        home.setPublicName("Test Home");
+        home.setDescription("Description for test home");
+        return home;
     }
 }

@@ -1,14 +1,19 @@
-\subsection{Qualitätssicherung des Gesamtsystems}
+\subsection*{Qualitätssicherung des Gesamtsystems}
 
-Zur Sicherstellung der Funktionsfähigkeit und Stabilität der entwickelten Anwendung wurden mehrere Maßnahmen zur Qualitätssicherung durchgeführt. Der Fokus lag dabei auf automatisierten Integrationstests, der Testbarkeit einzelner REST-Endpunkte sowie der Überprüfung des Gesamtsystems in einer containerisierten Umgebung.
+\textbf{Daniyar Sabirov}
 
-\subsubsection{Integrationstests mit PostgreSQL und REST-Assured}
+\phantomsection
+\addcontentsline{toc}{subsection}{Qualitätssicherung des Gesamtsystems (Daniyar Sabirov)}
 
-Für das Backend wurden Integrationstests mit \texttt{@QuarkusTest} und einer realen PostgreSQL-Datenbank implementiert. Die Tests überprüfen die vollständige Verarbeitung der HTTP-Anfragen und das Zusammenspiel mit der Persistenzschicht über JPA-Repositorys. Dabei kommen keine In-Memory-Datenbanken zum Einsatz, sondern eine isolierte PostgreSQL-Instanz, wie sie auch im späteren Betrieb verwendet wird.
+Zur Sicherstellung der Funktionsfähigkeit, Stabilität und Sicherheit der entwickelten Anwendung wurden umfangreiche Maßnahmen zur Qualitätssicherung umgesetzt. Der Schwerpunkt lag dabei insbesondere auf automatisierten Integrationstests, der umfassenden Überprüfung aller REST-Endpunkte inklusive JWT-Authentifizierung sowie auf der regelmäßigen Systemverifikation in einer containerisierten Umgebung.
 
-Ein typischer Test prüft z.B. das Erstellen eines Accounts über den REST-Endpunkt. Zusätzlich wird ein Testbild mitgesendet, um auch die Bildverarbeitung im System zu testen.
+\subsubsection{Integrationstests mit PostgreSQL, REST-Assured und JWT}
 
-\begin{lstlisting}[language=java, caption={Integrationstest für Account-Erstellung}, label={lst:createaccount}]
+Für die serverseitige Komponente wurden umfangreiche Integrationstests mithilfe von \texttt{@QuarkusTest} und einer realen PostgreSQL-Datenbank entwickelt. Die Tests validieren das Zusammenspiel von REST-Controllern, der Persistenzschicht (JPA-Repositories), der Sicherheitskomponenten (JWT) und der Dateiverarbeitung mittels S3Mock. Dabei kam keine In-Memory-Datenbank zum Einsatz, sondern dieselbe PostgreSQL-Instanz, welche später auch im produktiven Einsatz verwendet wird.
+
+Ein beispielhafter Integrationstest prüft das Anlegen eines neuen Accounts über den entsprechenden REST-Endpunkt. Der Test beinhaltet neben JSON-Daten auch ein Testbild, wodurch zusätzlich die Verarbeitung und Speicherung von Bilddateien verifiziert wird:
+
+\begin{lstlisting}[language=java, caption={Integrationstest für Account-Erstellung mit Bild}, label={lst:createaccount}]
 @Test
 @Order(1)
 void createAccount() {
@@ -16,25 +21,25 @@ void createAccount() {
         .multiPart("account", createTestJsonAccount(), "application/json")
         .multiPart("image", "fake.png", createTestImageInputStream())
     .when()
-        .post()
+        .post("/accounts")
     .then()
         .statusCode(201)
         .body("public_name", equalTo("Test Account-2"));
 }
 \end{lstlisting}
 
-Weitere Tests überprüfen unter anderem die Aktualisierung und das Löschen eines Accounts sowie die korrekte Behandlung gelöschter Einträge. Ein vollständiger CRUD-Zyklus wird dabei realistisch durchgespielt.
+Weitere Tests decken vollständige CRUD-Zyklen aller relevanten Entitäten (z.B. \texttt{Plant}, \texttt{PlantCareRule}, \texttt{PlantCareDone}) ab. Durch diese umfassenden Prüfungen wird sichergestellt, dass alle REST-Endpunkte die JWT-basierte Zugriffskontrolle korrekt berücksichtigen und Nutzende nur auf eigene Daten Zugriff erhalten. Zusätzlich wird die Generierung und korrekte Einbindung von HATEOAS-Links innerhalb der JSON-Antworten systematisch getestet.
 
-\subsubsection{Systemverifikation mit Docker und Entwicklungsumgebung}
+\subsubsection{Systemverifikation mit Docker und realitätsnaher Laufzeitumgebung}
 
-Neben den automatisierten Tests wurde das Gesamtsystem regelmäßig in einer realitätsnahen Umgebung gestartet, um die Konfiguration und das Zusammenspiel aller Komponenten zu überprüfen. Dazu wurden zunächst alle benötigten Infrastruktur-Services – insbesondere die PostgreSQL-Datenbank – über \texttt{docker compose} gestartet. Die eigentliche Anwendung wurde anschließend im Entwicklungsmodus über \texttt{quarkus:dev} ausgeführt.
+Neben den automatisierten Integrationstests wurde das Gesamtsystem regelmäßig unter realistischen Bedingungen verifiziert. Dazu wurden sämtliche Infrastrukturkomponenten einschließlich der PostgreSQL-Datenbank und eines lokalen S3-Speicheremulators (S3Mock) mittels \texttt{docker compose} gestartet. Die eigentliche Anwendung wurde anschließend im Entwicklungsmodus mit \texttt{quarkus:dev} betrieben.
 
-\begin{lstlisting}[language=bash, caption={Start der Infrastruktur und der Anwendung}, label={lst:startsystem}]
+\begin{lstlisting}[language=bash, caption={Start von Infrastrukturkomponenten und Anwendung}, label={lst:startsystem}]
 #!/usr/bin/env bash
 docker compose --file "persistence/compose.yml" up
 ./mvnw quarkus:dev
 \end{lstlisting}
 
-Dieses zweistufige Setup stellte sicher, dass die Anwendung korrekt mit externen Systemen verbunden werden kann und die Konfiguration der Datenquelle, Ports und Umgebungsvariablen funktionierte.
+Dieses Vorgehen erlaubte es, die korrekte Anbindung der externen Services, wie Datenbank und Objektspeicher, sowie die vollständige Funktionalität des Systems außerhalb der IDE zu überprüfen. Besonderes Augenmerk wurde auf die Validierung von Umgebungsvariablen, JWT-Konfigurationen und Systemschnittstellen gelegt.
 
-Zusätzlich wurde geprüft, ob alle Endpunkte nach dem Start wie erwartet reagieren und das System auch außerhalb einer integrierten Entwicklungsumgebung stabil läuft. Diese Form der Verifikation diente als Grundlage für die interne Abnahme vor Abschluss des Projekts.
+Die abschließende Prüfung in dieser Umgebung diente als Grundlage für die interne Abnahme und gewährleistet, dass das entwickelte System zuverlässig funktioniert und für den Einsatz im vorgesehenen Kontext bereit ist.

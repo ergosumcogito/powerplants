@@ -4,13 +4,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import de.thws.powerplants.core.domain.*;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.NotAuthorizedException;
 
 import de.thws.powerplants.adapters.in.api.rest.json.JsonMapper;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonPlantCareDone;
-import de.thws.powerplants.core.domain.PlantCareDone;
 import de.thws.powerplants.core.ports.in.PlantCareDoneServicePortIn;
+import de.thws.powerplants.core.ports.in.PlantCareRuleServicePortIn;
+import de.thws.powerplants.core.ports.in.PlantServicePortIn;
 
 @ApplicationScoped
 public class RestPlantCareDoneService {
@@ -19,11 +22,32 @@ public class RestPlantCareDoneService {
     private PlantCareDoneServicePortIn plantCareDoneServicePortIn;
 
     @Inject
+    private PlantCareRuleServicePortIn plantCareRuleServicePortIn;
+
+    @Inject
+    private PlantServicePortIn plantServicePortIn;
+
+    @Inject
     private JsonMapper jsonMapper;
 
     public RestPlantCareDoneService() {}
 
+    private PlantCareRule assertAccessToRule(UUID jwtAccountId, UUID ruleId) {
+        PlantCareRule rule = plantCareRuleServicePortIn
+                .getRuleById(jwtAccountId, ruleId)
+                .orElseThrow(() -> new NotAuthorizedException("Rule not found or access denied"));
+
+        Plant plant = plantServicePortIn
+                .getPlantById(jwtAccountId, rule.getPlant().getId())
+                .orElseThrow(() -> new NotAuthorizedException("Plant not found or access denied"));
+
+        return rule;
+    }
+
+
     public JsonPlantCareDone createDone(UUID jwtAccountId, UUID ruleId, UUID accountId, JsonPlantCareDone jsonDone) {
+        PlantCareRule rule = assertAccessToRule(jwtAccountId, ruleId);
+
         PlantCareDone done = jsonMapper.toPlantCareDone(jsonDone);
         PlantCareDone result = plantCareDoneServicePortIn.createDone(ruleId, accountId, done);
         JsonPlantCareDone jsonResult = jsonMapper.toJsonPlantCareDone(result);
@@ -32,6 +56,8 @@ public class RestPlantCareDoneService {
     }
 
     public List<JsonPlantCareDone> getDones(UUID jwtAccountId, UUID ruleId) {
+        assertAccessToRule(jwtAccountId, ruleId);
+
         return plantCareDoneServicePortIn.getDones(ruleId).stream()
                 .map(jsonMapper::toJsonPlantCareDone)
                 .peek(done -> done.addLinks(ruleId))
@@ -39,8 +65,9 @@ public class RestPlantCareDoneService {
     }
 
     public Optional<JsonPlantCareDone> getDoneById(UUID jwtAccountId, UUID ruleId, UUID doneId) {
-        return plantCareDoneServicePortIn
-                .getDoneById(ruleId, doneId)
+        assertAccessToRule(jwtAccountId, ruleId);
+
+        return plantCareDoneServicePortIn.getDoneById(ruleId, doneId)
                 .map(jsonMapper::toJsonPlantCareDone)
                 .map(json -> {
                     json.addLinks(ruleId);
@@ -49,6 +76,8 @@ public class RestPlantCareDoneService {
     }
 
     public JsonPlantCareDone updateDoneById(UUID jwtAccountId, UUID ruleId, UUID doneId, JsonPlantCareDone jsonDone) {
+        assertAccessToRule(jwtAccountId, ruleId);
+
         PlantCareDone domain = jsonMapper.toPlantCareDone(jsonDone);
         PlantCareDone result = plantCareDoneServicePortIn.updateDoneById(ruleId, doneId, domain);
         JsonPlantCareDone jsonResult = jsonMapper.toJsonPlantCareDone(result);
@@ -57,6 +86,7 @@ public class RestPlantCareDoneService {
     }
 
     public void deleteDoneById(UUID jwtAccountId, UUID ruleId, UUID doneId) {
+        assertAccessToRule(jwtAccountId, ruleId);
         plantCareDoneServicePortIn.deleteDoneById(ruleId, doneId);
     }
 }

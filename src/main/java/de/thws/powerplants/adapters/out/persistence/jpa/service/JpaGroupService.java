@@ -31,7 +31,6 @@ public class JpaGroupService implements GroupServicePortOut {
 
     protected JpaGroup copyGroup(JpaGroup jpaGroup, Group group) {
 
-        // jpaGroup.setId(group.getId());
         jpaGroup.setPublicName(group.getPublicName());
         jpaGroup.setDescription(group.getDescription());
         jpaGroup.setImageId(group.getImageId());
@@ -45,7 +44,7 @@ public class JpaGroupService implements GroupServicePortOut {
 
         JpaHome home = jpaHomeRepository.findById(homeId);
         if (home == null) {
-            throw new NullPointerException(); // todo
+            throw new IllegalArgumentException("Home mit dieser ID existiert nicht");
         }
 
         JpaGroup jpaGroup = jpaMapper.toJpaGroup(group);
@@ -63,7 +62,7 @@ public class JpaGroupService implements GroupServicePortOut {
 
         JpaHome home = jpaHomeRepository.findById(homeId);
         if (home == null) {
-            throw new NullPointerException(); // todo
+            throw new IllegalArgumentException("Home mit dieser ID existiert nicht");
         }
 
         return home.getGroups().stream().map(jpaMapper::toGroup).toList();

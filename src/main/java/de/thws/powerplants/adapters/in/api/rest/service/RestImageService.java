@@ -20,7 +20,8 @@ public class RestImageService {
         imageServicePortIn.createImage(imageId, inputStream);
     }
 
-    public InputStream getImageById(UUID jwtAccountId, UUID imageId) {
-        return imageServicePortIn.getImageById(imageId);
+    public InputStream getImageByIdWithAuth(UUID jwtAccountId, UUID imageId) {
+        return imageServicePortIn.getImageByIdWithAuth(jwtAccountId, imageId);
     }
+
 }

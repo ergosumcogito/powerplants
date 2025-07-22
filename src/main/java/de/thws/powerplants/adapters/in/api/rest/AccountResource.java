@@ -1,7 +1,6 @@
 package de.thws.powerplants.adapters.in.api.rest;
 
 import java.io.InputStream;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -57,16 +56,6 @@ public class AccountResource {
     }
 
     @GET
-    public Response getAccounts() {
-
-        UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));
-
-        List<JsonAccount> jsonAccounts = accountService.getAccounts(jwtAccountId);
-
-        return Response.ok(jsonAccounts).build();
-    }
-
-    @GET
     @Path("/{id}")
     public Response getAccountById(@PathParam("id") UUID id) {
 
@@ -107,6 +96,7 @@ public class AccountResource {
 
     @POST
     @Path("/{accountId}/homes/{homeId}")
+    @Consumes(MediaType.WILDCARD)
     public Response addHomeToAccount(@PathParam("accountId") UUID accountId, @PathParam("homeId") UUID homeId) {
 
         UUID jwtAccountId = UUID.fromString(jwt.getClaim(JwtUtils.ACCOUNT_ID_CLAIM));

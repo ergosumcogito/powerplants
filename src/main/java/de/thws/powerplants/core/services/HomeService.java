@@ -10,8 +10,6 @@ public interface HomeService {
 
     Home createHome(Home home);
 
-    List<Home> getHomes();
-
     Optional<Home> getHomeById(UUID homeId);
 
     Home updateHomeById(UUID homeId, Home home);
@@ -19,4 +17,6 @@ public interface HomeService {
     void deleteHomeById(UUID homeId);
 
     List<Home> getHomesForAccount(UUID accountId);
+
+    Optional<Home> getHomeByIdForAccount(UUID homeId, UUID accountId);
 }
