@@ -1,10 +1,33 @@
-\subsubsection{Komponente: Authentifizierung}
+\subsubsection{Authentifizierungskomponente}
 
-\textbf{Autor: Daniyar Sabirov}
+\textbf{Autor: Luis Weich}
+
+Die Authentifizierungskomponente ist für die sichere Anmeldung und
+Identitätsprüfung der Benutzer zuständig. Sie überprüft Anmeldedaten und generiert Zugriffstoken.
+Außerdem stellt sie sicher, dass
+nur autorisierte Benutzer auf geschützte Ressourcen im System zugreifen können.
+Zur Umsetzung der Authentifizierung stellt der Backend-Server folgende REST-Schnittstellen zur Verfügung:
+
+\begin{itemize}
+  \item \texttt{POST /api/accounts} -- Erstellung eines neuen Benutzeraccounts
+  \item \texttt{POST /api/accounts/login} -- Authentifizierung und Erhalt eines Zugriffstoken
+\end{itemize}
+
+Der Authentifizierungs-Workflow verläuft wie folgt:
+Die Client-Anwendung sendet einen \texttt{POST}-Request an \texttt{/api/accounts/login}.
+Der Inhalt der Anfrage besteht aus Anmeldedaten, also Benutzername und Passwort.  
+Bei erfolgreicher Authentifizierung antwortet der Server
+mit einem JWT Access Token, welches von einem privaten RSA Schlüssel signiert wurde.
+Für alle weiteren Anfragen muss der Client dieses
+Token im HTTP \texttt{Authorization}-Header mitsenden.
+Der Server überprüft bei jeder Anfrage die Gültigkeit des übermittelten Zugriffstoken, mithilfe
+des öffentlichen RSA Schlüssels.
+Und gewährt nur Benutzern mit validen Zugriffstoken Zugriff auf die Ressource.
 
 
-Die Authentifizierung stellt sicher, dass nur berechtigte Benutzer auf ihre jeweiligen Daten zugreifen können. Im Rahmen dieser Komponente wurde eine vollständige JWT-basierte Zugriffskontrolle implementiert. Dafür wurde ein Login-Endpunkt entwickelt, der bei erfolgreicher Anmeldung ein signiertes Token mit dem Account-Identifier zurückliefert. Dieses Token wird bei allen geschützten Anfragen verwendet, um den Benutzer zu identifizieren.
+Die Authentifizierungskomponente wurde komplett in die JUnit-Tests eingebunden.
+Alle relevanten Tests für Ressourcen wurden so implementiert, dass
+sie nur mit einem gültigen Zugriffstoken erfolgreich funktionieren.
+Damit ist sichergestellt, dass bereits kleinste Änderungen oder Fehler in der
+Zugriffstoken-Validierung sofort auffallen, da die Tests in diesem Fall fehlschlagen würden.
 
-Alle REST-Endpunkte, die sensible Benutzerdaten verarbeiten, wurden entsprechend abgesichert. Zusätzlich wurde innerhalb der Services überprüft, ob die angeforderten Ressourcen tatsächlich dem angemeldeten Benutzer gehören. Dies stellt sicher, dass Nutzer ausschließlich ihre eigenen Daten einsehen und bearbeiten können.
-
-Die Auth-Komponente ist eng mit allen weiteren Komponenten verbunden, da sie die Grundlage für eine sichere, benutzerbezogene Datenverarbeitung bildet. Auch die Integrationstests wurden entsprechend erweitert, um das Verhalten bei autorisierten und nicht autorisierten Zugriffen zu prüfen.
