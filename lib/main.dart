@@ -108,9 +108,8 @@ class MyApp extends StatelessWidget {
         return PageRouteBuilder(
           settings: settings,
           pageBuilder: (ctx, anim, sec) => builder!(ctx),
-          transitionDuration: const Duration(milliseconds: 200), // ← faster!
-          reverseTransitionDuration:
-              const Duration(milliseconds: 200), // ← match on pop
+          transitionDuration: const Duration(milliseconds: 200),
+          reverseTransitionDuration: const Duration(milliseconds: 200),
           transitionsBuilder: (ctx, anim, sec, child) {
             return SlideTransition(
               position: Tween<Offset>(
