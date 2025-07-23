@@ -1,0 +1,39 @@
+\subsection*{Übersicht Verzeichnisse und Dateien (Frontend)}
+
+\textbf{Autor: Michael Winsauer}
+
+\phantomsection
+
+Nachfolgende Tabelle beschreibt die Struktur des Frontend. Auf die Verzeichnisse und Datein des Projekts wird genauer eingegangen. Das Frontend beruht auf der MVVM-Architektur, bei dem alle Ebenen sauber getrennt werden.  
+
+\vspace{1em}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{|p{0.33\textwidth}|p{0.63\textwidth}|}
+        \hline
+        \textbf{Verzeichnis/Datei} & \textbf{Beschreibung} \\
+        \hline
+        \texttt{lib/l10n} & Lokalisierungsressourcen und generierte Dart‑Klassen zur Unterstützung von Deutsch und Englisch. \\
+        \hline
+        \texttt{lib/models} & Reine Datenklassen zur Repräsentation der Domänenobjekte. \\
+        \hline
+        \texttt{lib/providers} & State‑Management mit ChangeNotifier‑Klassen für reaktive UI‑Updates. \\
+        \hline
+        \texttt{lib/screens} & Bildschirme des Frontends – jeweils eine eigene Seite der App. \\
+        \hline
+        \texttt{lib/services} & API‑Klassen für die Kommunikation mit dem Backend samt Bild-Download und Authentifizierung. \\
+        \hline
+        \texttt{lib/util} & Hilfsklassen und -funktionen zur zentralen Wiederverwendung. \\
+        \hline
+        \texttt{lib/widgets} & Wiederverwendbare UI‑Komponenten für konsistentes Design. \\
+        \hline
+        \texttt{lib/main.dart} & Einstiegspunkt der App, Einrichtung von Provider‑Scope, Theme und lokalisierter Ressourcen. \\
+        \hline
+        \texttt{pubspec.yaml} & Zentrale Konfigurationsdatei für Abhängigkeiten, Asset- und Font-Definitionen sowie SDK‑Constraints. \\
+        \hline
+        \texttt{assets/} & Sammlung von Icons, Bildern und Schriftarten. \\
+        \hline
+    \end{tabular}
+\end{table}

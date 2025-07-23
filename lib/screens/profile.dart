@@ -91,7 +91,14 @@ class _ProfileState extends State<Profile> {
     homeService.getAllHomes().then((data) {
       setState(() {
         homes = data;
+        groups = [];
+        plants = [];
+
+        for (int i = 0; i < homes.length; i++) {
+          _refreshGroupData(homes[i].id!, i);
+        }
       });
+
       _loadDoneActivities();
     });
   }
@@ -134,6 +141,23 @@ class _ProfileState extends State<Profile> {
 
     setState(() {
       _loadingActivities = false;
+    });
+  }
+
+  void _refreshGroupData(String homeId, int homeIndex) {
+    groupsService.getGroupsByHomeId(homeId).then((data) {
+      setState(() {
+        groups.addAll(data);
+
+        for (int g = 0; g < data.length; g++) {
+          final groupId = data[g].id!;
+          plantsService.getPlantsByGroupId(groupId).then((plantList) {
+            setState(() {
+              plants.addAll(plantList);
+            });
+          });
+        }
+      });
     });
   }
 

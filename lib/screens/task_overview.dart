@@ -3,10 +3,12 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:frontend/models/account.dart';
+import 'package:frontend/models/home_group.dart';
 import 'package:frontend/models/plant.dart';
 import 'package:frontend/models/plant_care_done.dart';
 import 'package:frontend/models/plant_care_rule.dart';
 import 'package:frontend/services/api_client.dart';
+import 'package:frontend/services/home_group_service.dart';
 import 'package:frontend/services/image_service.dart';
 import 'package:frontend/services/plant_care_done_service.dart';
 import 'package:frontend/services/plant_service.dart';
@@ -18,7 +20,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 class TaskOverview extends StatefulWidget {
   final List<Plant> plants;
   final List<PlantCareRule> rules;
-  const TaskOverview({super.key, required this.plants, required this.rules});
+  final String homeId;
+  const TaskOverview(
+      {super.key,
+      required this.plants,
+      required this.rules,
+      required this.homeId});
 
   @override
   State<TaskOverview> createState() => _TaskOverviewState();
@@ -28,6 +35,11 @@ class _TaskOverviewState extends State<TaskOverview> {
   late final PlantService plantService;
   late final PlantCareDoneService plantCareDoneService;
   late final ImageService imageService;
+  late final HomeGroupService groupService;
+
+  final List<HomeGroup> groups = [];
+  List<PlantCareDone?> lastDones = [];
+
   bool _loading = true;
   final ruleTypes = [
     (
@@ -55,6 +67,9 @@ class _TaskOverviewState extends State<TaskOverview> {
     imageService = ImageService(ApiClient('http://10.0.2.2:8080/api'));
     plantCareDoneService =
         PlantCareDoneService(ApiClient('http://10.0.2.2:8080/api'));
+    groupService = HomeGroupService(ApiClient('http://10.0.2.2:8080/api'));
+    getGroupsForPlants();
+    getLastDonesForPlants();
   }
 
   @override
@@ -170,7 +185,9 @@ class _TaskOverviewState extends State<TaskOverview> {
                                                 ),
                                           ),
                                           Text(
-                                            widget.plants[i].groupId ?? 'Group',
+                                            groups.isNotEmpty
+                                                ? groups[i].publicName
+                                                : '',
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .labelSmall!
@@ -179,6 +196,7 @@ class _TaskOverviewState extends State<TaskOverview> {
                                                       .colorScheme
                                                       .onSurface,
                                                 ),
+                                            overflow: TextOverflow.ellipsis,
                                           ),
                                         ],
                                       ),
@@ -198,11 +216,21 @@ class _TaskOverviewState extends State<TaskOverview> {
                                                     .primary,
                                               ),
                                               Text(
-                                                widget.plants[i].groupId ??
-                                                    DateFormat.yMMMMEEEEd()
-                                                        .format(
-                                                      DateTime.now(),
-                                                    ),
+                                                // widget.plants[i].groupId ??
+                                                //     DateFormat.yMMMMEEEEd()
+                                                //         .format(
+                                                //       DateTime.now(),
+                                                //     ),
+                                                lastDones.isNotEmpty &&
+                                                        lastDones[i] != null
+                                                    ? DateFormat(
+                                                        'EEEE d MMMM y HH:mm',
+                                                      ).format(
+                                                        lastDones[i]!
+                                                            .completedAt!,
+                                                      )
+                                                    : '',
+
                                                 style: Theme.of(context)
                                                     .textTheme
                                                     .labelSmall!
@@ -328,5 +356,44 @@ class _TaskOverviewState extends State<TaskOverview> {
         );
       },
     );
+  }
+
+  void getGroupsForPlants() async {
+    final allGroups = await groupService.getGroupsByHomeId(widget.homeId);
+    for (int i = 0; i < widget.plants.length; i++) {
+      for (final g in allGroups) {
+        if (g.id! == widget.plants[i].groupId) {
+          if (!mounted) return;
+          setState(() {
+            groups.add(g);
+          });
+        }
+      }
+    }
+  }
+
+  Future<void> getLastDonesForPlants() async {
+    final List<PlantCareDone?> donesList = [];
+
+    for (final rule in widget.rules) {
+      try {
+        final allDones = await plantCareDoneService.getAllDones(rule.id!);
+
+        if (allDones.isNotEmpty) {
+          allDones.sort(
+            (a, b) => b.completedAt!.compareTo(a.completedAt!),
+          );
+          donesList.add(allDones.first);
+        } else {
+          donesList.add(null);
+        }
+      } catch (e) {
+        donesList.add(null);
+      }
+    }
+
+    setState(() {
+      lastDones = donesList;
+    });
   }
 }
