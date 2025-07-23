@@ -2,7 +2,6 @@ package de.thws.powerplants.adapters.in.api.rest;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -78,8 +77,7 @@ public class AccountResourceTest {
     @Test
     @Order(1)
     void createAccountWithImage() {
-        given()
-                .multiPart("account", buildNewAccount(), "application/json")
+        given().multiPart("account", buildNewAccount(), "application/json")
                 .multiPart("image", "account.png", dummyImage())
                 .when()
                 .post()
@@ -91,8 +89,8 @@ public class AccountResourceTest {
     @Test
     @Order(2)
     void getAccountById() {
-        given()
-                .auth().oauth2(jwtToken)
+        given().auth()
+                .oauth2(jwtToken)
                 .pathParam("id", accountId)
                 .when()
                 .get("/{id}")
@@ -110,8 +108,8 @@ public class AccountResourceTest {
         updated.setLoginPassword("updated-password");
         updated.setPublicName("Updated User");
 
-        given()
-                .auth().oauth2(jwtToken)
+        given().auth()
+                .oauth2(jwtToken)
                 .multiPart("account", updated, "application/json")
                 .multiPart("image", "update.jpg", dummyImage())
                 .pathParam("id", accountId)
@@ -125,8 +123,8 @@ public class AccountResourceTest {
     @Test
     @Order(4)
     void addHomeToAccount() {
-        given()
-                .auth().oauth2(jwtToken)
+        given().auth()
+                .oauth2(jwtToken)
                 .pathParam("accountId", accountId)
                 .pathParam("homeId", homeId)
                 .body("") // просто явно говорим: "нет тела"
@@ -134,7 +132,6 @@ public class AccountResourceTest {
                 .post("/{accountId}/homes/{homeId}")
                 .then()
                 .statusCode(200);
-
     }
 
     @Test
@@ -144,8 +141,7 @@ public class AccountResourceTest {
         login.setLoginName("updated-login");
         login.setLoginPassword("updated-password");
 
-        given()
-                .contentType("application/json")
+        given().contentType("application/json")
                 .body(login)
                 .when()
                 .post("/login")
@@ -161,8 +157,7 @@ public class AccountResourceTest {
         login.setLoginName("updated-login");
         login.setLoginPassword("wrong-password");
 
-        given()
-                .contentType("application/json")
+        given().contentType("application/json")
                 .body(login)
                 .when()
                 .post("/login")
@@ -173,8 +168,8 @@ public class AccountResourceTest {
     @Test
     @Order(7)
     void deleteAccount() {
-        given()
-                .auth().oauth2(jwtToken)
+        given().auth()
+                .oauth2(jwtToken)
                 .pathParam("id", accountId)
                 .when()
                 .delete("/{id}")
@@ -185,8 +180,8 @@ public class AccountResourceTest {
     @Test
     @Order(8)
     void getDeletedAccountById() {
-        given()
-                .auth().oauth2(jwtToken)
+        given().auth()
+                .oauth2(jwtToken)
                 .pathParam("id", accountId)
                 .when()
                 .get("/{id}")

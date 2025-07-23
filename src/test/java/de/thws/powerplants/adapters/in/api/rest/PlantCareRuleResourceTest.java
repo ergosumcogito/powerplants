@@ -17,7 +17,6 @@ import de.thws.powerplants.test.S3MockTestResource;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.junit.QuarkusTest;
-import io.restassured.response.Response;
 import org.junit.jupiter.api.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -66,8 +65,6 @@ public class PlantCareRuleResourceTest {
         homeRepository.persist(home);
         account.getHomes().add(home);
         accountRepository.persist(account);
-
-
 
         JpaGroup group = new JpaGroup();
         group.setPublicName("Test Group");
@@ -125,8 +122,8 @@ public class PlantCareRuleResourceTest {
     void createWaterRule() {
         JsonPlantCareRule rule = newWaterRule();
 
-        createdRuleId = given()
-                .auth().oauth2(jwtToken)
+        createdRuleId = given().auth()
+                .oauth2(jwtToken)
                 .contentType("application/json")
                 .body(rule)
                 .pathParam("plantId", plantId)
@@ -135,7 +132,9 @@ public class PlantCareRuleResourceTest {
                 .then()
                 .statusCode(201)
                 .body("public_name", equalTo("Watering Rule"))
-                .extract().jsonPath().getUUID("id");
+                .extract()
+                .jsonPath()
+                .getUUID("id");
 
         assertNotNull(createdRuleId);
     }
@@ -143,8 +142,8 @@ public class PlantCareRuleResourceTest {
     @Test
     @Order(2)
     void fetchAllRules() {
-        given()
-                .auth().oauth2(jwtToken)
+        given().auth()
+                .oauth2(jwtToken)
                 .pathParam("plantId", plantId)
                 .when()
                 .get()
@@ -156,8 +155,8 @@ public class PlantCareRuleResourceTest {
     @Test
     @Order(3)
     void fetchSingleRuleById() {
-        given()
-                .auth().oauth2(jwtToken)
+        given().auth()
+                .oauth2(jwtToken)
                 .pathParam("plantId", plantId)
                 .pathParam("ruleId", createdRuleId)
                 .when()
@@ -177,8 +176,8 @@ public class PlantCareRuleResourceTest {
         updated.setCron("0 12 * * *");
         updated.setInstructions("Updated instructions");
 
-        given()
-                .auth().oauth2(jwtToken)
+        given().auth()
+                .oauth2(jwtToken)
                 .contentType("application/json")
                 .body(updated)
                 .pathParam("plantId", plantId)
@@ -194,8 +193,9 @@ public class PlantCareRuleResourceTest {
     @Test
     @Order(5)
     void disableRuleForSpecificAccount() {
-        given()
-                .auth().oauth2(jwtToken)
+        given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .pathParam("plantId", plantId)
                 .pathParam("ruleId", createdRuleId)
                 .pathParam("accountId", existingAccountId)
@@ -208,8 +208,8 @@ public class PlantCareRuleResourceTest {
     @Test
     @Order(6)
     void deleteCreatedRule() {
-        given()
-                .auth().oauth2(jwtToken)
+        given().auth()
+                .oauth2(jwtToken)
                 .pathParam("plantId", plantId)
                 .pathParam("ruleId", createdRuleId)
                 .when()
@@ -221,8 +221,8 @@ public class PlantCareRuleResourceTest {
     @Test
     @Order(7)
     void fetchDeletedRuleShouldReturn404() {
-        given()
-                .auth().oauth2(jwtToken)
+        given().auth()
+                .oauth2(jwtToken)
                 .pathParam("plantId", plantId)
                 .pathParam("ruleId", createdRuleId)
                 .when()

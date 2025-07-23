@@ -188,7 +188,6 @@ public class JpaMapper {
         jpa.setEnabled(domain.isEnabled());
         jpa.setCron(domain.getCron());
         jpa.setInstructions(domain.getInstructions());
-        domain.setPlant(toPlant(jpa.getPlant()));
     }
 
     public PlantCareDone toPlantCareDone(JpaPlantCareDone jpa) {

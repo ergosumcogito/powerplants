@@ -6,7 +6,6 @@ import java.util.UUID;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.NotAuthorizedException;
 
 import de.thws.powerplants.adapters.in.api.rest.json.JsonHome;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonMapper;
@@ -27,14 +26,6 @@ public class RestHomeService {
     private AccountServicePortIn accountServicePortIn;
 
     public RestHomeService() {}
-
-    private void assertHasAccessToHome(UUID jwtAccountId, UUID homeId) {
-        boolean hasAccess = homeServicePortIn.getHomesForAccount(jwtAccountId).stream()
-                .anyMatch(home -> home.getId().equals(homeId));
-        if (!hasAccess) {
-            throw new NotAuthorizedException("Nicht dein Home");
-        }
-    }
 
     public JsonHome createHome(UUID jwtAccountId, JsonHome jsonHome) {
         Home home = jsonMapper.toHome(jsonHome);
@@ -63,7 +54,8 @@ public class RestHomeService {
     }
 
     public Optional<JsonHome> getHomeById(UUID jwtAccountId, UUID homeId) {
-        return homeServicePortIn.getHomeByIdForAccount(homeId, jwtAccountId)
+        return homeServicePortIn
+                .getHomeByIdForAccount(homeId, jwtAccountId)
                 .map(jsonMapper::toJsonHome)
                 .map(json -> {
                     json.addLinks();
@@ -71,9 +63,7 @@ public class RestHomeService {
                 });
     }
 
-
     public JsonHome updateHomeById(UUID jwtAccountId, UUID homeId, JsonHome jsonHome) {
-        assertHasAccessToHome(jwtAccountId, homeId);
 
         Home updated = homeServicePortIn.updateHomeById(homeId, jsonMapper.toHome(jsonHome));
         JsonHome result = jsonMapper.toJsonHome(updated);
@@ -82,7 +72,6 @@ public class RestHomeService {
     }
 
     public void deleteHomeById(UUID jwtAccountId, UUID homeId) {
-        assertHasAccessToHome(jwtAccountId, homeId);
         homeServicePortIn.deleteHomeById(homeId);
     }
 }

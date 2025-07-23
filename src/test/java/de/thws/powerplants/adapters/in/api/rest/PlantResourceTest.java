@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import java.io.*;
 import java.util.*;
 
-import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaHomeRepository;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
@@ -18,6 +17,7 @@ import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaGroup;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaHome;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaAccountRepository;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaGroupRepository;
+import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaHomeRepository;
 import de.thws.powerplants.core.ports.in.ImageServicePortIn;
 import de.thws.powerplants.test.S3MockTestResource;
 import io.quarkus.test.common.QuarkusTestResource;
@@ -37,6 +37,7 @@ public class PlantResourceTest {
 
     @Inject
     JpaGroupRepository groupRepository;
+
     @Inject
     JpaHomeRepository homeRepository;
 
@@ -75,8 +76,6 @@ public class PlantResourceTest {
         groupId = group.getId();
         jwtToken = JwtUtils.generateToken(account.getId());
     }
-
-
 
     @Test
     @Order(1)

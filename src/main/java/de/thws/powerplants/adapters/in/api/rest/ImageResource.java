@@ -43,5 +43,4 @@ public class ImageResource {
         InputStream inputStream = imageService.getImageByIdWithAuth(jwtAccountId, imageId);
         return Response.ok(inputStream).build();
     }
-
 }

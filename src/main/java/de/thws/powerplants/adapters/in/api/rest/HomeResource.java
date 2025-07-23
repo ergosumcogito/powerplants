@@ -62,7 +62,6 @@ public class HomeResource {
         return Response.ok(jsonHome.get()).build();
     }
 
-
     @PUT
     @Path("/{id}")
     public Response updateHome(@PathParam("id") UUID id, JsonHome jsonHome) {

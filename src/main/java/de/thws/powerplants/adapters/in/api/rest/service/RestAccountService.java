@@ -54,11 +54,7 @@ public class RestAccountService {
         return jsonResult;
     }
 
-
     public Optional<JsonAccount> getAccountById(UUID jwtAccountId, UUID id) {
-        if (!jwtAccountId.equals(id)) {
-            throw new NotAuthorizedException("Du darfst nur dein eigenes Konto sehen");
-        }
 
         return accountServicePortIn
                 .getAccountById(id)
@@ -69,11 +65,7 @@ public class RestAccountService {
                 });
     }
 
-
     public JsonAccount updateAccountById(UUID jwtAccountId, UUID id, JsonAccount jsonAccount, InputStream image) {
-        if (!jwtAccountId.equals(id)) {
-            throw new NotAuthorizedException("Du darfst nur dein eigenes Konto ändern");
-        }
 
         Account account = jsonMapper.toAccount(jsonAccount);
         imageServicePortIn.updateImageInHolder(account, image);
@@ -83,22 +75,11 @@ public class RestAccountService {
         return jsonResult;
     }
 
-
     public void deleteAccountById(UUID jwtAccountId, UUID id) {
-        if (!jwtAccountId.equals(id)) {
-            throw new NotAuthorizedException("Du darfst nur dein eigenes Konto löschen");
-        }
-
         accountServicePortIn.deleteAccountById(id);
     }
 
     public void addHomeToAccount(UUID jwtAccountId, UUID accountId, UUID homeId) {
-        if (!jwtAccountId.equals(accountId)) {
-            throw new NotAuthorizedException("Nicht erlaubt: darfst nur dir selbst ein Zuhause zuweisen");
-        }
-
         accountServicePortIn.addHomeToAccount(accountId, homeId);
     }
-
-
 }

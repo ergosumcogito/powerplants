@@ -23,5 +23,4 @@ public class RestImageService {
     public InputStream getImageByIdWithAuth(UUID jwtAccountId, UUID imageId) {
         return imageServicePortIn.getImageByIdWithAuth(jwtAccountId, imageId);
     }
-
 }
