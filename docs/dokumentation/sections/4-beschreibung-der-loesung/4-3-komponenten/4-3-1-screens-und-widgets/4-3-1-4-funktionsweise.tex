@@ -1,5 +1,5 @@
 \paragraph{Funktionsweise}
-Beim Aufbau einer Bildschirmseite wird in der \texttt{build()}‑Methode typischerweise ein \texttt{CustomScaffoldWidget} als äußerste Hülle erzeugt. Innerhalb übernimmt ein Column‑ oder Stack‑Layout die Anordnung statischer und dynamischer Widgets. Beispielhaft zeigt der folgende Ausschnitt, wie das Dashboard mithilfe von \texttt{LayoutBuilder} eine zweiteilige Spaltenansicht mit variabler Kachelgröße realisiert:
+Beim Aufbau einer Bildschirmseite wird in der \texttt{build()}-Methode typischerweise ein \texttt{CustomScaffoldWidget} als äußerste Hülle erzeugt. Innerhalb übernimmt ein Column- oder Stack-Layout die Anordnung statischer und dynamischer Widgets. Beispielhaft zeigt der folgende Ausschnitt, wie das Dashboard mithilfe von \texttt{LayoutBuilder} eine zweiteilige Spaltenansicht mit variabler Kachelgröße realisiert:
 
 \begin{verbatim}
 return CustomScaffoldWidget(
@@ -22,7 +22,7 @@ return CustomScaffoldWidget(
 );
 \end{verbatim}
 
-Die Routendefinition in der \texttt{MaterialApp} bindet einen Slide‑Transition‑Effekt auf alle Navigationen:
+Die Routendefinition in der \texttt{MaterialApp} bindet einen Slide-Transition-Effekt auf alle Navigationen:
 
 \begin{verbatim}
 onGenerateRoute: (settings) {
