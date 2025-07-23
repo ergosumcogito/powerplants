@@ -40,7 +40,9 @@ class _CustomButtonWidgetState extends State<CustomButtonWidget> {
               child: Text(
                 widget.text,
                 style: Theme.of(context).textTheme.labelLarge!.copyWith(
-                      color: Theme.of(context).colorScheme.onPrimary,
+                      color: widget.isPrimaryType
+                          ? Theme.of(context).colorScheme.onPrimary
+                          : Theme.of(context).colorScheme.onSurface,
                     ),
               ),
             ),

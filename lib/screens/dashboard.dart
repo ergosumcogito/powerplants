@@ -638,6 +638,7 @@ class _DashboardState extends State<Dashboard> {
       for (var plant in group.plants!) {
         final rules = await plantCareRuleService.getRulesByPlantId(plant.id!);
         plant.plantCareRules = rules;
+        plant.groupId = group.id;
 
         for (var rule in rules) {
           await getTasksForToday(plant, rule);
@@ -710,6 +711,7 @@ class _DashboardState extends State<Dashboard> {
                   Navigator.of(context).pushNamed('/taskoverview', arguments: {
                 'plants': plantsToday,
                 'rules': rulesToday,
+                'homeId': widget.home.id!,
               }),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),

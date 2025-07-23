@@ -3,4 +3,30 @@
 
 \textbf{Autor: Luis Weich}
 
-Backend
+Im Backend haben wir uns bewusst für eine hexagonale Architektur entschieden, um
+eine saubere Trennung zwischen der Geschäftslogik und der technischen Infrastruktur zu
+gewährleisten. Gleichzeitig wollten wir die Möglichkeit offenhalten, künftig zusätzliche Client-Arten zu
+integrieren, darunter auch solche, die
+nicht über REST kommunizieren, wie zum Beispiel Messaging-Systeme oder Desktop-Anwendungen.
+Ziel war es, ein System zu schaffen, das leicht testbar, flexibel erweiterbar und unabhängig von spezifischen
+Frameworks oder Technologien ist. Die hexagonale Architektur unterstützt genau diese Anforderungen, indem sie
+die Geschäftslogik vom Rest der Anwendung entkoppelt.
+Die Kommunikation mit externen Komponenten erfolgt ausschließlich über
+klar definierte Schnittstellen, die sogenannten Ports, während konkrete Implementierungen als Adapter angebunden werden.
+
+In unserem System haben wir für alle Domain-Klassen der Geschäftslogik
+explizite IN- und OUT-Ports definiert, um die Kommunikation mit der Außenwelt
+über klar getrennte Schnittstellen zu ermöglichen.
+
+Die IN-Ports, also die Eingänge zur Geschäftslogik-Schicht, wurden vollständig durch REST-Adapter umgesetzt.
+Diese nehmen HTTP-Anfragen entgegen und leiten diese an die Geschäftslogik weiter.
+Die OUT-Ports, welche die Anforderungen der Geschäftslogik nach außen repräsentieren, wurden in der Regel
+durch JPA\footnote{Java Persistence API - Eine Schnittstelle zur Abbildung von Daten in relationalen Datenbanken}-Adapter
+implementiert. Diese realisieren den Zugriff auf die relationale Datenbank.
+Eine Ausnahme im System stellt die Verarbeitung der Bilddaten dar.
+Da es sich hierbei um Binärdaten handelt, die sich nur schlecht in relationalen Datenbanken speichern lassen, haben
+wir uns dazu entschieden, für diesen Anwendungsfall einen S3-kompatiblen OUT-Adapter zu implementieren.
+Der dazugehörige IN-Port wird wie gewohnt über einen REST-Adapter angebunden, sodass
+die Schnittstelle nach außen konsistent bleibt. Die eigentliche Speicherung und das Laden der Bilddateien erfolgen
+jedoch über einen S3 objektbasierten Speicher. In unserem Fall
+MinIO\footnote{Ein leichtgewichtiges, S3-kompatibles Objektspeichersystem, das lokal betrieben werden kann}.
