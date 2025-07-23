@@ -3,4 +3,13 @@
 
 \textbf{Autor: Luis Weich}
 
-Backend
+Im Backend haben wir uns bewusst für eine hexagonale Architektur entschieden, um
+eine saubere Trennung zwischen der Geschäftslogik und der technischen Infrastruktur zu
+gewährleisten. Gleichzeitig wollten wir die Möglichkeit offenhalten, künftig zusätzliche Client-Arten zu
+integrieren, darunter auch solche, die
+nicht über REST kommunizieren, wie zum Beispiel Messaging-Systeme oder Desktop-Anwendungen.
+Ziel war es, ein System zu schaffen, das leicht testbar, flexibel erweiterbar und unabhängig von spezifischen
+Frameworks oder Technologien ist. Die hexagonale Architektur unterstützt genau diese Anforderungen, indem sie
+die Geschäftslogik vom Rest der Anwendung entkoppelt.
+Die Kommunikation mit externen Komponenten erfolgt ausschließlich über
+klar definierte Schnittstellen, die sogenannten Ports, während konkrete Implementierungen als Adapter angebunden werden.
