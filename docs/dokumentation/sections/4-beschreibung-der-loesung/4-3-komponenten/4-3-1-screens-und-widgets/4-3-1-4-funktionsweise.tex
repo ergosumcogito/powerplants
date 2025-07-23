@@ -1,0 +1,46 @@
+\paragraph{Funktionsweise}
+Beim Aufbau einer Bildschirmseite wird in der \texttt{build()}‑Methode typischerweise ein \texttt{CustomScaffoldWidget} als äußerste Hülle erzeugt. Innerhalb übernimmt ein Column‑ oder Stack‑Layout die Anordnung statischer und dynamischer Widgets. Beispielhaft zeigt der folgende Ausschnitt, wie das Dashboard mithilfe von \texttt{LayoutBuilder} eine zweiteilige Spaltenansicht mit variabler Kachelgröße realisiert:
+
+\begin{verbatim}
+return CustomScaffoldWidget(
+  children: [
+    Expanded(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final columnWidth = (constraints.maxWidth - 8) / 2;
+          return Row(
+            children: [
+              Expanded(child: Column(children: leftTiles)),
+              SizedBox(width:8),
+              Expanded(child: Column(children: rightTiles)),
+            ],
+          );
+        },
+      ),
+    ),
+  ],
+);
+\end{verbatim}
+
+Die Routendefinition in der \texttt{MaterialApp} bindet einen Slide‑Transition‑Effekt auf alle Navigationen:
+
+\begin{verbatim}
+onGenerateRoute: (settings) {
+  final builder = routes[settings.name];
+  return PageRouteBuilder(
+      settings: settings,
+      pageBuilder: (ctx, anim, sec) => builder!(ctx),
+      transitionDuration: const Duration(milliseconds: 200),
+      reverseTransitionDuration: const Duration(milliseconds: 200),
+      transitionsBuilder: (ctx, anim, sec, child) {
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(1, 0),
+            end: Offset.zero,
+          ).chain(CurveTween(curve: Curves.easeOut)).animate(anim),
+          child: child,
+        );
+      },
+    );
+}
+\end{verbatim}
