@@ -19,13 +19,14 @@ die erstellte ausführbare \texttt{.jar}-Datei im \texttt{target/}-Verzeichnis.
 Damit der Server vollständig funktionsfähig ist, müssen zur
 Laufzeit mehrere externe Komponenten verfügbar sein.
 Die Authentifizierung basiert auf JSON Web Tokens (JWT). Da
-JWTs kryptographische Signaturen verwenden, wird ein geheimer Schlüssel benötigt.
-In unserem Fall kommen asymmetrische RSA-Schlüssel zum Einsatz.
+JWTs kryptographische Signaturen verwenden um die Echtheit zu überprüfen, wird ein geheimer Schlüssel benötigt.
+In unserem Fall kommen dafür asymmetrische RSA-Schlüssel zum Einsatz.
 Diese müssen entweder vorab bereitgestellt oder generiert werden.
 Zur automatischen Generierung der Schlüssel wird in unserem Maven-Projekt ein
-spezielles Maven-Plugin verwendet. Die Generierung erfolgt mithilfe
+spezielles Maven-Plugin\footnote{Das Plugin führt nur ein bash Skript aus, welches dann die Schlüssel generiert} verwendet.
+Die Generierung erfolgt mithilfe
 von \texttt{bash} und \texttt{openssl} und ist aktuell nur unter Unix-ähnlichen
 Betriebssystemen lauffähig.
-Das Plugin erstellt bei Bedarf ein neues
-RSA-Schlüsselpaar, das anschließend für die Signierung und Verifizierung der Tokens verwendet wird.
+Das erstellte
+RSA-Schlüsselpaar, wird dann anschließend für die Signierung und Verifizierung der JWTs verwendet.
 
