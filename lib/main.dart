@@ -85,7 +85,12 @@ class MyApp extends StatelessWidget {
                 as Map<String, dynamic>;
             final List<Plant> plants = args['plants'];
             final List<PlantCareRule> rules = args['rules'];
-            return TaskOverview(plants: plants, rules: rules);
+            final String homeId = args['homeId'];
+            return TaskOverview(
+              plants: plants,
+              rules: rules,
+              homeId: homeId,
+            );
           },
           '/profile': (context) => const Profile(),
           '/homeactivityhistory': (context) => HomeActivityHistory(

@@ -4,10 +4,12 @@ import 'package:frontend/models/account.dart';
 import 'package:frontend/models/home.dart';
 import 'package:frontend/models/home_group.dart';
 import 'package:frontend/models/plant.dart';
+import 'package:frontend/services/account_service.dart';
 import 'package:frontend/services/api_client.dart';
 import 'package:frontend/services/home_group_service.dart';
 import 'package:frontend/services/home_service.dart';
 import 'package:frontend/services/plant_service.dart';
+import 'package:frontend/widgets/custom_button_widget.dart';
 import 'package:frontend/widgets/custom_input_widget.dart';
 import 'package:frontend/widgets/custom_scaffold_widget.dart';
 import 'package:frontend/l10n/app_localizations.dart';
@@ -28,6 +30,7 @@ class _HomeOverviewState extends State<HomeOverview> {
   late final HomeService homeService;
   late final HomeGroupService groupsService;
   late final PlantService plantsService;
+  late final AccountService accountService;
 
   bool isHomeNameValid = true;
   bool isHomeDescriptionValid = true;
@@ -41,6 +44,7 @@ class _HomeOverviewState extends State<HomeOverview> {
     homeService = HomeService(ApiClient('http://10.0.2.2:8080/api'));
     groupsService = HomeGroupService(ApiClient('http://10.0.2.2:8080/api'));
     plantsService = PlantService(ApiClient('http://10.0.2.2:8080/api'));
+    accountService = AccountService(ApiClient('http://10.0.2.2:8080/api'));
     _refreshHomeData();
   }
 
@@ -243,6 +247,29 @@ class _HomeOverviewState extends State<HomeOverview> {
                               Container(
                                 width: 100,
                                 color: Theme.of(context).colorScheme.primary,
+                                child: Center(
+                                    child: GestureDetector(
+                                  onTap: () async {
+                                    final userName =
+                                        await handleAddAccountToHome(homes[i]);
+                                    final users =
+                                        await accountService.getAllAccounts();
+                                    for (final u in users) {
+                                      if (u.publicName == userName) {
+                                        await accountService.addHomeToAccount(
+                                          u.id!,
+                                          homes[i].id!,
+                                        );
+                                      }
+                                    }
+                                  },
+                                  child: Icon(
+                                    Icons.person_add_alt,
+                                    color:
+                                        Theme.of(context).colorScheme.onPrimary,
+                                    size: 32,
+                                  ),
+                                )),
                               )
                             ],
                           ),
@@ -426,5 +453,64 @@ class _HomeOverviewState extends State<HomeOverview> {
     }
 
     return isHomeNameValid && isHomeDescriptionValid;
+  }
+
+  Future<String?> handleAddAccountToHome(Home home) async {
+    final userNameController = TextEditingController();
+    return showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return Padding(
+              padding:
+                  EdgeInsetsGeometry.symmetric(horizontal: 24, vertical: 32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Add Account to "${home.publicName}"',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  SizedBox(
+                    height: 32,
+                  ),
+                  Text(
+                    'Add the Name of the User you want to add to your Household',
+                  ),
+                  SizedBox(
+                    height: 16,
+                  ),
+                  CustomInputWidget(
+                    controller: userNameController,
+                    hint: 'Enter Username...',
+                    isRequired: true,
+                    isValid: true,
+                  ),
+                  SizedBox(
+                    height: 64,
+                  ),
+                  CustomButtonWidget(
+                    text: 'Add User',
+                    onTap: () async {
+                      Navigator.of(context).pop(userNameController.text);
+                    },
+                  ),
+                  CustomButtonWidget(
+                    text: 'Cancel',
+                    isPrimaryType: false,
+                    onTap: () {
+                      Navigator.of(context).pop();
+                    },
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 }
