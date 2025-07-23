@@ -1,5 +1,10 @@
 \subsubsection{Serviceklassen}
 
-\textbf{Autor: }
+\textbf{Autor: Artur Denislamov}
 
-qwerty
+In unserem Frontend (Flutter-App) übernehmen Serviceklassen die Aufgabe, das Backend (REST-API) aufzurufen.
+Für jede Ressource und damit für jede Strukturgruppe von Endpunkten gibt es bei uns eine dedizierte Serviceklasse (z.B. plants-service).
+
+Jeder Dienst verfügt über Methoden, die alle verfügbaren Backend-Endpunkte (CRUD und andere Endpunkte) aufrufen.
+
+Jede Methode verfügt über eine Fehlerbehandlung.
