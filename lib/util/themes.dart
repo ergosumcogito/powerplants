@@ -22,6 +22,12 @@ final ThemeData lightTheme = ThemeData(
     backgroundColor: Color(0xFFF6F6F6),
     foregroundColor: Color(0xFF111111),
   ),
+  pageTransitionsTheme: PageTransitionsTheme(
+    builders: {
+      for (var platform in TargetPlatform.values)
+        platform: const RightSlidePageTransitionsBuilder(),
+    },
+  ),
   fontFamily: 'Manrope',
   splashColor: Colors.transparent,
   highlightColor: Colors.transparent,
@@ -92,6 +98,12 @@ final ThemeData darkTheme = ThemeData(
     backgroundColor: Color(0xFF111111),
     foregroundColor: Color(0xFFF6F6F6),
   ),
+  pageTransitionsTheme: PageTransitionsTheme(
+    builders: {
+      for (var platform in TargetPlatform.values)
+        platform: const RightSlidePageTransitionsBuilder(),
+    },
+  ),
   fontFamily: 'Manrope',
   splashColor: Colors.transparent,
   highlightColor: Colors.transparent,
@@ -139,3 +151,25 @@ final ThemeData darkTheme = ThemeData(
     ),
   ),
 );
+
+class RightSlidePageTransitionsBuilder extends PageTransitionsBuilder {
+  const RightSlidePageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final tween = Tween<Offset>(
+      begin: const Offset(1, 0),
+      end: Offset.zero,
+    ).chain(CurveTween(curve: Curves.easeOut));
+    return SlideTransition(
+      position: animation.drive(tween),
+      child: child,
+    );
+  }
+}

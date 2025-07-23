@@ -1,16 +1,18 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:frontend/models/home.dart';
 import 'package:frontend/models/plant.dart';
 
 class PlantListWidget extends StatefulWidget {
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
   final Plant plant;
-
+  final Home home;
   const PlantListWidget({
     super.key,
     required this.plant,
-    required this.onDelete,
+    this.onDelete,
+    required this.home,
   });
 
   @override
@@ -38,16 +40,32 @@ class _PlantListWidgetState extends State<PlantListWidget> {
     return Padding(
       padding: EdgeInsets.only(bottom: 8),
       child: GestureDetector(
-        onHorizontalDragEnd: (details) {
-          if (details.primaryVelocity != null &&
-              details.primaryVelocity! < -500) {
-            slideLeftAndBack();
-          }
-        },
+        onHorizontalDragEnd: widget.onDelete != null
+            ? (details) {
+                if (details.primaryVelocity != null &&
+                    details.primaryVelocity! < -500) {
+                  slideLeftAndBack();
+                }
+              }
+            : null,
         child: GestureDetector(
           onTap: () {
-            Navigator.of(context)
-                .pushNamed('/plantoverview', arguments: widget.plant);
+            Navigator.of(context).pushNamed(
+              '/plantoverview',
+              arguments: {
+                'plant': widget.plant,
+                'home': widget.home,
+              },
+            );
+            // .then((value) {
+            //   Navigator.of(context).pushReplacementNamed(
+            //     '/groupoverview',
+            //     arguments: {
+            //       'groupId': widget.plant.groupId,
+            //       'home': widget.home,
+            //     },
+            //   );
+            // });
           },
           child: Stack(
             children: [
@@ -96,14 +114,16 @@ class _PlantListWidgetState extends State<PlantListWidget> {
                         topLeft: Radius.circular(15),
                         bottomLeft: Radius.circular(15),
                       ),
-                      child: (widget.plant.imageUrl != null &&
-                              widget.plant.imageUrl!.isNotEmpty &&
-                              File(widget.plant.imageUrl!).existsSync())
-                          ? Image.file(
-                              File(widget.plant.imageUrl!),
-                              fit: BoxFit.cover,
-                              width: 150,
-                              height: 150,
+                      child: (widget.plant.imageId != null &&
+                              widget.plant.imageId!.isNotEmpty)
+                          ? Hero(
+                              tag: widget.plant.imageId!,
+                              child: Image.memory(
+                                widget.plant.image!,
+                                fit: BoxFit.cover,
+                                width: 150,
+                                height: 150,
+                              ),
                             )
                           : Container(
                               width: 150,
@@ -140,6 +160,7 @@ class _PlantListWidgetState extends State<PlantListWidget> {
                               style: TextStyle(
                                 fontSize: 16,
                               ),
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           Padding(

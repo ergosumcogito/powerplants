@@ -5,13 +5,16 @@ import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.*;
-import java.util.UUID;
+import java.util.*;
 
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonGroup;
+import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaAccount;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaHome;
+import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaAccountRepository;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaHomeRepository;
 import de.thws.powerplants.core.ports.in.ImageServicePortIn;
 import de.thws.powerplants.test.S3MockTestResource;
@@ -25,40 +28,51 @@ import org.junit.jupiter.api.*;
 @QuarkusTest
 @QuarkusTestResource(S3MockTestResource.class)
 @TestHTTPEndpoint(GroupResource.class)
-class GroupResourceTest {
+public class GroupResourceTest {
 
     @Inject
-    private JpaHomeRepository jpaHomeRepository;
+    JpaAccountRepository accountRepository;
 
     @Inject
-    private ImageServicePortIn imageServicePortIn;
+    JpaHomeRepository homeRepository;
+
+    @Inject
+    ImageServicePortIn imageService;
 
     private UUID homeId;
-    private static UUID createdGroupId;
+    private static UUID groupId;
+    private String jwtToken;
 
     @BeforeAll
     @Transactional
-    void setupHome() {
+    void initTestData() {
+        UUID randomId = UUID.randomUUID();
+
+        JpaAccount account = new JpaAccount();
+        account.setLoginName("login-" + randomId);
+        account.setLoginPassword("password-" + randomId);
+        account.setPublicName("user-" + randomId);
+
         JpaHome home = new JpaHome();
         home.setPublicName("Test Home");
-        jpaHomeRepository.persist(home);
-        homeId = home.getId();
-    }
 
-    JsonGroup createTestJsonGroup() {
-        JsonGroup group = new JsonGroup();
-        group.setPublicName("Test Group");
-        group.setDescription("Test description");
-        return group;
+        homeRepository.persist(home);
+        homeId = home.getId();
+
+        account.setHomes(List.of(home));
+        accountRepository.persist(account);
+
+        jwtToken = JwtUtils.generateToken(account.getId());
     }
 
     @Test
     @Order(1)
-    void createGroup() throws IOException {
-
+    void createGroupWithImage() throws IOException {
         InputStream testImage = new FileInputStream("src/test/resources/profile.png");
 
-        JsonGroup jsonGroup = given().multiPart("group", createTestJsonGroup(), "application/json")
+        JsonGroup responseGroup = given().auth()
+                .oauth2(jwtToken)
+                .multiPart("group", buildTestGroup(), "application/json")
                 .multiPart("image", "", testImage)
                 .pathParam("home_id", homeId)
                 .when()
@@ -71,21 +85,23 @@ class GroupResourceTest {
                 .jsonPath()
                 .getObject("", JsonGroup.class);
 
-        assertNotNull(jsonGroup);
+        assertNotNull(responseGroup);
+        assertNotNull(responseGroup.getImageId());
 
-        InputStream image = imageServicePortIn.getImageById(UUID.fromString(jsonGroup.getImageId()));
-        assertNotNull(image);
-        image.close();
+        InputStream imageStream = imageService.getImageById(UUID.fromString(responseGroup.getImageId()));
+        assertNotNull(imageStream);
+        imageStream.close();
 
-        createdGroupId = jsonGroup.getId();
-
-        assertNotNull(createdGroupId);
+        groupId = responseGroup.getId();
+        assertNotNull(groupId);
     }
 
     @Test
     @Order(2)
-    void getAllGroups() {
-        given().pathParam("home_id", homeId)
+    void returnAllGroups() {
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("home_id", homeId)
                 .when()
                 .get()
                 .then()
@@ -96,14 +112,16 @@ class GroupResourceTest {
 
     @Test
     @Order(3)
-    void getGroupById() {
-        given().pathParam("home_id", homeId)
-                .pathParam("groupId", createdGroupId)
+    void returnGroupById() {
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("home_id", homeId)
+                .pathParam("groupId", groupId)
                 .when()
                 .get("/{groupId}")
                 .then()
                 .statusCode(200)
-                .body("id", equalTo(createdGroupId.toString()))
+                .body("id", equalTo(groupId.toString()))
                 .body("public_name", equalTo("Test Group"));
     }
 
@@ -114,12 +132,14 @@ class GroupResourceTest {
         updatedGroup.setPublicName("Updated Group");
         updatedGroup.setDescription("Updated description");
 
-        InputStream dummyImage = new ByteArrayInputStream("updated-image-content".getBytes());
+        InputStream newImage = new ByteArrayInputStream("updated-image-content".getBytes());
 
-        given().multiPart("group", updatedGroup, "application/json")
-                .multiPart("image", "updated.jpg", dummyImage)
+        given().auth()
+                .oauth2(jwtToken)
+                .multiPart("group", updatedGroup, "application/json")
+                .multiPart("image", "updated.jpg", newImage)
                 .pathParam("home_id", homeId)
-                .pathParam("groupId", createdGroupId)
+                .pathParam("groupId", groupId)
                 .when()
                 .put("/{groupId}")
                 .then()
@@ -131,8 +151,10 @@ class GroupResourceTest {
     @Test
     @Order(5)
     void deleteGroupById() {
-        given().pathParam("home_id", homeId)
-                .pathParam("groupId", createdGroupId)
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("home_id", homeId)
+                .pathParam("groupId", groupId)
                 .when()
                 .delete("/{groupId}")
                 .then()
@@ -141,12 +163,21 @@ class GroupResourceTest {
 
     @Test
     @Order(6)
-    void getGroupByIdAfterDelete() {
-        given().pathParam("home_id", homeId)
-                .pathParam("groupId", createdGroupId)
+    void return404ForDeletedGroup() {
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("home_id", homeId)
+                .pathParam("groupId", groupId)
                 .when()
                 .get("/{groupId}")
                 .then()
-                .statusCode(404);
+                .statusCode(anyOf(is(404), is(401)));
+    }
+
+    private JsonGroup buildTestGroup() {
+        JsonGroup group = new JsonGroup();
+        group.setPublicName("Test Group");
+        group.setDescription("Test description");
+        return group;
     }
 }

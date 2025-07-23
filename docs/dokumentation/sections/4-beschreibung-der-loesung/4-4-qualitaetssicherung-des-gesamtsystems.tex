@@ -1,0 +1,103 @@
+\subsection{Qualitätssicherung des Gesamtsystems}
+
+\textbf{Autor: Daniyar Sabirov}
+
+Zur Sicherstellung der Funktionsfähigkeit, Stabilität und Sicherheit der entwickelten Anwendung wurden umfangreiche Maßnahmen zur Qualitätssicherung umgesetzt. Der Schwerpunkt lag dabei insbesondere auf automatisierten Integrationstests, der umfassenden Überprüfung aller REST-Endpunkte inklusive JWT-Authentifizierung sowie auf der regelmäßigen Systemverifikation in einer containerisierten Umgebung.
+
+\subsubsection{Integrationstests mit PostgreSQL, REST-Assured und JWT}
+
+Für die serverseitige Komponente wurden umfangreiche Integrationstests mithilfe von \texttt{@QuarkusTest} und einer realen PostgreSQL-Datenbank entwickelt. Die Tests validieren das Zusammenspiel von REST-Controllern, der Persistenzschicht (JPA-Repositories), der Sicherheitskomponenten (JWT) und der Dateiverarbeitung mittels S3Mock. Dabei kam bewusst eine In-Memory-Datenbank (H2) zum Einsatz, um schnelle und isolierte Testläufe zu ermöglichen, ohne auf eine separate PostgreSQL-Instanz angewiesen zu sein.
+
+Ein beispielhafter Integrationstest prüft das Anlegen eines neuen Accounts über den entsprechenden REST-Endpunkt. Der Test beinhaltet neben JSON-Daten auch ein Testbild, wodurch zusätzlich die Verarbeitung und Speicherung von Bilddateien verifiziert wird:
+
+\begin{lstlisting}[language=java, caption={Integrationstest für Account-Erstellung mit Bild}, label={lst:createaccount}]
+@Test
+@Order(1)
+void createAccount() {
+    given()
+        .multiPart("account", createTestJsonAccount(), "application/json")
+        .multiPart("image", "fake.png", createTestImageInputStream())
+    .when()
+        .post("/accounts")
+    .then()
+        .statusCode(201)
+        .body("public_name", equalTo("Test Account-2"));
+}
+\end{lstlisting}
+
+Weitere Tests decken vollständige CRUD-Zyklen aller relevanten Entitäten (z.\,B. \texttt{Plant}, \texttt{PlantCareRule}, \texttt{PlantCareDone}) ab. Durch diese umfassenden Prüfungen wird sichergestellt, dass alle REST-Endpunkte die JWT-basierte Zugriffskontrolle korrekt berücksichtigen und Nutzende nur auf eigene Daten Zugriff erhalten. Zusätzlich wird die Generierung und korrekte Einbindung von HATEOAS-Links innerhalb der JSON-Antworten systematisch getestet.
+
+\subsubsection{Systemverifikation mit Docker und realitätsnaher Laufzeitumgebung}
+
+Neben den automatisierten Integrationstests wurde das Gesamtsystem regelmäßig unter realitätsnahen Bedingungen verifiziert. Zu diesem Zweck kamen sämtliche Infrastrukturkomponenten wie die relationale PostgreSQL-Datenbank sowie ein lokaler S3-Speicheremulator (S3Mock) innerhalb von Docker-Containern zum Einsatz. Die Anwendung selbst wurde parallel dazu im Entwicklungsmodus mit \texttt{quarkus:dev} betrieben.
+
+\begin{lstlisting}[language=bash, caption={Start von Infrastrukturkomponenten und Anwendung}, label={lst:startsystem}]
+#!/usr/bin/env bash
+docker compose --file "persistence/compose.yml" up
+./mvnw quarkus:dev
+\end{lstlisting}
+
+Der Einsatz von Docker wurde bewusst gewählt, da er eine Vielzahl zentraler Vorteile für die Qualitätssicherung mit sich bringt:
+
+\begin{itemize}
+    \item \textbf{Reproduzierbare Umgebung:} Durch Containerisierung lassen sich Test- und Entwicklungsumgebungen unabhängig vom Hostsystem identisch aufsetzen. So wird sichergestellt, dass Tests in exakt derselben Infrastruktur wie im späteren Deployment ausgeführt werden.
+
+    \item \textbf{Einfache Verwaltung von Abhängigkeiten:} Externe Services wie PostgreSQL oder S3Mock können zentral über \texttt{docker compose} konfiguriert, gestartet und gestoppt werden – ohne manuelle Installation auf dem Entwicklerrechner.
+
+    \item \textbf{Schnelle Setup-Zeiten für das Team:} Neue Teammitglieder oder CI/CD-Systeme können die vollständige Umgebung sofort aufsetzen, was die Onboarding-Zeit reduziert und Fehlkonfigurationen verhindert.
+    \item \textbf{Trennung von Infrastruktur und Anwendungscode:} Die Containerisierung erlaubt es, die Geschäftslogik unabhängig von Infrastrukturentscheidungen zu entwickeln und zu testen.
+
+    \item \textbf{Skalierbarkeit und Portabilität:} Die durch Docker abstrahierte Infrastruktur kann später auch in Cloud-Umgebungen oder produktiven Systemen ohne Anpassungen übernommen werden.
+\end{itemize}
+
+Durch diese dockerisierte Systemverifikation konnten alle Schnittstellen der Anwendung, inklusive Datenbank, Objektspeicher und Sicherheitskonfigurationen, zuverlässig und stabil geprüft werden. Besonderes Augenmerk lag dabei auf der Validierung von Umgebungsvariablen, JWT-Parametern sowie externen Serviceverbindungen.
+
+Die erfolgreiche Durchführung dieser Tests bildete die Grundlage für die interne Abnahme und gewährleistet, dass das System vollständig einsatzbereit ist.
+
+\subsubsection{Vermeidung von SQL-Injection durch Prepared Statements}
+
+Zum Schutz vor potenziellen Sicherheitslücken wie SQL-Injection wird in der gesamten Anwendung konsequent auf Prepared Statements gesetzt. Dank des Einsatzes von JPA-Repository-Interfaces mit Parameterbindung werden alle Benutzereingaben sicher verarbeitet und nicht direkt in SQL-Abfragen eingebettet. Dadurch wird eine wichtige Sicherheitsmaßnahme serverseitig bereits auf Infrastrukturebene implementiert und zentral durchgesetzt.
+
+Darüber hinaus wird durch die Verwendung von UUIDs als Primärschlüssel eine zusätzliche Schutzebene gegen ID-basierte Enumeration-Angriffe geschaffen.
+
+\subsubsection{Normalisierte Datenbankstruktur und Datenintegrität}
+
+Die zugrunde liegende relationale Datenbankstruktur wurde in Übereinstimmung mit der dritten Normalform (3NF) entworfen. Ziel dabei war es, Redundanzen zu vermeiden, die Datenintegrität zu sichern und eine effiziente Verarbeitung zu ermöglichen. Die Entitäten sind logisch voneinander getrennt und über Primär- und Fremdschlüsselbeziehungen verknüpft. Polymorphe Beziehungen (z.\,B. zwischen unterschiedlichen Regeltypen wie \texttt{plant\_care\_rule\_water} oder \texttt{plant\_care\_rule\_custom}) wurden durch eigene Subtabellen abgebildet.
+
+\begin{lstlisting}[language=sql, caption={Auszug aus der normalisierten Datenbankstruktur}, label={lst:normalizedschema}]
+create extension if not exists "pgcrypto";
+
+create table account (
+    id uuid primary key default gen_random_uuid(),
+    public_name text not null,
+    login_name text not null,
+    login_password text not null,
+    image_id text,
+    unique (login_name)
+);
+
+create table home (
+    id uuid primary key default gen_random_uuid(),
+    public_name text not null,
+    description text
+);
+
+create table account_home (
+    account_id uuid references account (id) not null,
+    home_id uuid references home (id) not null,
+    primary key (account_id, home_id)
+);
+
+-- weitere Tabellen folgen analog...
+\end{lstlisting}
+
+Durch diese Struktur wird sichergestellt, dass:
+
+\begin{itemize}
+    \item alle Nicht-Schlüsselattribute funktional vom Primärschlüssel abhängen,
+    \item keine Redundanzen oder transitive Abhängigkeiten bestehen,
+    \item die Datenbank leicht erweiterbar bleibt,
+    \item Abfragen effizient durchgeführt werden können.
+\end{itemize}
+
+Diese saubere und wartbare Modellierung bildet die Grundlage für eine robuste Persistenzschicht und trägt wesentlich zur Gesamtqualität des Systems bei.

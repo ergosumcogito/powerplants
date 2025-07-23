@@ -1,13 +1,21 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 class CustomScaffoldWidget extends StatefulWidget {
   final List<Widget> children;
   final EdgeInsets padding;
+  final bool useScrolling;
+  final bool useBlur;
+  final Color? color;
 
   const CustomScaffoldWidget({
     super.key,
-    this.padding = const EdgeInsets.only(top: 64, left: 24, right: 24),
+    this.padding = const EdgeInsets.only(top: 128, left: 24, right: 24),
+    this.useScrolling = false,
     required this.children,
+    this.useBlur = false,
+    this.color,
   });
 
   @override
@@ -21,13 +29,20 @@ class _CustomScaffoldWidgetState extends State<CustomScaffoldWidget> {
     final theme = Theme.of(context);
 
     return Scaffold(
+      backgroundColor: widget.color ?? colorScheme.surface,
       body: Stack(
         children: [
           Padding(
             padding: widget.padding,
-            child: Column(
-              children: widget.children,
-            ),
+            child: widget.useScrolling
+                ? SingleChildScrollView(
+                    child: Column(
+                      children: widget.children,
+                    ),
+                  )
+                : Column(
+                    children: widget.children,
+                  ),
           ),
           Hero(
             tag: 'toolbar',
@@ -42,38 +57,49 @@ class _CustomScaffoldWidgetState extends State<CustomScaffoldWidget> {
                       width: 375,
                       height: 50,
                       decoration: BoxDecoration(
-                        color: colorScheme.surface,
+                        color: widget.useBlur
+                            ? colorScheme.surface.withAlpha(50)
+                            : colorScheme.surface,
                         borderRadius: BorderRadius.circular(15),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          GestureDetector(
-                            onTap: () => Navigator.of(context).maybePop(),
-                            child: Icon(
-                              Icons.arrow_back_ios_rounded,
-                              color: colorScheme.onSurface,
-                            ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(
+                            sigmaX: widget.useBlur ? 5 : 0,
+                            sigmaY: widget.useBlur ? 5 : 0,
                           ),
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.of(context).pushNamed('/profile');
-                            },
-                            child: Container(
-                              width: 45,
-                              height: 45,
-                              decoration: BoxDecoration(
-                                color: colorScheme.secondary,
-                                borderRadius: BorderRadius.circular(25),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              GestureDetector(
+                                onTap: () => Navigator.of(context).maybePop(),
+                                child: Icon(
+                                  Icons.arrow_back_ios_rounded,
+                                  color: colorScheme.onSurface,
+                                ),
                               ),
-                              child: Icon(
-                                Icons.person_outline_rounded,
-                                color: colorScheme.onSecondary,
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.of(context).pushNamed('/profile');
+                                },
+                                child: Container(
+                                  width: 45,
+                                  height: 45,
+                                  decoration: BoxDecoration(
+                                    color: colorScheme.secondary,
+                                    borderRadius: BorderRadius.circular(25),
+                                  ),
+                                  child: Icon(
+                                    Icons.person_outline_rounded,
+                                    color: colorScheme.onSecondary,
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ],

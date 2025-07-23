@@ -1,0 +1,22 @@
+\subsection{Frontend App}
+
+Die Frontend App wurde als native Android-Applikation mit Flutter entwickelt.
+Flutter bietet die Möglichkeit mit der Programmiersprache Dart für mehrere Zielsysteme zu entwickeln.
+In diesem Projekt wurde jedoch ausschließlich für Android entwickelt.
+Die Frontend App verwendet die von Flutter bereitgestellten
+Mechanismen für State-Management, Routing und UI-Entwicklung.
+Für die Kommunikation wird ein HTTP-Client eingesetzt, der
+mit der bereitgestellten REST-API des Backend Servers kommuniziert.
+Zur Authentifizierung werden JWT-Tokens verwendet, welche nach erfolgreichem Login
+im lokalen Speicher der App abgelegt und für weitere REST-Anfragen wiederverwendet werden.
+Folgende zentrale Technologien und Bibliotheken werden in der Frontend App eingesetzt:
+
+\begin{itemize}
+\item Flutter SDK
+\item Dart HTTP-Client
+\item Provider für State-Management
+\item Flutter Secure Storage zur sicheren Speicherung von Token
+\end{itemize}
+
+Die Frontend-App kommuniziert ausschließlich mit der REST-API des Backend Servers.
+Die JWT-Tokens dienen dabei auch zur Identifikation des aktuellen Benutzers im Backend Server.

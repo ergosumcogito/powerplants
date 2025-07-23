@@ -1,6 +1,5 @@
 package de.thws.powerplants.core.services;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -10,9 +9,9 @@ public interface AccountService {
 
     Account createAccount(Account account);
 
-    List<Account> getAccounts();
-
     Optional<Account> getAccountById(UUID accountId);
+
+    Optional<Account> getAccountByLoginName(String loginName);
 
     Account updateAccountById(UUID accountId, Account account);
 

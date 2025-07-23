@@ -1,0 +1,18 @@
+\subsection{Möglichkeiten zur späteren Anpassung und Weiterentwicklung}
+
+\textbf{Autor: Michael Winsauer}
+
+\phantomsection
+
+Derzeit ist — abgesehen von der bereits implementierten Cron‑Logik zur täglichen Ermittlung fälliger Pflegeaufgaben — noch keine der folgenden Funktionen realisiert. Für zukünftige Versionen sind jedoch die nachfolgenden Erweiterungen geplant, die nahtlos an unsere bestehende Architektur anschließen:
+
+\subsubsection{Push‑Benachrichtigungen für anstehende Pflegeaktionen:}  
+Ein täglicher Cron‑Job fragt alle heute fälligen \texttt{PlantCareRule}-Termine ab und initiiert über einen Service Push‑Nachrichten an alle registrierten Geräte desselben Haushalts.
+
+\subsubsection{Push‑Benachrichtigungen für abgeschlossene Pflegeaktionen:}  
+Beim Abschluss einer Pflegeaufgabe wird im \texttt{plant\_care\_done\_service.dart} ein Ereignis ausgelöst, das zukünftig ebenfalls an den Notification‑Service weitergeleitet wird. So werden alle weiteren Haushaltsmitglieder unmittelbar über den Statuswechsel informiert.
+
+\subsubsection{Kalenderübersicht für anstehende Pflegeaufgaben:}  
+Die Implementierung einer Monatsansicht (z.\,B. mittels des \texttt{table\_calendar}-Widgets) in einer neuen Screen‑Komponente \texttt{calendar\_overview.dart} erlaubt es, alle geplanten Pflegeaktionen strukturiert nach Datum anzuzeigen und nach Pflanzen oder Nutzern zu filtern.\newline
+
+Diese Features lassen sich durch gezielte Ergänzungen in der Service‑ und Provider‑Schicht umsetzen, ohne die bestehende Codebasis umzustrukturieren. Gleichzeitig sind diese sehr unterstützend, was die Erleichterung der Pflege von Pflanzen betrifft. So bleibt das System auch bei wachsendem Funktionsumfang modular und gut wartbar. 

@@ -1,0 +1,28 @@
+\subsection{Abhängigkeiten zu anderen Software-Systemen}
+
+\textbf{Autor: Artur Denislamov}
+
+\subsubsection{Datenbank}
+Unser Projekt verwendet das offizielle PostgreSQL-Docker-Image, Version 16-Alpine.
+
+\subsubsection{Java Runtime Environment}
+Unser Projekt verwendet JRE Version 21.
+
+\subsubsection{Android/iOS}
+Das Projekt verwendet JDK 21 (Temurin) für Android-Build.
+Das Projekt verwendet iOS Deployment Target 12.0 für iOS-Build.
+
+\subsubsection{Docker}
+Das Projekt verwendet für Docker-Abhängigkeiten:
+
+\begin{itemize}
+    \item PostgreSQL Docker Image Version: 16 Alpine
+    \item MinIO Docker Image Version: latest
+\end{itemize}
+
+Docker verwendet diese Ports:
+
+\begin{itemize}
+    \item 5432:5432 (PostgreSQL)
+    \item 9000:9000 und 9001:9001 (MinIO)
+\end{itemize}

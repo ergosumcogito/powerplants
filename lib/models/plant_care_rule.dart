@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 sealed class PlantCareRule {
   final String? id;
   final String publicName;
@@ -14,8 +16,9 @@ sealed class PlantCareRule {
   });
 
   factory PlantCareRule.fromJson(Map<String, dynamic> json) {
-    if(json['type'] == null){
-      throw ArgumentError('Missing "type filed in JSON"');
+    if (json['type'] == null) {
+      // throw ArgumentError('Missing "type filed in JSON"');
+      return plantCareRuleFromJsonWithoutType(json);
     }
 
     switch (json['type'] as String) {
@@ -71,21 +74,122 @@ sealed class PlantCareRule {
     }
   }
 
+  static PlantCareRule plantCareRuleFromJsonWithoutType(
+      Map<String, dynamic> json) {
+    if (json['custom_instructions'] != null) {
+      return CustomRule(
+        id: json['id'] as String,
+        publicName: json['public_name'] as String,
+        enabled: json['enabled'] as bool,
+        cron: json['cron'] as String,
+        instructions: json['instructions'] as String,
+        customInstructions: json['custom_instructions'] as String,
+      );
+    } else if (json['amount'] != null && json['amount'] is int) {
+      return WaterRule(
+        id: json['id'] as String,
+        publicName: json['public_name'] as String,
+        enabled: json['enabled'] as bool,
+        cron: json['cron'] as String,
+        instructions: json['instructions'] as String,
+        amount: json['amount'] as int,
+      );
+    } else if (json['duration'] != null) {
+      return SunlightRule(
+        id: json['id'] as String,
+        publicName: json['public_name'] as String,
+        enabled: json['enabled'] as bool,
+        cron: json['cron'] as String,
+        instructions: json['instructions'] as String,
+        duration: json['duration'] as int,
+      );
+    } else if (json['amount'] != null && json['amount'] is String) {
+      return PruningRule(
+        id: json['id'] as String,
+        publicName: json['public_name'] as String,
+        enabled: json['enabled'] as bool,
+        cron: json['cron'] as String,
+        instructions: json['instructions'] as String,
+        amount: json['amount'] as String,
+      );
+    } else if (json['completed_at'] != null) {
+      return DoneRule(
+        id: json['id'] as String,
+        publicName: json['public_name'] as String,
+        enabled: json['enabled'] as bool,
+        cron: json['cron'] as String,
+        instructions: json['instructions'] as String,
+        completedBy: json['completed_by'] as String,
+        details: json['details'] as String,
+        completedAt: json['completed_at'] as DateTime,
+      );
+    } else {
+      throw UnsupportedError(
+        'Unknown PlantCareRule shape (no matching fields): $json',
+      );
+    }
+  }
+
   Map<String, dynamic> toJson();
 
   @override
   bool operator ==(Object other) =>
-    identical(this, other) ||
-    other is PlantCareRule &&
-    id == other.id &&
-    publicName == other.publicName;
+      identical(this, other) ||
+      other is PlantCareRule &&
+          id == other.id &&
+          publicName == other.publicName;
 
   @override
-  int get hashCode =>
-  id.hashCode ^ publicName.hashCode;
+  int get hashCode => id.hashCode ^ publicName.hashCode;
+
+  DateTime get timestamp => DateTime.now().subtract(Duration(days: 1));
+
+  static String getPlantCareRuleType(PlantCareRule plantCareRule) {
+    if (plantCareRule.runtimeType == WaterRule) {
+      return 'water';
+    } else if (plantCareRule.runtimeType == PruningRule) {
+      return 'pruning';
+    } else if (plantCareRule.runtimeType == SunlightRule) {
+      return 'sunlight';
+    } else {
+      return 'custom';
+    }
+  }
+
+  static IconData getIconForRule(PlantCareRule plantCareRule) {
+    return getIconForRuleType(
+      PlantCareRule.getPlantCareRuleType(plantCareRule),
+    );
+  }
+
+  static IconData getIconForRuleType(String type) {
+    final ruleTypes = [
+      (
+        type: 'water',
+        icon: Icons.water_drop_outlined,
+      ),
+      (
+        type: 'prune',
+        icon: Icons.cut_rounded,
+      ),
+      (
+        type: 'sunlight',
+        icon: Icons.wb_sunny_outlined,
+      ),
+      (
+        type: 'custom',
+        icon: Icons.auto_awesome_rounded,
+      ),
+    ];
+
+    for (int i = 0; i < ruleTypes.length; i++) {
+      if (type == ruleTypes[i].type) {
+        return ruleTypes[i].icon;
+      }
+    }
+    return ruleTypes[0].icon;
+  }
 }
-
-
 
 final class CustomRule extends PlantCareRule {
   final String customInstructions;
@@ -101,14 +205,14 @@ final class CustomRule extends PlantCareRule {
 
   @override
   Map<String, dynamic> toJson() => {
-    'type': 'custom',
-    'id': id,
-    'public_name': publicName,
-    'enabled': enabled,
-    'cron': cron,
-    'instructions': instructions,
-    'customInstructions': customInstructions,
-  };
+        'type': 'custom',
+        'id': id,
+        'public_name': publicName,
+        'enabled': enabled,
+        'cron': cron,
+        'instructions': instructions,
+        'custom_instructions': customInstructions
+      };
 
   CustomRule copyWith({
     String? id,
@@ -139,8 +243,6 @@ final class CustomRule extends PlantCareRule {
   }
 }
 
-
-
 final class WaterRule extends PlantCareRule {
   final int amount;
 
@@ -155,14 +257,14 @@ final class WaterRule extends PlantCareRule {
 
   @override
   Map<String, dynamic> toJson() => {
-    'type': 'water',
-    'id': id,
-    'public_name': publicName,
-    'enabled': enabled,
-    'cron': cron,
-    'instructions': instructions,
-    'amount': amount,
-  };
+        'type': 'water',
+        'id': id,
+        'public_name': publicName,
+        'enabled': enabled,
+        'cron': cron,
+        'instructions': instructions,
+        'amount': amount,
+      };
 
   WaterRule copyWith({
     String? id,
@@ -193,8 +295,6 @@ final class WaterRule extends PlantCareRule {
   }
 }
 
-
-
 final class SunlightRule extends PlantCareRule {
   final int duration;
 
@@ -208,8 +308,7 @@ final class SunlightRule extends PlantCareRule {
   });
 
   @override
-  Map<String, dynamic> toJson() =>
-      {
+  Map<String, dynamic> toJson() => {
         'type': 'sunlight',
         'id': id,
         'public_name': publicName,
@@ -248,8 +347,6 @@ final class SunlightRule extends PlantCareRule {
   }
 }
 
-
-
 final class PruningRule extends PlantCareRule {
   final String amount;
 
@@ -263,8 +360,7 @@ final class PruningRule extends PlantCareRule {
   });
 
   @override
-  Map<String, dynamic> toJson() =>
-      {
+  Map<String, dynamic> toJson() => {
         'type': 'pruning',
         'id': id,
         'public_name': publicName,
@@ -303,8 +399,6 @@ final class PruningRule extends PlantCareRule {
   }
 }
 
-
-
 final class DoneRule extends PlantCareRule {
   final String completedBy;
   final String details;
@@ -322,8 +416,7 @@ final class DoneRule extends PlantCareRule {
   });
 
   @override
-  Map<String, dynamic> toJson() =>
-      {
+  Map<String, dynamic> toJson() => {
         'type': 'done',
         'id': id,
         'public_name': publicName,
@@ -370,8 +463,6 @@ final class DoneRule extends PlantCareRule {
   }
 }
 
-
-
 final class DisabledRule extends PlantCareRule {
   final String disabledBy;
   final DateTime disabledAt;
@@ -387,8 +478,7 @@ final class DisabledRule extends PlantCareRule {
   });
 
   @override
-  Map<String, dynamic> toJson() =>
-      {
+  Map<String, dynamic> toJson() => {
         'type': 'disabled',
         'id': id,
         'public_name': publicName,

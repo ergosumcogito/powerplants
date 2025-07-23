@@ -46,16 +46,16 @@ public class JpaHomeService implements HomeServicePortOut {
 
     @Override
     @Transactional
-    public List<Home> getHomes() {
-
-        return jpaHomeRepository.findAll().stream().map(jpaMapper::toHome).toList();
-    }
-
-    @Override
-    @Transactional
     public Optional<Home> getHomeById(UUID homeId) {
 
         return jpaHomeRepository.findByIdOptional(homeId).map(jpaMapper::toHome);
+    }
+
+    @Override
+    public List<Home> getHomesForAccount(UUID accountId) {
+        return jpaHomeRepository.find("SELECT h FROM JpaHome h JOIN h.accounts a WHERE a.id = ?1", accountId).stream()
+                .map(jpaMapper::toHome)
+                .toList();
     }
 
     @Override
@@ -73,5 +73,13 @@ public class JpaHomeService implements HomeServicePortOut {
     @Transactional
     public void deleteHomeById(UUID homeId) {
         jpaHomeRepository.deleteById(homeId);
+    }
+
+    @Override
+    public Optional<Home> getHomeByIdForAccount(UUID homeId, UUID accountId) {
+        return jpaHomeRepository
+                .find("SELECT h FROM JpaHome h JOIN h.accounts a WHERE h.id = ?1 AND a.id = ?2", homeId, accountId)
+                .firstResultOptional()
+                .map(jpaMapper::toHome);
     }
 }

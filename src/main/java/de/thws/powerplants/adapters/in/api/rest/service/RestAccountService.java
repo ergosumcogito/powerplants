@@ -1,13 +1,15 @@
 package de.thws.powerplants.adapters.in.api.rest.service;
 
 import java.io.InputStream;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.NotAuthorizedException;
 
+import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonAccount;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonMapper;
 import de.thws.powerplants.core.domain.Account;
@@ -28,6 +30,17 @@ public class RestAccountService {
 
     public RestAccountService() {}
 
+    public String login(String name, String password) {
+        Supplier<NotAuthorizedException> sup = () -> new NotAuthorizedException("invalid username or password");
+
+        Account account = accountServicePortIn.getAccountByLoginName(name).orElseThrow(sup);
+        if (!password.equals(account.getLoginPassword())) {
+            throw sup.get();
+        }
+
+        return JwtUtils.generateToken(account.getId());
+    }
+
     public JsonAccount createAccount(JsonAccount jsonAccount, InputStream image) {
 
         Account account = jsonMapper.toAccount(jsonAccount);
@@ -41,43 +54,32 @@ public class RestAccountService {
         return jsonResult;
     }
 
-    public List<JsonAccount> getAccounts() {
+    public Optional<JsonAccount> getAccountById(UUID jwtAccountId, UUID id) {
 
-        List<Account> accounts = accountServicePortIn.getAccounts();
-
-        return accounts.stream()
+        return accountServicePortIn
+                .getAccountById(id)
                 .map(jsonMapper::toJsonAccount)
-                .peek(JsonAccount::addLinks)
-                .toList();
+                .map(json -> {
+                    json.addLinks();
+                    return json;
+                });
     }
 
-    public Optional<JsonAccount> getAccountById(UUID id) {
-        Optional<Account> account = accountServicePortIn.getAccountById(id);
-        return account.map(jsonMapper::toJsonAccount).map(json -> {
-            json.addLinks();
-            return json;
-        });
-    }
-
-    public JsonAccount updateAccountById(UUID id, JsonAccount jsonAccount, InputStream image) {
+    public JsonAccount updateAccountById(UUID jwtAccountId, UUID id, JsonAccount jsonAccount, InputStream image) {
 
         Account account = jsonMapper.toAccount(jsonAccount);
-
         imageServicePortIn.updateImageInHolder(account, image);
-
         Account result = accountServicePortIn.updateAccountById(id, account);
-
         JsonAccount jsonResult = jsonMapper.toJsonAccount(result);
         jsonResult.addLinks();
         return jsonResult;
     }
 
-    public void deleteAccountById(UUID id) {
-
+    public void deleteAccountById(UUID jwtAccountId, UUID id) {
         accountServicePortIn.deleteAccountById(id);
     }
 
-    public void addHomeToAccount(UUID accountId, UUID homeId) {
+    public void addHomeToAccount(UUID jwtAccountId, UUID accountId, UUID homeId) {
         accountServicePortIn.addHomeToAccount(accountId, homeId);
     }
 }

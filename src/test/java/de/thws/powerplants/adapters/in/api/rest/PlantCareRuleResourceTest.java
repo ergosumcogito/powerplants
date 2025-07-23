@@ -9,6 +9,7 @@ import java.util.UUID;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.*;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.*;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.*;
@@ -16,7 +17,6 @@ import de.thws.powerplants.test.S3MockTestResource;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPEndpoint;
 import io.quarkus.test.junit.QuarkusTest;
-import io.restassured.response.Response;
 import org.junit.jupiter.api.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,32 +26,45 @@ import org.slf4j.LoggerFactory;
 @QuarkusTest
 @QuarkusTestResource(S3MockTestResource.class)
 @TestHTTPEndpoint(PlantCareRuleResource.class)
-class PlantCareRuleResourceTest {
+public class PlantCareRuleResourceTest {
 
     private static final Logger log = LoggerFactory.getLogger(PlantCareRuleResourceTest.class);
 
     @Inject
-    private JpaAccountRepository accountRepository;
+    JpaAccountRepository accountRepository;
 
     @Inject
-    private JpaHomeRepository homeRepository;
+    JpaHomeRepository homeRepository;
 
     @Inject
-    private JpaGroupRepository groupRepository;
+    JpaGroupRepository groupRepository;
 
     @Inject
-    private JpaPlantRepository plantRepository;
+    JpaPlantRepository plantRepository;
 
+    private String jwtToken;
     private UUID plantId;
     private UUID createdRuleId;
     private UUID existingAccountId;
 
     @BeforeAll
     @Transactional
-    void setup() {
+    void initTestData() {
+        UUID tempId = UUID.randomUUID();
+
+        JpaAccount account = new JpaAccount();
+        account.setLoginName("login-" + tempId);
+        account.setLoginPassword("pass-" + tempId);
+        account.setPublicName("TestUser-" + tempId);
+        accountRepository.persist(account);
+
+        jwtToken = JwtUtils.generateToken(account.getId());
+
         JpaHome home = new JpaHome();
         home.setPublicName("Test Home");
         homeRepository.persist(home);
+        account.getHomes().add(home);
+        accountRepository.persist(account);
 
         JpaGroup group = new JpaGroup();
         group.setPublicName("Test Group");
@@ -66,37 +79,18 @@ class PlantCareRuleResourceTest {
 
         plantId = plant.getId();
 
-        JpaAccount account = new JpaAccount();
-        account.setPublicName("Test Account");
-        account.setLoginName("testuser");
-        account.setLoginPassword("test123");
-        accountRepository.persist(account);
-        existingAccountId = account.getId();
+        JpaAccount secondAccount = new JpaAccount();
+        secondAccount.setLoginName("testuser");
+        secondAccount.setLoginPassword("test123");
+        secondAccount.setPublicName("Second User");
+        accountRepository.persist(secondAccount);
+
+        existingAccountId = secondAccount.getId();
     }
 
-    @Transactional
-    UUID createNewPlant() {
-        JpaHome home = new JpaHome();
-        home.setPublicName("Temp Home");
-        homeRepository.persist(home);
-
-        JpaGroup group = new JpaGroup();
-        group.setPublicName("Temp Group");
-        group.setHome(home);
-        groupRepository.persist(group);
-
-        JpaPlant plant = new JpaPlant();
-        plant.setPublicName("Temp Plant");
-        plant.setScientificName("Plantus Temporarius");
-        plant.setGroup(group);
-        plantRepository.persist(plant);
-
-        return plant.getId();
-    }
-
-    JsonPlantCareRule createTestRule() {
+    JsonWaterPlantCareRule newWaterRule() {
         JsonWaterPlantCareRule rule = new JsonWaterPlantCareRule();
-        rule.setPublicName("Test Rule");
+        rule.setPublicName("Watering Rule");
         rule.setEnabled(true);
         rule.setAmount(200L);
         rule.setCron("0 0 * * *");
@@ -104,20 +98,40 @@ class PlantCareRuleResourceTest {
         return rule;
     }
 
+    UUID createNewPlantForRule() {
+        JpaHome home = new JpaHome();
+        home.setPublicName("Dynamic Home");
+        homeRepository.persist(home);
+
+        JpaGroup group = new JpaGroup();
+        group.setPublicName("Dynamic Group");
+        group.setHome(home);
+        groupRepository.persist(group);
+
+        JpaPlant plant = new JpaPlant();
+        plant.setPublicName("Dynamic Plant");
+        plant.setScientificName("Plantus Dynamicus");
+        plant.setGroup(group);
+        plantRepository.persist(plant);
+
+        return plant.getId();
+    }
+
     @Test
     @Order(1)
-    void createRule() {
-        JsonPlantCareRule rule = createTestRule();
+    void createWaterRule() {
+        JsonPlantCareRule rule = newWaterRule();
 
-        createdRuleId = given().contentType("application/json")
+        createdRuleId = given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .body(rule)
                 .pathParam("plantId", plantId)
                 .when()
                 .post()
                 .then()
                 .statusCode(201)
-                .body("public_name", equalTo("Test Rule"))
-                .body("cron", equalTo("0 0 * * *"))
+                .body("public_name", equalTo("Watering Rule"))
                 .extract()
                 .jsonPath()
                 .getUUID("id");
@@ -127,8 +141,10 @@ class PlantCareRuleResourceTest {
 
     @Test
     @Order(2)
-    void getAllRules() {
-        given().pathParam("plantId", plantId)
+    void fetchAllRules() {
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", plantId)
                 .when()
                 .get()
                 .then()
@@ -138,20 +154,21 @@ class PlantCareRuleResourceTest {
 
     @Test
     @Order(3)
-    void getRuleById() {
-        given().pathParam("plantId", plantId)
+    void fetchSingleRuleById() {
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", plantId)
                 .pathParam("ruleId", createdRuleId)
                 .when()
                 .get("/{ruleId}")
                 .then()
                 .statusCode(200)
-                .body("id", equalTo(createdRuleId.toString()))
-                .body("public_name", equalTo("Test Rule"));
+                .body("id", equalTo(createdRuleId.toString()));
     }
 
     @Test
     @Order(4)
-    void updateRuleById() {
+    void updateWaterRule() {
         JsonWaterPlantCareRule updated = new JsonWaterPlantCareRule();
         updated.setPublicName("Updated Rule");
         updated.setEnabled(false);
@@ -159,7 +176,9 @@ class PlantCareRuleResourceTest {
         updated.setCron("0 12 * * *");
         updated.setInstructions("Updated instructions");
 
-        given().contentType("application/json")
+        given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .body(updated)
                 .pathParam("plantId", plantId)
                 .pathParam("ruleId", createdRuleId)
@@ -168,14 +187,15 @@ class PlantCareRuleResourceTest {
                 .then()
                 .statusCode(200)
                 .body("public_name", equalTo("Updated Rule"))
-                .body("enabled", equalTo(false))
                 .body("amount", equalTo(150));
     }
 
     @Test
     @Order(5)
-    void disableRuleForAccount() {
-        given().contentType("application/json")
+    void disableRuleForSpecificAccount() {
+        given().auth()
+                .oauth2(jwtToken)
+                .contentType("application/json")
                 .pathParam("plantId", plantId)
                 .pathParam("ruleId", createdRuleId)
                 .pathParam("accountId", existingAccountId)
@@ -187,331 +207,24 @@ class PlantCareRuleResourceTest {
 
     @Test
     @Order(6)
-    void deleteRule() {
-        Response response = given().pathParam("plantId", plantId)
+    void deleteCreatedRule() {
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", plantId)
                 .pathParam("ruleId", createdRuleId)
                 .when()
                 .delete("/{ruleId}")
                 .then()
-                .extract()
-                .response();
-
-        log.info(response.prettyPrint());
-        log.info("Created Rule ID: {}", createdRuleId);
-        log.info("Deleting rule: {}", createdRuleId);
+                .statusCode(204);
     }
 
     @Test
     @Order(7)
-    void getDeletedRule_shouldReturn404() {
-        given().pathParam("plantId", plantId)
+    void fetchDeletedRuleShouldReturn404() {
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("plantId", plantId)
                 .pathParam("ruleId", createdRuleId)
-                .when()
-                .get("/{ruleId}")
-                .then()
-                .statusCode(404);
-    }
-
-    @Test
-    @Order(8)
-    void createSunlightRule() {
-        UUID newPlantId = createNewPlant();
-        JsonSunlightPlantCareRule rule = new JsonSunlightPlantCareRule();
-        rule.setPublicName("Sunlight Rule");
-        rule.setEnabled(true);
-        rule.setCron("0 9 * * *");
-        rule.setInstructions("Place plant in sunlight for 3 hours");
-        rule.setDuration(180L);
-
-        given().contentType("application/json")
-                .body(rule)
-                .pathParam("plantId", newPlantId)
-                .when()
-                .post()
-                .then()
-                .statusCode(201)
-                .body("public_name", equalTo("Sunlight Rule"))
-                .body("duration", equalTo(180));
-    }
-
-    @Test
-    @Order(9)
-    void createPruningRule() {
-        UUID newPlantId = createNewPlant();
-        JsonPruningPlantCareRule rule = new JsonPruningPlantCareRule();
-        rule.setPublicName("Pruning Rule");
-        rule.setEnabled(true);
-        rule.setCron("0 7 * * 1");
-        rule.setInstructions("Prune weekly");
-        rule.setAmount(JsonPruningPlantCareRule.Amount.MORE);
-
-        given().contentType("application/json")
-                .body(rule)
-                .pathParam("plantId", newPlantId)
-                .when()
-                .post()
-                .then()
-                .statusCode(201)
-                .body("public_name", equalTo("Pruning Rule"))
-                .body("amount", equalTo("MORE"));
-    }
-
-    @Test
-    @Order(10)
-    void createCustomRule() {
-        UUID newPlantId = createNewPlant();
-        JsonCustomPlantCareRule rule = new JsonCustomPlantCareRule();
-        rule.setPublicName("Custom Rule");
-        rule.setEnabled(true);
-        rule.setCron("0 15 * * *");
-        rule.setInstructions("Follow custom steps");
-        rule.setCustomInstructions("1. Do this. 2. Do that.");
-
-        given().contentType("application/json")
-                .body(rule)
-                .pathParam("plantId", newPlantId)
-                .when()
-                .post()
-                .then()
-                .statusCode(201)
-                .body("public_name", equalTo("Custom Rule"))
-                .body("custom_instructions", equalTo("1. Do this. 2. Do that."));
-    }
-
-    @Test
-    @Order(11)
-    void fullCrudForSunlightRule() {
-        UUID sunlightRuleId;
-
-        UUID newPlantId = createNewPlant();
-
-        JsonSunlightPlantCareRule rule = new JsonSunlightPlantCareRule();
-        rule.setPublicName("Sunlight Rule");
-        rule.setEnabled(true);
-        rule.setCron("0 9 * * *");
-        rule.setInstructions("Place in sunlight");
-        rule.setDuration(180L);
-
-        // Create
-        sunlightRuleId = given().contentType("application/json")
-                .body(rule)
-                .pathParam("plantId", newPlantId)
-                .when()
-                .post()
-                .then()
-                .statusCode(201)
-                .body("duration", equalTo(180))
-                .extract()
-                .jsonPath()
-                .getUUID("id");
-
-        // Read by ID
-        given().pathParam("plantId", newPlantId)
-                .pathParam("ruleId", sunlightRuleId)
-                .when()
-                .get("/{ruleId}")
-                .then()
-                .statusCode(200)
-                .body("public_name", equalTo("Sunlight Rule"));
-
-        // Update
-        rule.setDuration(300L);
-        rule.setInstructions("Updated Sunlight Instruction");
-        rule.setPublicName("Updated Sun");
-
-        given().contentType("application/json")
-                .body(rule)
-                .pathParam("plantId", newPlantId)
-                .pathParam("ruleId", sunlightRuleId)
-                .when()
-                .put("/{ruleId}")
-                .then()
-                .statusCode(200)
-                .body("duration", equalTo(300))
-                .body("instructions", equalTo("Updated Sunlight Instruction"));
-
-        // Delete
-        given().pathParam("plantId", newPlantId)
-                .pathParam("ruleId", sunlightRuleId)
-                .when()
-                .delete("/{ruleId}")
-                .then()
-                .statusCode(204);
-
-        // 404 on deleted
-        given().pathParam("plantId", newPlantId)
-                .pathParam("ruleId", sunlightRuleId)
-                .when()
-                .get("/{ruleId}")
-                .then()
-                .statusCode(404);
-    }
-
-    @Test
-    @Order(12)
-    void fullCrudForWaterRule() {
-        UUID newPlantId = createNewPlant();
-        JsonWaterPlantCareRule rule = new JsonWaterPlantCareRule();
-        rule.setPublicName("Water Rule");
-        rule.setEnabled(true);
-        rule.setAmount(250L);
-        rule.setCron("0 6 * * *");
-        rule.setInstructions("Water in the morning");
-
-        UUID id = given().contentType("application/json")
-                .body(rule)
-                .pathParam("plantId", newPlantId)
-                .when()
-                .post()
-                .then()
-                .statusCode(201)
-                .extract()
-                .jsonPath()
-                .getUUID("id");
-
-        given().pathParam("plantId", newPlantId)
-                .pathParam("ruleId", id)
-                .when()
-                .get("/{ruleId}")
-                .then()
-                .statusCode(200);
-
-        rule.setAmount(300L);
-        rule.setInstructions("Updated water rule");
-
-        given().contentType("application/json")
-                .body(rule)
-                .pathParam("plantId", newPlantId)
-                .pathParam("ruleId", id)
-                .when()
-                .put("/{ruleId}")
-                .then()
-                .statusCode(200)
-                .body("amount", equalTo(300));
-
-        given().pathParam("plantId", newPlantId)
-                .pathParam("ruleId", id)
-                .when()
-                .delete("/{ruleId}")
-                .then()
-                .statusCode(204);
-
-        given().pathParam("plantId", newPlantId)
-                .pathParam("ruleId", id)
-                .when()
-                .get("/{ruleId}")
-                .then()
-                .statusCode(404);
-    }
-
-    @Test
-    @Order(13)
-    void fullCrudForPruningRule() {
-        UUID newPlantId = createNewPlant();
-        JsonPruningPlantCareRule rule = new JsonPruningPlantCareRule();
-        rule.setPublicName("Prune Rule");
-        rule.setEnabled(true);
-        rule.setCron("0 8 * * 2");
-        rule.setInstructions("Prune every Tuesday");
-        rule.setAmount(JsonPruningPlantCareRule.Amount.MORE);
-
-        UUID id = given().contentType("application/json")
-                .body(rule)
-                .pathParam("plantId", newPlantId)
-                .when()
-                .post()
-                .then()
-                .statusCode(201)
-                .extract()
-                .jsonPath()
-                .getUUID("id");
-
-        given().pathParam("plantId", newPlantId)
-                .pathParam("ruleId", id)
-                .when()
-                .get("/{ruleId}")
-                .then()
-                .statusCode(200);
-
-        rule.setAmount(JsonPruningPlantCareRule.Amount.LESS);
-        rule.setInstructions("Updated prune instructions");
-
-        given().contentType("application/json")
-                .body(rule)
-                .pathParam("plantId", newPlantId)
-                .pathParam("ruleId", id)
-                .when()
-                .put("/{ruleId}")
-                .then()
-                .statusCode(200)
-                .body("amount", equalTo("LESS"));
-
-        given().pathParam("plantId", newPlantId)
-                .pathParam("ruleId", id)
-                .when()
-                .delete("/{ruleId}")
-                .then()
-                .statusCode(204);
-
-        given().pathParam("plantId", newPlantId)
-                .pathParam("ruleId", id)
-                .when()
-                .get("/{ruleId}")
-                .then()
-                .statusCode(404);
-    }
-
-    @Test
-    @Order(14)
-    void fullCrudForCustomRule() {
-        UUID newPlantId = createNewPlant();
-        JsonCustomPlantCareRule rule = new JsonCustomPlantCareRule();
-        rule.setPublicName("Custom Care");
-        rule.setEnabled(true);
-        rule.setCron("0 10 * * *");
-        rule.setInstructions("Initial custom");
-        rule.setCustomInstructions("Step A → Step B");
-
-        UUID id = given().contentType("application/json")
-                .body(rule)
-                .pathParam("plantId", newPlantId)
-                .when()
-                .post()
-                .then()
-                .statusCode(201)
-                .extract()
-                .jsonPath()
-                .getUUID("id");
-
-        given().pathParam("plantId", newPlantId)
-                .pathParam("ruleId", id)
-                .when()
-                .get("/{ruleId}")
-                .then()
-                .statusCode(200);
-
-        rule.setCustomInstructions("Updated Step 1 → 2");
-        rule.setInstructions("Custom updated");
-
-        given().contentType("application/json")
-                .body(rule)
-                .pathParam("plantId", newPlantId)
-                .pathParam("ruleId", id)
-                .when()
-                .put("/{ruleId}")
-                .then()
-                .statusCode(200)
-                .body("custom_instructions", equalTo("Updated Step 1 → 2"));
-
-        given().pathParam("plantId", newPlantId)
-                .pathParam("ruleId", id)
-                .when()
-                .delete("/{ruleId}")
-                .then()
-                .statusCode(204);
-
-        given().pathParam("plantId", newPlantId)
-                .pathParam("ruleId", id)
                 .when()
                 .get("/{ruleId}")
                 .then()

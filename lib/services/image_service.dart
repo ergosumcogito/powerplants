@@ -29,7 +29,10 @@ class ImageService {
   Future<Uint8List?> downloadImage(String imageId) async {
     final response = await _client.get(
       '/images/$imageId',
-      options: Options(responseType: ResponseType.bytes),
+      options: Options(
+        responseType: ResponseType.bytes,
+        headers: {'Content-Type': 'application/octet-stream'},
+      ),
     );
 
     if (response.statusCode == 200 && response.data is List<int>) {

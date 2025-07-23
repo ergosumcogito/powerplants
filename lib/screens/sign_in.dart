@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:frontend/services/account_service.dart';
 import 'package:frontend/services/api_client.dart';
 import 'package:frontend/widgets/custom_input_widget.dart';
 import 'package:frontend/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SignIn extends StatefulWidget {
   const SignIn({Key? key}) : super(key: key);
@@ -49,6 +51,7 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
         _bgAnimCtrl.repeat();
       }
     });
+    handleSharedPrefsLogin();
   }
 
   void _syncScroll() {
@@ -86,18 +89,23 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
       _isLoading = true;
     });
     try {
-      final accounts = await _accountService.getAllAccounts();
-      final match = accounts.firstWhere(
-        (a) => a.loginName == loginName && a.loginPassword == password,
-      );
+      final token = await _accountService.login(loginName, password);
 
       isNameValid = true;
       isPasswordValid = true;
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('jwt_token', token);
+
+      final currentAccount = await _accountService.getCurrentAccount();
+      await prefs.setString('account', jsonEncode(currentAccount.toJson()));
+
       Navigator.of(context).pushReplacementNamed(
         '/homeoverview',
-        arguments: match,
+        arguments: currentAccount,
       );
     } catch (e) {
+      print(e);
       setState(() {
         isNameValid = false;
         isPasswordValid = false;
@@ -116,6 +124,8 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
       if (loginName.isEmpty) {
         isNameValid = false;
         return;
+      } else {
+        isNameValid = true;
       }
 
       if (password.isEmpty) {
@@ -128,14 +138,28 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
         return;
       }
 
+      if (password != repeat) {
+        isPasswordValid = false;
+        isRepeatPasswordValid = false;
+        return;
+      }
+
       if (_passwordController.text != password) {
         isPasswordValid = false;
         isRepeatPasswordValid = false;
         return;
       }
 
+      isNameValid = true;
+      isPasswordValid = true;
+      isRepeatPasswordValid = true;
+
       _isLoading = true;
     });
+
+    if (!isNameValid || !isPasswordValid || !isRepeatPasswordValid) {
+      return;
+    }
 
     try {
       final newAccount = Account(
@@ -145,6 +169,12 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
       );
 
       final created = await _accountService.createAccount(newAccount, null);
+      final token = await _accountService.login(loginName, password);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('jwt_token', token);
+
+      prefs.setString('account', jsonEncode(created.toJson()));
+
       Navigator.of(context).pushReplacementNamed(
         '/homeoverview',
         arguments: created,
@@ -247,7 +277,9 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
                 ),
                 child: Center(
                   child: _isLoading
-                      ? const CircularProgressIndicator()
+                      ? CircularProgressIndicator(
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        )
                       : Text(
                           AppLocalizations.of(context)!.add_plant_confirm,
                           style: TextStyle(
@@ -357,7 +389,9 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
                 ),
                 child: Center(
                   child: _isLoading
-                      ? const CircularProgressIndicator()
+                      ? CircularProgressIndicator(
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        )
                       : Text(
                           AppLocalizations.of(context)!.add_plant_confirm,
                           style: TextStyle(
@@ -466,5 +500,10 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
         }),
       ),
     );
+  }
+
+  void handleSharedPrefsLogin() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('jwt_token');
   }
 }

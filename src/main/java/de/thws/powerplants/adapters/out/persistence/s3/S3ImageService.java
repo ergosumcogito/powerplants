@@ -75,4 +75,9 @@ public class S3ImageService implements ImageServicePortOut {
 
         s3Client.deleteObject(request);
     }
+
+    @Override
+    public InputStream getImageByIdWithAuth(UUID jwtAccountId, UUID imageId) {
+        return getImageById(imageId);
+    }
 }

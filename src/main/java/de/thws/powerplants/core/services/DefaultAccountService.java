@@ -1,6 +1,5 @@
 package de.thws.powerplants.core.services;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -25,13 +24,13 @@ public class DefaultAccountService implements AccountServicePortIn {
     }
 
     @Override
-    public List<Account> getAccounts() {
-        return accountServicePortOut.getAccounts();
+    public Optional<Account> getAccountById(UUID accountId) {
+        return accountServicePortOut.getAccountById(accountId);
     }
 
     @Override
-    public Optional<Account> getAccountById(UUID accountId) {
-        return accountServicePortOut.getAccountById(accountId);
+    public Optional<Account> getAccountByLoginName(String loginName) {
+        return accountServicePortOut.getAccountByLoginName(loginName);
     }
 
     @Override

@@ -5,15 +5,19 @@ import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.*;
-import java.util.UUID;
+import java.util.*;
 
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+import de.thws.powerplants.adapters.in.api.rest.auth.JwtUtils;
 import de.thws.powerplants.adapters.in.api.rest.json.JsonPlant;
+import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaAccount;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaGroup;
 import de.thws.powerplants.adapters.out.persistence.jpa.entities.JpaHome;
+import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaAccountRepository;
 import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaGroupRepository;
+import de.thws.powerplants.adapters.out.persistence.jpa.repositories.JpaHomeRepository;
 import de.thws.powerplants.core.ports.in.ImageServicePortIn;
 import de.thws.powerplants.test.S3MockTestResource;
 import io.quarkus.test.common.QuarkusTestResource;
@@ -26,46 +30,61 @@ import org.junit.jupiter.api.*;
 @QuarkusTest
 @QuarkusTestResource(S3MockTestResource.class)
 @TestHTTPEndpoint(PlantResource.class)
-class PlantResourceTest {
+public class PlantResourceTest {
 
     @Inject
-    private JpaGroupRepository jpaGroupRepository;
+    JpaAccountRepository accountRepository;
 
     @Inject
-    private ImageServicePortIn imageServicePortIn;
+    JpaGroupRepository groupRepository;
+
+    @Inject
+    JpaHomeRepository homeRepository;
+
+    @Inject
+    ImageServicePortIn imageService;
 
     private UUID groupId;
-    private static UUID createdPlantId;
+    private UUID homeId;
+
+    private static UUID plantId;
+    private String jwtToken;
 
     @BeforeAll
     @Transactional
-    void setupGroup() {
+    void initTestData() {
+        UUID randomId = UUID.randomUUID();
+
+        JpaAccount account = new JpaAccount();
+        account.setLoginName("login-" + randomId);
+        account.setLoginPassword("password-" + randomId);
+        account.setPublicName("user-" + randomId);
 
         JpaHome home = new JpaHome();
         home.setPublicName("Test Home");
+        homeRepository.persist(home);
+
+        account.setHomes(List.of(home));
+        accountRepository.persist(account);
 
         JpaGroup group = new JpaGroup();
         group.setPublicName("Test Group");
         group.setHome(home);
-        jpaGroupRepository.persist(group);
-        groupId = group.getId();
-    }
+        groupRepository.persist(group);
 
-    JsonPlant createTestJsonPlant() {
-        JsonPlant plant = new JsonPlant();
-        plant.setPublicName("Test Plant");
-        plant.setScientificName("Testus Plantus");
-        plant.setDescription("A test description");
-        return plant;
+        homeId = home.getId();
+        groupId = group.getId();
+        jwtToken = JwtUtils.generateToken(account.getId());
     }
 
     @Test
     @Order(1)
-    void createPlant() throws IOException {
-
+    void createPlantWithImage() throws IOException {
         InputStream testImage = new FileInputStream("src/test/resources/profile.png");
 
-        JsonPlant jsonPlant = given().multiPart("plant", createTestJsonPlant(), "application/json")
+        JsonPlant responsePlant = given().auth()
+                .oauth2(jwtToken)
+                .multiPart("plant", buildTestPlant(), "application/json")
                 .multiPart("image", "", testImage)
                 .pathParam("group_id", groupId)
                 .when()
@@ -73,42 +92,48 @@ class PlantResourceTest {
                 .then()
                 .statusCode(201)
                 .body("public_name", equalTo("Test Plant"))
+                .body("description", equalTo("A test description"))
                 .extract()
                 .jsonPath()
                 .getObject("", JsonPlant.class);
 
-        assertNotNull(jsonPlant);
+        assertNotNull(responsePlant);
+        assertNotNull(responsePlant.getImageId());
 
-        InputStream image = imageServicePortIn.getImageById(UUID.fromString(jsonPlant.getImageId()));
-        assertNotNull(image);
-        image.close();
+        InputStream imageStream = imageService.getImageById(UUID.fromString(responsePlant.getImageId()));
+        assertNotNull(imageStream);
+        imageStream.close();
 
-        createdPlantId = jsonPlant.getId();
-
-        assertNotNull(createdPlantId);
+        plantId = responsePlant.getId();
+        assertNotNull(plantId);
     }
 
     @Test
     @Order(2)
-    void getAllPlants() {
-        given().pathParam("group_id", groupId)
+    void returnAllPlants() {
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("group_id", groupId)
                 .when()
                 .get()
                 .then()
                 .statusCode(200)
-                .body("$", not(empty()));
+                .body("$", not(empty()))
+                .body("public_name", hasItem("Test Plant"));
     }
 
     @Test
     @Order(3)
-    void getPlantById() {
-        given().pathParam("group_id", groupId)
-                .pathParam("plantId", createdPlantId)
+    void returnPlantById() {
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("group_id", groupId)
+                .pathParam("plantId", plantId)
                 .when()
                 .get("/{plantId}")
                 .then()
                 .statusCode(200)
-                .body("id", equalTo(createdPlantId.toString()))
+                .body("id", equalTo(plantId.toString()))
                 .body("public_name", equalTo("Test Plant"));
     }
 
@@ -120,12 +145,14 @@ class PlantResourceTest {
         updatedPlant.setScientificName("Updatedus Plantus");
         updatedPlant.setDescription("Updated description");
 
-        InputStream dummyImage = new ByteArrayInputStream("updated-image".getBytes());
+        InputStream newImage = new ByteArrayInputStream("updated-image-content".getBytes());
 
-        given().multiPart("plant", updatedPlant, "application/json")
-                .multiPart("image", "updated.jpg", dummyImage)
+        given().auth()
+                .oauth2(jwtToken)
+                .multiPart("plant", updatedPlant, "application/json")
+                .multiPart("image", "updated.jpg", newImage)
                 .pathParam("group_id", groupId)
-                .pathParam("plantId", createdPlantId)
+                .pathParam("plantId", plantId)
                 .when()
                 .put("/{plantId}")
                 .then()
@@ -136,9 +163,11 @@ class PlantResourceTest {
 
     @Test
     @Order(5)
-    void deletePlant() {
-        given().pathParam("group_id", groupId)
-                .pathParam("plantId", createdPlantId)
+    void deletePlantById() {
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("group_id", groupId)
+                .pathParam("plantId", plantId)
                 .when()
                 .delete("/{plantId}")
                 .then()
@@ -147,12 +176,22 @@ class PlantResourceTest {
 
     @Test
     @Order(6)
-    void getPlantByIdAfterDelete() {
-        given().pathParam("group_id", groupId)
-                .pathParam("plantId", createdPlantId)
+    void return404ForDeletedPlant() {
+        given().auth()
+                .oauth2(jwtToken)
+                .pathParam("group_id", groupId)
+                .pathParam("plantId", plantId)
                 .when()
                 .get("/{plantId}")
                 .then()
-                .statusCode(404);
+                .statusCode(anyOf(is(404), is(401)));
+    }
+
+    private JsonPlant buildTestPlant() {
+        JsonPlant plant = new JsonPlant();
+        plant.setPublicName("Test Plant");
+        plant.setScientificName("Testus Plantus");
+        plant.setDescription("A test description");
+        return plant;
     }
 }

@@ -21,7 +21,7 @@ public class JpaHome {
     @Column(name = "description")
     private String description;
 
-    @ManyToMany(mappedBy = "homes")
+    @ManyToMany(mappedBy = "homes", cascade = CascadeType.ALL)
     private List<JpaAccount> accounts = new ArrayList<>();
 
     @OneToMany(mappedBy = "home", cascade = CascadeType.ALL, orphanRemoval = true)

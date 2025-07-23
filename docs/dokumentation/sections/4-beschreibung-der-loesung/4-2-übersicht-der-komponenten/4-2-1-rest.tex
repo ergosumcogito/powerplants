@@ -1,0 +1,10 @@
+\subsubsection{REST}
+
+In diesem Projekt verwenden wir REST-Architektur in Kombination mit der hexagonalen Architektur.
+
+Das Backend stellt Endpunkte über Ressourcen bereit (adapters.in package).
+
+Die App (Frontend) ruft die Endpunkte (Backend) in Serviceklassen auf.
+
+Um den REST-Prinzipien zu folgen, stellen alle Endpunkte die dedizierten Ressourcen dar: Accounts, Homes, Groups, Plants usw. (nicht die Aktionen).
+Für jede Entität gibt es eine dedizierte Ressourcenklasse (z.B. PlantsResource) zum Gruppieren von Endpunkten.

@@ -1,6 +1,5 @@
 package de.thws.powerplants.adapters.out.persistence.jpa.service;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -55,16 +54,15 @@ public class JpaAccountService implements AccountServicePortOut {
 
     @Override
     @Transactional
-    public List<Account> getAccounts() {
-
-        return jpaAccountRepository.findAll().stream().map(jpaMapper::toAccount).toList();
-    }
-
-    @Override
-    @Transactional
     public Optional<Account> getAccountById(UUID accountId) {
 
         return jpaAccountRepository.findByIdOptional(accountId).map(jpaMapper::toAccount);
+    }
+
+    @Override
+    public Optional<Account> getAccountByLoginName(String loginName) {
+
+        return jpaAccountRepository.findByLoginName(loginName).map(jpaMapper::toAccount);
     }
 
     @Override

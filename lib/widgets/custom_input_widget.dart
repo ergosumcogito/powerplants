@@ -9,6 +9,7 @@ class CustomInputWidget extends StatefulWidget {
   final TextEditingController controller;
   final bool isTextArea;
   final bool isPassword;
+  final String value;
 
   const CustomInputWidget({
     super.key,
@@ -19,6 +20,7 @@ class CustomInputWidget extends StatefulWidget {
     this.isRequired = false,
     this.isTextArea = false,
     this.isPassword = false,
+    this.value = '',
   });
 
   @override
@@ -31,6 +33,9 @@ class _CustomInputWidgetState extends State<CustomInputWidget> {
     final colorScheme = ColorScheme.of(context);
     final theme = Theme.of(context);
     final requiredIndicator = widget.isRequired ? '*' : '';
+    if (widget.value != '' && widget.value.isNotEmpty) {
+      widget.controller.text = widget.value;
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
