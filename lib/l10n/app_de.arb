@@ -3,6 +3,54 @@
     "exit": "Verlassen",
     "ok": "Ok",
     "save": "Speichern",
+    "delete": "Löschen",
+    "settings": "Einstellungen",
+    "warning": "Obacht",
+
+    "delete_plant_question": "Bist du sicher, dass du diese Pflanze löschen willst? Dies kann nicht rückgängig gemacht werden!",
+    "delete_rule_question": "Bist du sicher, dass du diese Pflege-Regel löschen willst? Dies kann nicht rückgängig gemacht werden!",
+
+    "username": "Benutzername",
+    "username_hint": "Benutzernamen eingeben...",
+    "password": "Passwort",
+    "password_hint": "Passwort eingeben...",
+    "repeat_password": "Passwort wiederholen",
+    "repeat_password_hint": "Passwort wiederholen...",
+
+    "recent_activities": "Deine letzten Aktivitäten",
+    "no_account_yet": "Noch keinen Account?",
+    "have_account_already": "Hast du schon einen Account?",
+    "sign_in": "Logg dich ein!",
+
+    "sign_up": "Registriere dich!",
+    "read_our": "Lies unsere",
+    "privacy_notice": "Datenschutzerklärung!",
+
+    "groups": "Gruppen",
+    "group_star": "Gruppe*",
+    "plants": "Pflanzen",
+    "homes": "Umgebungen",
+
+    "home_name_label": "Umgebungsname",
+    "home_name_hint": "Name für die Umgebung eingeben...",
+    "home_description_label": "Beschreibung",
+    "home_description_hint": "Beschreibung für die Umgebung (Haus/Wohunng...) eingeben...",
+
+    "task_done_title": "Aufgabe erledigt?",
+    "task_done_confirmation": "Hast du die Aufgabe „{rule}“ für die Pflanze „{plant}“ wirklich erledigt?",
+    "@task_done_confirmation": {
+        "description": "Frage zur Bestätigung, ob der Benutzer die Aufgabe für eine Pflanze erledigt hat",
+        "placeholders": {
+            "rule": {},
+            "plant": {}
+        }
+    },
+    "task_done_confirm_button": "Natürlich!",
+
+    "set_language": "Sprache wählen",
+    "change_theme": "Theme ändern",
+    "task_overview_tasks": "Das sind deine heutigen Aufgaben!",
+    "task_overview_check": "Tippe auf den Button, wenn du die Aufgabe erledigt hast!",
 
     "add_plant_plant": "Pflanze",
     "add_plant_care": "Pflege",
@@ -12,12 +60,14 @@
     "add_plant_name_description": "Die Pflanze wird unter diesem Namen in der App gespeichert",
     "add_plant_scientific_name": "Wissenschaftlicher Name",
     "add_plant_scientific_name_hint": "Wissenschaftlichen Namen wählen...",
-    "add_plant_scientific_name_description": "Anhand des Wissenschaftlichen Namen werden zusätzliche Informationen geladen",
+    "create_plant": "Neue Pflanze erstellen",
+    "add_plant_scientific_name_description": "Anhand des wissenschaftlichen Namens werden zusätzliche Informationen geladen",
     "add_plant_group": "Gruppe",
+    "create_new_group": "Neue Gruppe erstellen",
     "add_plant_group_description": "Die Gruppe legt fest, wo die Pflanze in der App gefunden werden kann",
     "add_plant_description": "Beschreibung",
     "add_plant_description_hint": "Beschreibung hinzufügen...",
-    "add_plant_description_description": "Die Beschreibung bietet Ihnen die Möglichkeit zusätzliche Informationen der Pflanze beizulegen",
+    "add_plant_description_description": "Die Beschreibung bietet Ihnen die Möglichkeit, der Pflanze zusätzliche Informationen beizufügen",
     "add_plant_care_schedule": "Pflegeplan konfigurieren",
     "add_plant_care_schedule_type": "Typ",
     "add_plant_care_schedule_type_water": "Wasser",
@@ -30,14 +80,39 @@
     "add_plant_care_schedule_duration": "Dauer",
     "add_plant_care_schedule_description": "Beschreibung",
     "add_plant_care_schedule_schedule": "Zeitplan",
-    "add_plant_care_schedule_repeat": "Wiederhole alle",
+    "add_plant_care_schedule_repeat": "Alle wiederholen",
     "add_plant_care_schedule_week": "Woche",
     "add_plant_care_schedule_weeks": "Wochen",
     "add_plant_prune_amount_little": "Ein wenig",
     "add_plant_prune_amount_more": "Mittel",
     "add_plant_prune_amount_lot": "Viel",
     "add_plant_no_care_schedule_set": "Es wurden noch keine Pflegeregeln hinzugefügt...",
-    "add_plant_care_schedule_minutes": "minuten",
+    "add_plant_care_schedule_minutes": "Minuten",
 
-    "group_overview_no_plants": "No plants found."
+    "group_overview_no_plants": "Keine Pflanzen gefunden.",
+    "add_care_rule_warning": "Bitte füge mindestens eine Pflegeregel hinzu.",
+    "enter_name_hint": "Namen hinzufügen...",
+    "enter_instruction_hint": "Anweisung hinzufügen...",
+
+    "type_label": "Typ",
+
+    "schedule_description": "{scheduledDays} - alle {interval} {interval, plural, one {Woche} other {Wochen}}",
+    "@schedule_description": {
+        "description": "Zeigt Zeitplan wie 'Mo - alle 1 Woche' oder 'Mo - alle 2 Wochen'",
+        "placeholders": {
+            "scheduledDays": {},
+            "interval": {}
+        }
+    },
+
+    "home_greeting": "Guten Morgen,",
+    "home_greeting_suffix": "!",
+    "home_tasks_today": "Du hast heute {count} {count, plural, one {Aufgabe} other {Aufgaben}}",
+    "home_no_tasks_today": "Für heute stehen keine Aufgaben mehr an!",
+    "group_name_label": "Gruppenname",
+    "group_name_hint": "Gruppennamen eingeben...",
+    "group_description_label": "Gruppenbeschreibung",
+    "group_description_hint": "Beschreibung eingeben...",
+    "group_upload_image_label": "Bild hochladen",
+    "activity_history_label": "Aktivitätsverlauf"
 }
