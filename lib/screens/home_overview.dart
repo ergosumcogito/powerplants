@@ -480,9 +480,11 @@ class _HomeOverviewState extends State<HomeOverview> {
                   Text(
                     'Add the Name of the User you want to add to your Household',
                   ),
+                  SizedBox(
+                    height: 16,
+                  ),
                   CustomInputWidget(
                     controller: userNameController,
-                    label: 'Username',
                     hint: 'Enter Username...',
                     isRequired: true,
                     isValid: true,
@@ -491,7 +493,7 @@ class _HomeOverviewState extends State<HomeOverview> {
                     height: 64,
                   ),
                   CustomButtonWidget(
-                    text: 'Add User!',
+                    text: 'Add User',
                     onTap: () async {
                       Navigator.of(context).pop(userNameController.text);
                     },
