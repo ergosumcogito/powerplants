@@ -1,3 +1,10 @@
-\subsubsection{Auth}
+\subsubsection{Komponente: Authentifizierung}
 
-\textbf{Autor: }
+\textbf{Autor: Daniyar Sabirov}
+
+
+Die Authentifizierung stellt sicher, dass nur berechtigte Benutzer auf ihre jeweiligen Daten zugreifen können. Im Rahmen dieser Komponente wurde eine vollständige JWT-basierte Zugriffskontrolle implementiert. Dafür wurde ein Login-Endpunkt entwickelt, der bei erfolgreicher Anmeldung ein signiertes Token mit dem Account-Identifier zurückliefert. Dieses Token wird bei allen geschützten Anfragen verwendet, um den Benutzer zu identifizieren.
+
+Alle REST-Endpunkte, die sensible Benutzerdaten verarbeiten, wurden entsprechend abgesichert. Zusätzlich wurde innerhalb der Services überprüft, ob die angeforderten Ressourcen tatsächlich dem angemeldeten Benutzer gehören. Dies stellt sicher, dass Nutzer ausschließlich ihre eigenen Daten einsehen und bearbeiten können.
+
+Die Auth-Komponente ist eng mit allen weiteren Komponenten verbunden, da sie die Grundlage für eine sichere, benutzerbezogene Datenverarbeitung bildet. Auch die Integrationstests wurden entsprechend erweitert, um das Verhalten bei autorisierten und nicht autorisierten Zugriffen zu prüfen.
