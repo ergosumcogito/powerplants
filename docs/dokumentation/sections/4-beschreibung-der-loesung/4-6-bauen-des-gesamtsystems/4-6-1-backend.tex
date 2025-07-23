@@ -1,4 +1,31 @@
 
-\subsubsection{Backend}
+\subsubsection{Backend (Luis)}
 
-Backend
+Der Backend-Server wird mit Apache Maven gebaut.
+Maven ermöglicht sowohl die Verwaltung aller Abhängigkeiten als auch die Erstellung einer
+ausführbaren \texttt{.jar}-Datei aus dem Quellcode.
+Zum vollständigen Bauen des Servers wird folgender Befehl im Projektverzeichnis ausgeführt:
+
+\begin{lstlisting}[language=bash, caption={Kompilieren des Backend-Servers}]
+mvn clean package
+\end{lstlisting}
+
+Maven kompiliert dabei sämtliche Quellcodedateien und löst automatisch alle referenzierten Abhängigkeiten auf.
+Nach erfolgreichem Abschluss des Build-Prozesses befindet sich
+die erstellte ausführbare \texttt{.jar}-Datei im \texttt{target/}-Verzeichnis.
+
+\subsubsection{Laufzeit-Abhängigkeiten (Luis)}
+
+Damit der Server vollständig funktionsfähig ist, müssen zur
+Laufzeit mehrere externe Komponenten verfügbar sein.
+Die Authentifizierung basiert auf JSON Web Tokens (JWT). Da
+JWTs kryptographische Signaturen verwenden, wird ein geheimer Schlüssel benötigt.
+In unserem Fall kommen asymmetrische RSA-Schlüssel zum Einsatz.
+Diese müssen entweder vorab bereitgestellt oder generiert werden.
+Zur automatischen Generierung der Schlüssel wird in unserem Maven-Projekt ein
+spezielles Maven-Plugin verwendet. Die Generierung erfolgt mithilfe
+von \texttt{bash} und \texttt{openssl} und ist aktuell nur unter Unix-ähnlichen
+Betriebssystemen lauffähig.
+Das Plugin erstellt bei Bedarf ein neues
+RSA-Schlüsselpaar, das anschließend für die Signierung und Verifizierung der Tokens verwendet wird.
+
