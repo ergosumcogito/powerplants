@@ -1,0 +1,15 @@
+\subsubsection{Frontend}
+
+\textbf{Autor: Michael Winsauer}
+
+\phantomsection
+
+Im Frontend unserer Pflanzenpflege‑App haben wir eine mehrschichtige Architektur gewählt, die sich an MVVM‑ähnlichen Prinzipien orientiert und auf Flutter‑typische Best Practices zurückgreift. An der Spitze steht die Presentation‑Schicht, in der die Bildschirme („Screens“) wie etwa \verb|dashboard.dart| oder \verb|profile.dart| die Nutzeroberfläche repräsentieren und anhand wiederverwendbarer Widgets aus dem Ordner \verb|lib/widgets| zusammengesetzt werden. Diese Widgets kapseln UI‑Elemente wie Buttons, Eingabefelder oder Listen und stellen so sicher, dass das Layout konsistent und modular bleibt.
+
+Unterhalb der Präsentationsebene befindet sich das State‑Management, realisiert durch Provider‑Klassen im Verzeichnis \verb|lib/providers|. Diese ChangeNotifier‑basierten ViewModels übernehmen das Laden und Verarbeiten der Daten. Diese reagieren auf Benutzerinteraktionen, lösen API-Aufrufe aus und benachrichtigen die UI automatisch über Änderungen. Dadurch bleibt die Präsentationslogik schlank und auf die Darstellung beschränkt.
+
+Für den Datenaustausch mit dem Backend sorgt die Service‑Schicht (\verb|lib/services|). Hier kapseln Klassen wie \verb|plant_service.dart|, \verb|home_group_service.dart| und der zentrale \verb|api_client.dart| sämtliche HTTP‑Requests, kümmern sich um die Serialisierung beziehungsweise Deserialisierung von JSON und übernehmen Fehlerbehandlung und Authentifizierung. Auf diese Weise halten wir die Business‑ und Kommunikationslogik strikt von der UI‑ und State‑Management‑Ebene getrennt.
+
+Ganz unten in der Architektur liegt die Model‑Schicht (\verb|lib/models|), in der reine Datenklassen wie \verb|plant.dart| oder \verb|plant_care_rule.dart| definiert sind. Diese Modelle stellen die Struktur der vom Backend gelieferten Informationen dar und dienen als gemeinsame Grundlage für Services und Provider.
+
+Durch diese klare Trennung von Präsentation, State‑Management, Services und Datenmodellen erreichen wir hohe Kohäsion und lose Kopplung: Jede Schicht übernimmt genau eine Verantwortung und kann isoliert entwickelt und getestet werden. Widgets und Provider lassen sich flexibel wiederverwenden, neue Funktionen wie Push‑Notifications können in Form zusätzlicher Services oder Provider integriert werden, ohne bestehende Komponenten umschreiben zu müssen, Was das den Anforderungen moderner Flutter‑Apps gerecht wird.

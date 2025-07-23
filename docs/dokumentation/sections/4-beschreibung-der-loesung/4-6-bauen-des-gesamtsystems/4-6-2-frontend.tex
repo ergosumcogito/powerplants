@@ -1,0 +1,23 @@
+\subsection{Bauen des Gesamtsystems}
+
+\textbf{Autor: Michael Winsauer}
+
+\phantomsection
+
+Für den Aufbau unseres Frontends setzen wir auf die offizielle Flutter‑Toolchain in der Version 3.32.5 in Kombination mit Dart 3.8.1. Die gesamte Konfiguration und alle Abhängigkeiten werden in der Datei \texttt{pubspec.yaml} definiert. Darin legen wir neben der Versionsnummer und dem SDK‑Constraint (\texttt{sdk: 3.5.3}) sämtliche Packages fest. Darunter sind UI‑Assets (\texttt{flutter\_svg}), HTTP‑Clients (\texttt{dio}), State‑Management (\texttt{provider}) sowie lokale Persistenz (\texttt{shared\_preferences}). Über das Paket \texttt{flutter\_gen} wird automatisch der Zugriff auf Assets und lokalisiertes Material generiert, ohne dass manuelle Wrapper-Klassen erforderlich sind.\newline
+
+\subsubsection{flutter\_svg} Vektorgrafiken bleiben bei beliebiger Skalierung scharf, was gerade auf unterschiedlich großen Mobilgeräten und bei Retina‑Displays entscheidend für eine hochwertige UI ist.
+\subsubsection{dio} Als mächtiger HTTP‑Client bietet \texttt{dio} eingebaute Interceptor‑Mechanismen, eine einfache Request‑Konfiguration und zuverlässiges Error‑Handling, wodurch unsere Kommunikation mit dem Backend robust und wartbar bleibt.
+\subsubsection{provider} Dieses State‑Management‑Paket ermöglicht eine leichtgewichtige, reaktive Programmierung ohne großen Boilerplate‑Aufwand und fügt sich nahtlos in das MVVM‑ähnliche Schichtenmodell unserer App ein.
+\subsubsection{shared\_preferences} Für einfache Key‑Value‑Persistenz wie zuletzt eingegebene Benutzereinstellungen oder Tokens ist \texttt{shared\_preferences} besonders effizient und plattformübergreifend verfügbar.
+\subsubsection{flutter\_gen} Die automatische Generierung von Dart‑Klassen für Assets und Lokalisierungsdateien reduziert manuelle Fehlerquellen und beschleunigt den Zugriff auf Bilder, Icons und übersetzte Texte.
+
+\subsubsection{CLI-Befehle}
+Die folgenden CLI-Befehle zum starten der Anwendung im Frontend lauten:\newline
+\texttt{
+flutter pub get \newline
+flutter gen-l10n \newline
+flutter run \newline
+}
+
+\texttt{flutter pub get} sorgt für konsistente Plugin-Versionen im Team, \texttt{flutter gen-l10n} automatisiert den mehrsprachigen Support und \texttt{flutter run} ermöglicht schnelles Iterieren durch Hot Reload und einige development tools, welche direkt von Flutter bereitgestellt werden.

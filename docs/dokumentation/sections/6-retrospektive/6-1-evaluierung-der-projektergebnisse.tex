@@ -1,0 +1,49 @@
+\subsection{Evaluierung der Projektergebnisse}
+
+\textbf{Autor: Michael Winsauer}
+
+\phantomsection
+
+Im Folgenden werden die im Kapitel 3 definierten funktionalen und nicht-funktionalen Anforderungen mit dem aktuellen Projektstand abgeglichen. Dabei wird aufgezeigt, welche Features bereits realisiert wurden und welche noch offenstehen.
+
+\subsubsection{Benutzerkonten}
+\textbf{Erreicht:} Registrierung und Anmeldung via Benutzername/Passwort sind voll funktionsfähig sowie die Profilansicht und Möglichkeit zum ausloggen wurde implementiert.  
+\newline
+\textbf{Offen:} Änderungen am Benutzerkonto, wie Beispielsweise der Upload und Anzeige eines Profilbildes und das abändern des Passworts oder Namen sind aktuell noch nicht verfügbar.
+
+\subsubsection{Haushalte} 
+\textbf{Erreicht:} Anlegen, Editieren und Löschen von Haushalten ist voll funktionsfähig. Es werden nur Haushalte eines zugeordneten Benutzers angezeigt.  
+\newline
+\textbf{Offen:} Rollenkonzepte wie Ersteller eines Haushaltes und Mitglied wurden noch nicht spezifiziert.
+
+\subsubsection{Gruppen}
+\textbf{Erreicht:} Innerhalb eines Haushalts lassen sich beliebig viele Gruppen erstellen, um Pflanzen zu organisieren. Bearbeiten und Löschen sind bereits implementiert.
+
+\subsubsection{Pflanzen und Pflanzenregeln}
+\textbf{Erreicht:} Hinzufügen, Bearbeiten und Entfernen von Pflanzen inklusive Namensvergabe, Beschreibung und Bild ist funktionsfähig. Benutzerdefinierte Pflegeregeln (Intervall, Aktionstyp) können angelegt werden und optional wieder gelöscht werden.  
+\newline
+\textbf{Offen:} Es wurde keine erweiterten Pflegeempfehlungen aus externen APIs geladen. Das liegt hierbei vor allem an den fehlenden Schnittstellen für eine solche Funktion.
+
+\subsubsection{Pflegehistorie} 
+\textbf{Erreicht:} Jede ausgeführte Pflegeaktion wird im \texttt{PlantCareDone}-Service erfasst und in der Historie pro Haushalt bzw. pro Benutzer angezeigt.  
+\newline
+\textbf{Offen:} Die automatischen Benachrichtigungen bei abgeschlossenen Aktionen sind bisher nur konzeptionell vorgesehen, jedoch noch nicht implementiert.
+
+
+
+\subsubsection{Benutzbarkeit und Barrierefreiheit:}  
+Die App folgt dem Figma‑Design mit konsistenten Abständen, einheitlichen Schriftgrößen und Light/Dark‑Mode. Das wurde besonders durch ein eigenes einheitliches \texttt{"Theme"} in der Datei \texttt{/lib/util/themes.dart} ermöglicht. Hier werden zentral Light und Darkmode Konfigurationen definiert. Klickbereiche entsprechen den Vorgaben aus Kapitel 3. Screen‑Reader‑Kompatibilität wurde prinzipiell berücksichtigt, jedoch wurde kein Accessibility Audit ausgeübt.
+
+\subsubsection{Performanz:}  
+Bildschirmwechsel und Animationen bleiben unter 300ms. Pflanzendaten werden im lokalen Cache gehalten, dennoch wird die App auf einen "aktuellen" Status gehalten, was Daten aus dem Backend entsprechen, sodass der Benutzer keine falschen Informationen vorliegen hat.
+
+\subsubsection{Wartbarkeit und Erweiterbarkeit:}  
+Die klar geschichtete Architektur erleichtert Unit‑Tests und Erweiterungen. Coding Guidelines sowie Linter/Formatter wurden integriert. Auch wiederverwendbare UI-Elemente wurden definiert um auch in Zukunft eine einheitliche Benutzererfahrung zu ermöglichen.
+
+\subsubsection{Skalierbarkeit:}  
+Durch den Einsatz von Flutter im Frontend und Quarkus im Backend ist horizontale Skalierung der API‑Server und Datenbank möglich.
+
+\subsubsection{Portabilität:}  
+Dank Flutter läuft die App nativ auf Android, sowie iOS. Dennoch ist es möglich auch andere Plattformen wie Desktop oder Web hinzuzufügen, jedoch mit etwas Mehraufwand in der Optimierung für diese Bildschirme.\newline
+
+Bereits erreicht sind alle Kernfunktionen zur Benutzer-, Haushalts-, Gruppen- und Pflanzenverwaltung sowie die Persistenz der Daten. Offen bleiben insbesondere  die detaillierte Rollenmodelle, die Anbindung externer Tipps‑APIs, Push‑Benachrichtigungen für sowohl anstehende als auch abgeschlossene Aktionen und die Kalenderansicht. Auf Basis der vorhandenen Architektur sind diese Erweiterungen jedoch ohne größere Refaktorierungen planbar und werden in zukünftigen Releases adressiert.
